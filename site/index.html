@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroRTI — an open-source HLA 4 Run-Time Infrastructure</title>
-<meta name="description" content="MicroRTI is an open-source implementation of IEEE Std 1516.1-2025 (HLA 4): a Run-Time Infrastructure and federate client libraries for Rust and Python.">
+<meta name="description" content="MicroRTI is an open-source implementation of HLA 4 (IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025): a Run-Time Infrastructure and federate client libraries for Rust and Python.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://microrti.org/">
 <style>
@@ -51,22 +51,29 @@
     </div>
   </header>
 
-  <p>MicroRTI is an implementation of <strong>IEEE Std 1516.1-2025</strong>, the Federate Interface
-  Specification of the High Level Architecture (HLA 4), written in Rust. It provides a Run-Time
-  Infrastructure (the server <code>microrti</code>) and federate client libraries. The two sides talk over
+  <p>MicroRTI is an implementation of HLA 4, the High Level Architecture as defined by
+  <strong>IEEE Std 1516-2025</strong> (Framework and Rules), <strong>IEEE Std 1516.1-2025</strong>
+  (Federate Interface Specification) and <strong>IEEE Std 1516.2-2025</strong> (Object Model Template),
+  written in Rust. It provides a Run-Time Infrastructure (the server <code>microrti</code>) and federate
+  client libraries. The two sides talk over
   the standard HLA Federate Protocol, on TCP, TLS, WebSocket and secure WebSocket, so each of them is meant
   to work with the other side of any HLA 4 product that speaks that protocol.</p>
 
   <h2>What it covers</h2>
   <ul>
-    <li>Every service of clauses 4 to 10 of the standard: federation, declaration, object, ownership, time
-        and data distribution management, and the support services.</li>
-    <li>The Management Object Model of clause 11.</li>
+    <li>Every service of clauses 4 to 10 of IEEE 1516.1-2025: federation, declaration, object, ownership,
+        time and data distribution management, and the support services.</li>
+    <li>The Management Object Model of clause 11 of IEEE 1516.1-2025.</li>
+    <li>FOM modules, their merging, the MIM and the data encoding of IEEE 1516.2-2025, audited against its
+        text.</li>
+    <li>The rules of IEEE 1516-2025 that apply to a Run-Time Infrastructure.</li>
     <li>Federation save and restore, session resume, and an RTI that can run inside the federate's own
         process for tests and single-process simulations.</li>
   </ul>
   <p class="note">MicroRTI is tested against third-party Federate Protocol clients and a large test suite
-  of its own. It has not been through a formal HLA conformance test.</p>
+  of its own. It has not been through a formal HLA conformance test and is not certified. For logical
+  time it provides the two implementations the standard requires (integer and floating point); a
+  federation cannot supply its own.</p>
 
   <h2>Get it</h2>
   <table>
