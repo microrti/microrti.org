@@ -1,0 +1,6 @@
+{{- /* Replaces the theme's title partial: "Page | MicroRTI", or the page's own seoTitle (the home page). */ -}}
+{{- with .Params.seoTitle -}}
+  {{- . -}}
+{{- else -}}
+  {{- with partial "docs/title" . }}{{ . }} | {{ end }}{{ .Site.Title -}}
+{{- end -}}

@@ -1,0 +1,327 @@
+---
+title: "An RTI inside your process"
+weight: 40
+description: "Run the MicroRTI HLA 4 RTI inside a Rust or Python program, with no server and no network: for tests, notebooks, single-process simulations and demos."
+---
+
+# An RTI inside your process
+
+With the cargo feature `embedded`, the Rust client `microrti-client` carries the MicroRTI engine, the
+HLA 4 RTI itself. Your program then creates an RTI in its own memory, and its federates connect to it
+with plain function calls. There is no `microrti` server to start and no port to choose, and the
+Federate Protocol is not used. The Python package has the same thing, `EmbeddedRti`.
+This page shows both, and what changes compared with a server.
+
+## When to use it
+
+An embedded RTI fits when every federate runs in one process:
+
+* tests, where each test can have an RTI of its own, with nothing to start or stop around it and no
+  port to pick;
+* notebooks and short Python scripts;
+* simulations whose federates are threads or objects of one program;
+* demos that must run from one binary. The repository's `restaurant demo` does this: it runs a waiter
+  and a guest federate on an RTI inside its process unless you pass `--external`.
+
+When federates run in other processes or on other machines, or are written in Java or C++, they need a
+server they can reach over the network: the `microrti` binary, or the same server started from your
+Rust program (see [when other processes must reach it](#when-other-processes-must-reach-it)).
+
+## Rust
+
+Add the client with the feature:
+
+```toml
+[dependencies]
+microrti-client = { version = "0.2", features = ["embedded"] }
+```
+
+This program creates an RTI, connects two federates to it in two different ways, and has one send an
+interaction to the other. It was built against `microrti-client` 0.2.2 from crates.io:
+
+```rust
+use std::sync::mpsc;
+use std::time::Duration;
+
+use microrti_client::embedded::{EmbeddedRti, RtiConfig};
+use microrti_client::{
+    Callback, CallbackFn, CallbackModel, FomModule, NullFederateAmbassador, ParameterHandleValueMap,
+    ResignAction, RtiAmbassador, RtiConfiguration, RtiResult, decode_hla_unicode_string,
+    encode_hla_unicode_string,
+};
+
+const FOM: &str = r#"<?xml version="1.0"?>
+<objectModel xmlns="http://standards.ieee.org/IEEE1516-2025">
+  <interactions><interactionClass><name>HLAinteractionRoot</name>
+    <interactionClass><name>Greeting</name><sharing>PublishSubscribe</sharing>
+      <transportation>HLAreliable</transportation><order>Receive</order>
+      <parameter><name>Text</name><dataType>HLAunicodeString</dataType></parameter>
+    </interactionClass>
+  </interactionClass></interactions>
+</objectModel>"#;
+
+fn main() -> RtiResult<()> {
+    // The RTI lives in this process, as long as a handle to it does.
+    let embedded = EmbeddedRti::new(RtiConfig::default());
+
+    // First federate: an ambassador made by the embedded RTI itself.
+    let speaker = embedded.ambassador();
+    speaker.connect(NullFederateAmbassador, CallbackModel::Evoked)?;
+    speaker.create_federation_execution("Hello", &FomModule::content("Hello.xml", FOM))?;
+    speaker.join_federation_execution("speaker", "Hello")?;
+
+    // Second federate: ordinary code that only knows an RTI address, here "embedded:".
+    embedded.register("embedded");
+    let (queue, callbacks) = mpsc::channel();
+    let federate_ambassador = CallbackFn::new(move |callback: Callback| queue.send(callback).or(Ok(())));
+    let listener = RtiAmbassador::new();
+    let configuration = RtiConfiguration::new().with_rti_address("embedded:");
+    listener.connect_with_configuration(federate_ambassador, CallbackModel::Evoked, &configuration)?;
+    listener.join_federation_execution("listener", "Hello")?;
+
+    let greeting = speaker.get_interaction_class_handle("Greeting")?;
+    let text = speaker.get_parameter_handle(&greeting, "Text")?;
+    speaker.publish_interaction_class(&greeting)?;
+    listener.subscribe_interaction_class(&greeting)?;
+
+    let values = ParameterHandleValueMap::from([(text.clone(), encode_hla_unicode_string("hello, world"))]);
+    speaker.send_interaction(&greeting, &values, b"")?;
+
+    // EVOKED: the callback runs here, when the listener asks for it.
+    listener.evoke_callback(Duration::from_secs(1))?;
+    for callback in callbacks.try_iter() {
+        if let Callback::ReceiveInteraction { parameter_values, .. } = callback {
+            let said = parameter_values.get(&text).and_then(|value| decode_hla_unicode_string(value).ok());
+            println!("listener heard: {}", said.unwrap_or_default());
+        }
+    }
+
+    for rti in [&speaker, &listener] {
+        rti.resign_federation_execution(ResignAction::NoAction)?;
+    }
+    speaker.destroy_federation_execution("Hello")?;
+    for rti in [&speaker, &listener] {
+        rti.disconnect()?;
+    }
+    Ok(())
+}
+```
+
+```sh
+cargo run
+```
+
+```text
+listener heard: hello, world
+```
+
+The program reaches the RTI in two ways:
+
+* `embedded.ambassador()` returns an `RtiAmbassador` whose Connect always reaches this RTI, whatever RTI
+  address it is given. Use it when the code that creates the federate also creates the RTI.
+* `embedded.register("embedded")` makes this RTI the process-wide connector for the address scheme
+  `embedded`. From then on, any `RtiAmbassador::new()` in the process reaches it with the RTI address
+  `embedded:`. Use it when the federate code reads its RTI address from a setting: point the setting at
+  `embedded:` in tests and at `tcp://rti.example.org:15164` in production, and the federate code does not
+  change.
+
+Everything after Connect is the same API as with a server, callbacks and both callback models included.
+
+### Settings
+
+`RtiConfig` holds the settings of the engine, which today means the authorisation. An embedded RTI with
+a password refuses federates without it, as a server would:
+
+```rust
+use std::time::Duration;
+
+use microrti_client::embedded::{EmbeddedRti, RtiConfig};
+use microrti_client::{CallbackModel, Credentials, NullFederateAmbassador, RtiResult};
+
+fn main() -> RtiResult<()> {
+    let embedded =
+        EmbeddedRti::with_tick_period(RtiConfig::with_password("open sesame"), Duration::from_millis(20));
+    let rti = embedded.ambassador();
+    if let Err(error) = rti.connect(NullFederateAmbassador, CallbackModel::Evoked) {
+        println!("without credentials: {error}");
+    }
+    let credentials = Credentials::plain_text_password("open sesame");
+    rti.connect_with_credentials(NullFederateAmbassador, CallbackModel::Evoked, &credentials)?;
+    println!("with the password: connected = {}", rti.is_connected());
+    rti.disconnect()
+}
+```
+
+```text
+without credentials: Unauthorized: this RTI requires credentials
+with the password: connected = true
+```
+
+`EmbeddedRti::with_tick_period` sets the period of the tick thread (see below); `EmbeddedRti::new` uses
+100 ms. `EmbeddedRti::from_rti` takes an engine (`microrti_client::embedded::Rti`) that you built
+yourself, for example with an authorisation service of your own (`Rti::with_authorizer`), and
+`with_rti` runs a closure on the engine.
+
+If the program never talks to a server, you can leave the Federate Protocol out of the build. With
+`default-features = false` the client has no network link and does not pull in the networking
+dependencies (tokio, rustls); the first program above builds and runs unchanged with:
+
+```toml
+[dependencies]
+microrti-client = { version = "0.2", default-features = false, features = ["embedded"] }
+```
+
+## Python
+
+The Python package has `EmbeddedRti` built in. Its constructor takes two keyword arguments, `password`
+and `tick_period` (in seconds), and it has the same `ambassador()` and `register(scheme)` methods. The
+package is not on PyPI yet; [Python client](/docs/clients/python/) explains how to build it. This script
+ran with a development build:
+
+```python
+import microrti
+from microrti import CallbackModel, Credentials, EmbeddedRti, FomModule, ResignAction, RtiAmbassador
+from microrti.encoding import decode, encode
+
+FOM = FomModule.content(
+    "Hello.xml",
+    """<?xml version="1.0"?>
+<objectModel xmlns="http://standards.ieee.org/IEEE1516-2025">
+  <interactions><interactionClass><name>HLAinteractionRoot</name>
+    <interactionClass><name>Greeting</name><sharing>PublishSubscribe</sharing>
+      <transportation>HLAreliable</transportation><order>Receive</order>
+      <parameter><name>Text</name><dataType>HLAunicodeString</dataType></parameter>
+    </interactionClass>
+  </interactionClass></interactions>
+</objectModel>""",
+)
+
+embedded = EmbeddedRti()
+speaker = embedded.ambassador()
+speaker.connect(None, CallbackModel.EVOKED)
+speaker.create_federation_execution("Hello", FOM)
+speaker.join_federation_execution("speaker", "Hello")
+
+embedded.register("embedded")
+heard = []
+listener = RtiAmbassador()
+listener.connect(heard.append, CallbackModel.EVOKED, "embedded:")
+listener.join_federation_execution("listener", "Hello")
+
+greeting = speaker.get_interaction_class_handle("Greeting")
+text = speaker.get_parameter_handle(greeting, "Text")
+speaker.publish_interaction_class(greeting)
+listener.subscribe_interaction_class(greeting)
+speaker.send_interaction(greeting, {text: encode("HLAunicodeString", "hello, world")})
+
+listener.evoke_callback(1.0)
+for callback in heard:
+    if isinstance(callback, microrti.callbacks.ReceiveInteraction):
+        print("listener heard:", decode("HLAunicodeString", callback.parameter_values[text]))
+
+for rti in (speaker, listener):
+    rti.resign_federation_execution(ResignAction.NO_ACTION)
+speaker.destroy_federation_execution("Hello")
+for rti in (speaker, listener):
+    rti.disconnect()
+
+locked = EmbeddedRti(password="open sesame")
+rti = locked.ambassador()
+try:
+    rti.connect(None, CallbackModel.EVOKED)
+except microrti.Unauthorized as error:
+    print("refused:", error)
+rti.connect(None, CallbackModel.EVOKED, credentials=Credentials.plain_text_password("open sesame"))
+print("connected:", rti.is_connected())
+rti.disconnect()
+```
+
+```text
+listener heard: hello, world
+refused: this RTI requires credentials
+connected: True
+```
+
+Here the listener passes `heard.append` as its federate ambassador: any function works, and receives each
+callback as a value of `microrti.callbacks`. A subclass of `FederateAmbassador` works as well.
+
+## What differs from a server
+
+The engine is the same one the `microrti` server runs, so the services behave the same. What surrounds
+the engine differs:
+
+| | `microrti` server | Embedded RTI |
+| --- | --- | --- |
+| How federates reach it | Federate Protocol over TCP, TLS, WebSocket or secure WebSocket | a function call under one lock; no network |
+| Who can join | any federate that can reach a listener, in any language | federates of this process only |
+| Sessions | heartbeats, timeouts, resume after a broken connection | none: there is no connection to break |
+| Settings | RID file and command line | `RtiConfig` (authorisation) and the tick period, in code |
+| TLS, message size limit | yes | not applicable |
+| Log | `info` lines for sessions, joins and resigns | none of its own |
+| MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
+| Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
+
+[Section 7 of the architecture page](/docs/reference/architecture/#7-client-microrti-client) draws the
+embedded RTI next to the network link.
+
+### The tick thread
+
+A background thread named `microrti-embedded-tick` calls the engine every 100 ms (or the period you
+chose) for the work that depends on the wall clock: the periodic reports of the MOM and update rate
+reduction (6.1.13). Logical time does not depend on it. If the thread cannot be started, the RTI works
+without that wall-clock work, and the failure is logged through `tracing`.
+
+### Lifetime
+
+`EmbeddedRti` is a handle: cloning it gives another handle to the same RTI. The tick thread stops when
+the last handle is dropped. Ambassadors still connected at that moment keep working, but nothing drives
+the wall-clock work any more; when they disconnect too, the RTI is gone, and its federation executions
+with it. `register` keeps a handle in the process-wide connectors, so a registered RTI lives until the
+process ends.
+
+## When other processes must reach it
+
+If your program should start the RTI itself but federates outside the process must join, start the
+real server from Rust instead. The `microrti` crate is the server as a library:
+
+```toml
+[dependencies]
+microrti = "0.2"
+microrti-client = "0.2"
+```
+
+```rust
+use microrti::{RtiServer, ServerSettings, TransportKind};
+use microrti_client::{CallbackModel, NullFederateAmbassador, RtiAmbassador, RtiConfiguration};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // A real Federate Protocol server on the loopback interface, port chosen by the system.
+    let server = RtiServer::start(ServerSettings::loopback(&[TransportKind::Tcp]))?;
+    let address = server.local_endpoint(TransportKind::Tcp).ok_or("no TCP listener")?;
+    println!("RTI listening on {address}");
+
+    let rti = RtiAmbassador::new();
+    let configuration = RtiConfiguration::new().with_rti_address(address.as_str());
+    rti.connect_with_configuration(NullFederateAmbassador, CallbackModel::Evoked, &configuration)?;
+    println!("connected federates: {}", server.status().connected_count());
+    rti.disconnect()?;
+    server.shutdown();
+    Ok(())
+}
+```
+
+```text
+RTI listening on tcp://127.0.0.1:63850
+connected federates: 1
+```
+
+Any Federate Protocol client on the same machine, such as a Python script or a Java federate, can
+connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
+[Configure the RTI](/docs/guides/configure/).
+
+## Next steps
+
+* [Your first federate in Rust](/docs/start/first-federate-rust/) and
+  [your first federate in Python](/docs/start/first-federate-python/).
+* [Rust client](/docs/clients/rust/): the API of `RtiAmbassador` and the callbacks.
+* [Architecture](/docs/reference/architecture/): how the client, the engine and the server fit together.

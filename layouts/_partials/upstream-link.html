@@ -8,7 +8,7 @@
 {{- $url := urls.Parse .Destination -}}
 {{- if and (not $url.IsAbs) (not (strings.HasPrefix .Destination "#")) $url.Path -}}
   {{- $target := path.Clean (path.Join (path.Dir .File) $url.Path) -}}
-  {{- with where (site.GetPage "/docs").Pages "Params.upstream" $target -}}
+  {{- with where (site.GetPage "/docs/reference").Pages "Params.upstream" $target -}}
     {{- $destination = (index . 0).RelPermalink -}}
   {{- else with resources.Get (path.Join "upstream" $target) -}}
     {{- $destination = .RelPermalink -}}

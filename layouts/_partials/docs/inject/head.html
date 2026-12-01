@@ -27,3 +27,40 @@
   });
 })();
 </script>
+{{- /* Cards for social networks (the theme already writes the Open Graph tags). */}}
+{{ partial "twitter_cards.html" . }}
+{{- /* Structured data for search engines, on the home page. */}}
+{{- if .IsHome }}
+{{- $data := dict
+  "@context" "https://schema.org"
+  "@graph" (slice
+    (dict
+      "@type" "WebSite"
+      "@id" (printf "%s#website" site.Home.Permalink)
+      "url" site.Home.Permalink
+      "name" site.Title
+      "description" .Description
+      "inLanguage" "en")
+    (dict
+      "@type" "SoftwareApplication"
+      "@id" (printf "%s#software" site.Home.Permalink)
+      "name" "MicroRTI"
+      "description" .Description
+      "url" site.Home.Permalink
+      "applicationCategory" "DeveloperApplication"
+      "applicationSubCategory" "HLA Run-Time Infrastructure"
+      "operatingSystem" "Linux, macOS"
+      "license" "https://www.apache.org/licenses/LICENSE-2.0"
+      "isAccessibleForFree" true
+      "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
+      "sameAs" (slice "https://github.com/microrti/microrti" "https://crates.io/crates/microrti")
+      "image" (absURL "og-image.png"))
+    (dict
+      "@type" "SoftwareSourceCode"
+      "name" "MicroRTI"
+      "codeRepository" "https://github.com/microrti/microrti"
+      "programmingLanguage" "Rust"
+      "license" "https://www.apache.org/licenses/LICENSE-2.0"))
+}}
+<script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
+{{- end }}

@@ -1,19 +1,21 @@
 ---
 title: Documentation
+description: "The MicroRTI documentation: install the HLA 4 RTI, write a first federate in Rust or Python, learn HLA, pick a client, then configure and operate the server."
 ---
 
 # Documentation
 
-These pages are the documentation of the main repository,
-[microrti/microrti](https://github.com/microrti/microrti), as it stands at the latest release. Each page
-says which file it comes from.
+This is the documentation of MicroRTI, an open-source HLA 4 Run-Time Infrastructure (RTI) for
+IEEE 1516-2025, and of its federate clients. It assumes no previous experience of HLA. The pages are
+grouped by what you are trying to do.
 
-| Page | What it holds |
+| Section | What you will find |
 | --- | --- |
-| [Overview](/docs/overview/) | What MicroRTI is, its crates, a quick start, the configuration of the RTI, a federate in thirty lines, and the state of the implementation. |
-| [Architecture](/docs/architecture/) | How the crates fit together: the contract between them. |
-| [Compliance matrix](/docs/compliance/) | Every service of IEEE 1516.1-2025 with its status and the tests that name it. |
-| [Contributing](/docs/contributing/) | The rules of the repository. |
+| [Getting started](/docs/start/) | Install the RTI, then write and run a first federate in [Rust](/docs/start/first-federate-rust/) or [Python](/docs/start/first-federate-python/). |
+| [HLA in plain words](/docs/learn/) | The concepts of HLA for newcomers, logical time, and a glossary. |
+| [Clients](/docs/clients/) | The libraries a federate can use with MicroRTI: Rust, Python, Java and C++, with a TypeScript client planned. |
+| [Guides](/docs/guides/) | Configuring the server, TLS and passwords, watching a running federation, an RTI inside your own process, and questions and answers. |
+| [Reference](/docs/reference/) | Pages taken from the source repository: the README, the architecture, the compliance matrix, the rules for contributors. |
 
 The Rust API is documented on docs.rs: [`microrti-client`](https://docs.rs/microrti-client) for
 federates, and the other `microrti-*` crates.

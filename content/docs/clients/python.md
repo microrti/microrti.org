@@ -1,0 +1,502 @@
+---
+title: "Python client"
+weight: 20
+description: "The microrti Python package for HLA 4 federates: services, RTI addresses and transports, callback models, data encoding, exceptions, type stubs and examples."
+---
+
+# Python client
+
+`microrti` is the Python package for writing HLA 4 federates: the federate interface of IEEE
+1516.1-2025 and the data encoding of IEEE 1516.2-2025. It is a thin layer, built with PyO3, over the
+MicroRTI Rust client. It talks the Federate Protocol to any HLA 4 RTI and also contains an RTI that runs
+inside your process. The source, the issue tracker and the examples are at
+[github.com/microrti/microrti-python](https://github.com/microrti/microrti-python), under the Apache
+License 2.0.
+
+If you have not used it yet, [Your first federate in Python](/docs/start/first-federate-python/) walks
+through installation and two working federates. This page is the reference that follows it.
+
+## What the package covers
+
+| Part | Content |
+| --- | --- |
+| `RtiAmbassador` | every federate-initiated service of clauses 4 to 10 as a blocking method: the 178 Federate Protocol request messages, plus Evoke Callback, Evoke Multiple Callbacks, Enable Callbacks and Disable Callbacks |
+| `FederateAmbassador` | one method per callback, 62 in all, each doing nothing until you override it |
+| `microrti.callbacks` | the same 62 callbacks as frozen dataclasses, for code that prefers `match` |
+| Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `EmbeddedRti` in the process |
+| Callback models | `EVOKED` and `IMMEDIATE`, with the interpreter lock released while a service waits |
+| Logical time | `HLAinteger64Time` and `HLAfloat64Time` with their intervals, the two representations the standard defines |
+| `microrti.encoding` | encoding and decoding of the data types of the standard MIM and of your FOM modules |
+| Errors | one Python class per exception of the standard (100 of them), all under `microrti.RtiError` |
+| Typing | type stubs for the whole API and a `py.typed` marker |
+
+MicroRTI, this package included, is not certified and has not been through a formal conformance test.
+
+## Installation status
+
+The current version is 0.1.0. It is not on PyPI yet and the repository has no release with prebuilt
+wheels yet, so today you build it from source. You need Python 3.11 or later and a Rust toolchain,
+version 1.88 or later. These are the commands this page was tested with, on macOS:
+
+```sh
+git clone https://github.com/microrti/microrti-python.git
+cd microrti-python
+python3.11 -m venv .venv
+. .venv/bin/activate
+pip install .
+```
+
+The compilation took 70 seconds on an ARM Mac. Without the clone, pip can do the same in one command
+(110 seconds on the same machine, which was busier at the time):
+
+```sh
+pip install "microrti @ git+https://github.com/microrti/microrti-python.git"
+```
+
+To install on machines without Rust, build a wheel file once with `pip wheel . -w dist` in the clone and
+copy it. The file is tagged for the stable ABI of CPython 3.11
+(here `microrti-0.1.0-cp311-abi3-macosx_11_0_arm64.whl`), so one file serves Python 3.11 and later
+versions on the same platform; the wheel built for this page also ran the tutorial under Python 3.14.
+It does not load in a free-threaded build of Python. The continuous integration of the repository
+builds the package on Linux and runs its tests there with Python 3.11 to 3.15.
+
+Once the package is published on PyPI, `pip install microrti` will replace all of this.
+
+## Connect to an RTI
+
+`RtiAmbassador()` reaches an RTI over the Federate Protocol (12.13). The RTI address you give to
+Connect picks the transport:
+
+| Address | Transport | Default port |
+| --- | --- | --- |
+| `tcp://host[:port]`, or a bare `host[:port]` | TCP | 15164 |
+| `tls://host[:port]` | TLS 1.3 | 15165 |
+| `ws://host[:port][/path]` | WebSocket | 80 |
+| `wss://host[:port][/path]` | secure WebSocket | 443 |
+
+The simplest form passes the address as a string:
+
+```python
+from microrti import CallbackModel, RtiAmbassador
+
+rti = RtiAmbassador()
+rti.connect_with_configuration(my_federate_ambassador, CallbackModel.EVOKED, "tcp://rti.example.org:15164")
+```
+
+The `listener.py` and `talker.py` federates of the tutorial ran unchanged over TCP and then over the
+three other transports of one `microrti` server (`--listen tls://127.0.0.1:0 --listen ws://127.0.0.1:0
+--listen wss://127.0.0.1:0 --tls-self-signed`); only the address changed.
+
+### Settings and credentials
+
+`RtiConfiguration` carries the address and the additional settings, one `KEY=VALUE` per line.
+`Credentials.plain_text_password` gives the `HLAplainTextPassword` credentials of 12.6, for an RTI
+started with `--authorization true`:
+
+```python
+from microrti import CallbackModel, Credentials, RtiAmbassador, RtiConfiguration
+
+configuration = RtiConfiguration(
+    "tls://rti.example.org",
+    additional_settings="TLS_TRUST_ANCHORS=ca.pem\nFED_TIMEOUT_RECONNECT=30",
+)
+rti = RtiAmbassador()
+rti.connect(my_federate_ambassador, CallbackModel.IMMEDIATE, configuration,
+            Credentials.plain_text_password("sesame"))
+```
+
+The client reads the keys that start with `FED_` or `TLS_`. They are the keys of the Rust client;
+times are in seconds:
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `FED_INT_HEART` | idle time after which the client sends a heartbeat | 60 |
+| `FED_TIMEOUT_HEART` | silence of the RTI after which the connection is given up and resumed | 180 |
+| `FED_TIMEOUT_RECONNECT` | time after which resuming stops and the connection is lost | 600 |
+| `FED_INT_RECONNECT` | pause between two reconnection attempts | 1 |
+| `FED_TIMEOUT_CONNECT` | limit on one connection attempt and on the start of the session | 10 |
+| `TLS_TRUST_ANCHORS` | PEM file with the certificates the RTI certificate must chain to | none |
+| `TLS_SERVER_NAME` | name the RTI certificate must match, when it is not the host of the address | the host |
+
+Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who the RTI is. With it,
+a server whose certificate does not chain to those anchors is refused:
+
+```text
+ConnectionFailed: cannot reach the RTI: tls://localhost:63883: transport error: TLS handshake with tls://localhost:63883 failed: invalid peer certificate: UnknownIssuer
+```
+
+A misspelt key stops Connect too:
+
+```text
+ConnectionFailed: cannot reach the RTI: additional settings, line 1: FED_TIMEOUT_CONECT: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME)
+```
+
+The whole text of the settings also travels to the RTI in the Connect request. The `ConfigurationResult`
+that Connect returns is the RTI's answer; the `microrti` server uses none of these settings and says
+so (`additional_settings_result_code=SETTINGS_IGNORED`).
+
+Against a server that requires a password, a wrong one raises `Unauthorized` with the detail
+`wrong password`, and no credentials at all gives `this RTI requires credentials`. The password travels
+in the clear inside the connection, so use `tls://` or `wss://`. Setting up the server side is in
+[TLS and authorisation](/docs/guides/security/).
+
+### Losing the connection
+
+When the connection breaks, the session layer of the Federate Protocol reconnects and resumes the
+session without the federate noticing. When that has not worked within `FED_TIMEOUT_RECONNECT`, the
+federate ambassador receives `connection_lost` and services raise `NotConnected`. With
+`FED_TIMEOUT_RECONNECT=2` and the server killed, this is what a federate saw:
+
+```text
+connection_lost after 2.0 s: timeout: the session could not be resumed within FED_TIMEOUT_RECONNECT (2s)
+is_connected False
+NotConnected | not connected to an RTI
+```
+
+### The RTI inside the process
+
+`EmbeddedRti()` is an RTI in your Python process, and `embedded.ambassador()` gives an RTI ambassador
+connected to it by function calls. Any number of ambassadors can share one embedded RTI, from one thread
+or many. The constructor takes two keyword arguments: `password`, to require
+`Credentials.plain_text_password(password)` at Connect, and `tick_period`, the period in seconds of the
+RTI's work driven by the wall clock.
+
+`embedded.register("embedded")` makes the embedded RTI reachable by a plain `RtiAmbassador()` at the
+address `embedded:`. A federate that takes its RTI address from the command line can then run against
+the in-process RTI in a test, and against a server otherwise, without a code change.
+[An RTI inside your process](/docs/guides/embedded/) covers the idea for both clients.
+
+## Callbacks
+
+Connect takes the receiver of the callbacks as its first argument, in one of three forms:
+
+* an instance of a `FederateAmbassador` subclass, whose methods are called;
+* any callable taking one argument, which receives each callback as a value from `microrti.callbacks`;
+* `None`, for a federate that ignores callbacks.
+
+A callable fits well with a queue and `match`. This runs as it is:
+
+```python
+import queue
+
+from microrti import CallbackModel, EmbeddedRti, callbacks
+
+events = queue.Queue()
+rti = EmbeddedRti().ambassador()
+rti.connect(events.put, CallbackModel.IMMEDIATE)  # callbacks arrive on a thread of the ambassador
+rti.list_federation_executions()
+
+match events.get(timeout=10):
+    case callbacks.ReportFederationExecutions(report=report):
+        print(f"{len(report)} federation executions")
+    case other:
+        print(f"unexpected: {other}")
+rti.disconnect()
+```
+
+```text
+0 federation executions
+```
+
+### Callback models and the interpreter lock
+
+| Model | Where callbacks run |
+| --- | --- |
+| `CallbackModel.EVOKED` | on the thread that calls `evoke_callback(seconds)` (10.57) or `evoke_multiple_callbacks(minimum, maximum)` (10.58), and only then |
+| `CallbackModel.IMMEDIATE` | as they arrive, on a thread owned by the RTI ambassador, alongside your own code: protect what they share |
+
+In both models:
+
+* The callbacks of one federate never run concurrently, and they arrive in the order the RTI sent them.
+* Every service releases the interpreter lock while it waits for the RTI, so other Python threads keep
+  running, and several threads may use one RTI ambassador.
+* A callback may call any service except Connect, Disconnect, Join Federation Execution, Resign
+  Federation Execution, Evoke Callback and Evoke Multiple Callbacks, which raise
+  `CallNotAllowedFromWithinCallback` (see 12.8). For example:
+  `CallNotAllowedFromWithinCallback: Resign Federation Execution cannot be invoked from within a callback`.
+* An exception raised in a callback does not stop delivery and does not come out of `evoke_callback`.
+  It is logged with its traceback on the logger `microrti` (for example `the callback
+  ReceiveInteraction failed`) and reported to the RTI as a failed callback (`FederateInternalError`).
+  `KeyboardInterrupt` and `SystemExit` are logged the same way but, in the `EVOKED` model, the evoke
+  call raises them again, so `sys.exit()` in a callback does end the program.
+* Ctrl-C interrupts a waiting `evoke_callback` or `evoke_multiple_callbacks`. In a test,
+  `evoke_callback(30.0)` raised `KeyboardInterrupt` within a tenth of a second of the signal.
+
+## The FederateAmbassador class
+
+Subclass `FederateAmbassador` and override the callbacks you need; the others do nothing. Method and
+argument names are those of the Rust client, which are the names of the standard in snake case:
+`discover_object_instance`, `reflect_attribute_values`, `receive_interaction`,
+`time_advance_grant`, `connection_lost` and so on. Each docstring names the callback and its clause
+(`Receive Interaction callback (6.13)`).
+
+```python
+import microrti
+from microrti import FederateAmbassador
+from microrti.encoding import decode
+
+
+class Listener(FederateAmbassador):
+    def __init__(self) -> None:
+        self.names: dict[microrti.ObjectInstanceHandle, str] = {}
+
+    def discover_object_instance(self, object_instance, object_class, object_instance_name,
+                                 producing_federate) -> None:
+        print(f"listener: discovered the object instance {object_instance_name}")
+
+    def reflect_attribute_values(self, object_instance, attribute_values, user_supplied_tag,
+                                 transportation_type, producing_federate, sent_regions) -> None:
+        for value in attribute_values.values():
+            self.names[object_instance] = decode("HLAunicodeString", value)
+```
+
+All callbacks go through one method, `handle_callback(callback)`, which by default calls the method
+for that callback. Override `handle_callback` instead if you want the values of `microrti.callbacks`
+inside a subclass.
+
+## Services, arguments and results
+
+A service is a method of `RtiAmbassador` named after its Federate Protocol message, in snake case:
+`update_attribute_values_with_time`, `query_galt`, `join_federation_execution_with_name`. The
+docstring names the service and its clause: the one of `time_advance_request` begins
+`Time Advance Request service (8.8)`. Values cross the boundary as plain Python:
+
+| HLA | Python |
+| --- | --- |
+| handles | `ObjectClassHandle`, `AttributeHandle` and the others: immutable, hashable and ordered; `bytes(handle)` is the encoded form |
+| sets of handles | any iterable going in, a `set` coming out |
+| attribute and parameter values | a `dict` from handle to `bytes` |
+| user-supplied tag | `bytes`, which you may leave out when it is the last argument |
+| logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution |
+| enumerations | `enum.Enum` classes such as `ResignAction.DELETE_OBJECTS` or `OrderType.TIMESTAMP` |
+| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file |
+| results the RTI may not have | `None`, as from `query_galt` when there is no GALT |
+| small records | named tuples, such as `JoinResult(federate_handle, logical_time_implementation_name, time_kind)` |
+
+A federation execution created without a time representation uses `HLAfloat64Time`.
+`create_federation_execution_with_time(name, fom, "HLAinteger64Time")` picks the other one; any other
+name raises `CouldNotCreateLogicalTimeFactory` (`the RTI provides HLAfloat64Time and HLAinteger64Time`).
+
+## Data encoding
+
+The RTI carries attribute and parameter values as bytes. `microrti.encoding` converts them by the name
+of the data type: `encode` and `decode` know the data types of the standard MIM, and `FomCodec` adds
+those of your FOM modules.
+
+```python
+from microrti.encoding import decode, encode
+
+print(encode("HLAinteger32BE", 42))
+print(encode("HLAunicodeString", "hi"))
+print(decode("HLAunicodeString", encode("HLAunicodeString", "été")))
+print(decode("HLAboolean", b"\x00\x00\x00\x01"))
+print(encode("HLAfloat64BE", 1.5))
+```
+
+```text
+b'\x00\x00\x00*'
+b'\x00\x00\x00\x02\x00h\x00i'
+été
+True
+b'?\xf8\x00\x00\x00\x00\x00\x00'
+```
+
+For the data types of a FOM, build a codec from its modules (paths or `FomModule` values). Records
+become `dict`s, arrays become `list`s, and enumerators carry a name and a number:
+
+```python
+from microrti import FomModule
+from microrti.encoding import FomCodec
+
+codec = FomCodec([FomModule.content("Types.xml", """<?xml version="1.0"?>
+<objectModel xmlns="http://standards.ieee.org/IEEE1516-2025">
+  <dataTypes>
+    <enumeratedDataTypes><enumeratedData><name>Color</name><representation>HLAinteger32BE</representation>
+      <enumerator><name>Red</name><value>1</value></enumerator>
+      <enumerator><name>Green</name><value>2</value></enumerator>
+    </enumeratedData></enumeratedDataTypes>
+    <fixedRecordDataTypes><fixedRecordData><name>Pixel</name><encoding>HLAfixedRecord</encoding>
+      <field><name>X</name><dataType>HLAinteger16BE</dataType></field>
+      <field><name>Y</name><dataType>HLAinteger16BE</dataType></field>
+      <field><name>Color</name><dataType>Color</dataType></field>
+    </fixedRecordData></fixedRecordDataTypes>
+  </dataTypes>
+</objectModel>""")])
+encoded = codec.encode("Pixel", {"X": 3, "Y": 4, "Color": "Green"})
+print(encoded)
+print(codec.decode("Pixel", encoded))
+```
+
+```text
+b'\x00\x03\x00\x04\x00\x00\x00\x02'
+{'X': 3, 'Y': 4, 'Color': Enumerator(name='Green', value=2)}
+```
+
+`codec.attribute_data_type("Participant", "Name")` and `codec.parameter_data_type("Communication",
+"Message")` return the data type the FOM declares (`HLAunicodeString` for the chat FOM of the
+examples), so a generic federate can decode values it did not know in advance. The docstring of
+`microrti.encoding` lists how each kind of data type maps to Python.
+
+Errors are specific: a value that does not fit raises `CouldNotEncode` (`70000 is outside the range
+-32768..=32767 of HLAinteger16BE`), malformed bytes raise `CouldNotDecode` (`truncated input: 4
+octet(s) needed at offset 0, 1 remaining`), and an unknown data type name raises `KeyError`.
+
+## Exceptions
+
+Each exception of the standard is a class in the `microrti` module, a subclass of `microrti.RtiError`.
+`str(error)` is the detail message, and the class attribute `exception_name` is the name in the
+standard. Some you will meet early:
+
+| Exception | Example detail |
+| --- | --- |
+| `ConnectionFailed` | `cannot reach the RTI: tcp://127.0.0.1:63926: transport error: cannot connect to tcp://127.0.0.1:63926: Connection refused (os error 61)` |
+| `FederationExecutionAlreadyExists` | `a federation execution named 'Greetings' exists already` |
+| `FederationExecutionDoesNotExist` | `there is no federation execution named 'NoSuchFederation'` |
+| `FederateNameAlreadyInUse` | `the federate name 'alice' is in use by federate 1` |
+| `NameNotFound` | `there is no interaction class named 'Greting'` |
+| `InteractionClassNotPublished` | `the federate does not publish the interaction class HLAinteractionRoot.Greeting` |
+| `FederatesCurrentlyJoined` | `federation execution 'Greetings' has joined federates: alice` |
+| `CouldNotOpenFOM` | `nosuchfile.xml: No such file or directory (os error 2)` |
+
+An argument of the wrong Python type is a `TypeError` that names the argument:
+`argument 'interaction_class': expected InteractionClassHandle, got str`.
+
+## Type stubs
+
+The package ships stubs for the whole API (`_native.pyi`, generated with the service layer) and a
+`py.typed` marker, so mypy and editors know every method, argument and return type. After
+`pip install mypy` in the same environment, `mypy typed.py` on this file:
+
+```python
+import microrti
+from microrti import CallbackModel, EmbeddedRti
+
+rti = EmbeddedRti().ambassador()
+rti.connect(None, CallbackModel.EVOKED)
+result = rti.join_federation_execution_with_name("alice", "greeter", "Greetings")
+reveal_type(result)
+reveal_type(rti.get_interaction_class_handle("Greeting"))
+rti.get_parameter_handle("Greeting", "Text")
+```
+
+gives:
+
+```text
+typed.py:7: note: Revealed type is "tuple[microrti._native.FederateHandle, str, microrti._types.TimeKind, fallback=microrti._types.JoinResult]"
+typed.py:8: note: Revealed type is "microrti._native.InteractionClassHandle"
+typed.py:9: error: Argument 1 to "get_parameter_handle" of "RtiAmbassador" has incompatible type "str"; expected "InteractionClassHandle"  [arg-type]
+Found 1 error in 1 file (checked 1 source file)
+```
+
+## Examples in the repository
+
+The `examples/` directory of the repository has three federates. All three use the FOM module
+`examples/fom/Chat.xml`: an object class `Participant` with the attribute `Name`, and an interaction
+class `Communication` with the parameters `Sender` and `Message`. Run them from the clone.
+
+### two_federates.py
+
+Two federates in one script on the embedded RTI. A publisher registers an object instance and updates
+its `Name` attribute; a subscriber written as a `FederateAmbassador` subclass discovers the instance and
+reflects the update.
+
+```sh
+python examples/two_federates.py
+```
+
+```text
+listener: discovered the object instance HLAobject-1
+listener: its name is Alice
+done
+```
+
+### time_management.py
+
+Time management (clause 8) with two federates on two threads, `IMMEDIATE` callbacks and an embedded RTI.
+The time-regulating `clock` sends one timestamped interaction per step and advances its logical time by
+one each time. The time-constrained `follower` asks for time 5 at once; the RTI delivers each `tick` in
+timestamp order and grants the follower time 5 only when the clock's progress allows it.
+
+```sh
+python examples/time_management.py
+```
+
+```text
+clock: granted 1
+follower: at 1 received tick 1 (TIMESTAMP)
+follower: at 2 received tick 2 (TIMESTAMP)
+clock: granted 2
+follower: at 3 received tick 3 (TIMESTAMP)
+clock: granted 3
+follower: at 4 received tick 4 (TIMESTAMP)
+clock: granted 4
+follower: at 5 received tick 5 (TIMESTAMP)
+clock: granted 5
+follower: granted 5
+done
+```
+
+The lines of the two threads interleave differently from one run to the next; the follower's own lines
+always come in this order. [Logical time, explained](/docs/learn/time/) covers the ideas behind it.
+
+### chat.py
+
+A chat room over the network: each line you type is sent as a `Communication` interaction, and each
+participant registers a `Participant` object so that the others see who comes and goes. It needs a
+server (`microrti --listen tcp://127.0.0.1:0`, then use the address it prints) and takes `--rti`,
+`--name`, `--federation` (the room, `Chat` by default) and `--callback-model` (`immediate` by default,
+or `evoked`). Ctrl-D leaves.
+
+```sh
+python examples/chat.py --name alice --rti tcp://127.0.0.1:63149
+python examples/chat.py --name bob --rti tcp://127.0.0.1:63149     # in another terminal
+```
+
+Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
+
+```text
+* alice joined Chat at tcp://127.0.0.1:63149; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined
+<bob> hello alice, bob here
+* bob left
+* left Chat; the room is closed
+```
+
+Bob's terminal:
+
+```text
+* bob joined Chat at tcp://127.0.0.1:63149; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined
+<alice> hi bob
+* left Chat
+```
+
+`chat.py` uses the FOM and the conventions of the Rust `chat` example of the MicroRTI repository, so the
+two share a room. With the Rust program as bob (in a clone of the MicroRTI repository,
+`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:63149`), both
+transcripts were the same as above. They were the same again with two Python participants started with
+`--callback-model evoked`.
+
+## Relation to the Rust client
+
+The package wraps the Rust crate `microrti-client` and lets it do the work: the Federate Protocol
+session, reconnection, the embedded RTI and the HLA encoding are Rust code shared with Rust federates.
+The Python layer converts values, carries callbacks into Python and keeps the interpreter lock out of the
+way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
+and the docstrings describe the same services.
+
+Version 0.1.0 of the package is built on the MicroRTI crates 0.1.1 from crates.io. For the network runs
+on this page, it reached a `microrti` server of version 0.2.2 over the standard Federate Protocol; that
+includes the chat in which a Python and a Rust federate shared a room.
+
+## Limits
+
+* Services block. There is no `asyncio` interface; call them from a worker thread, for example with
+  `asyncio.to_thread`, if your program is built on asyncio.
+* Ctrl-C interrupts the evoke calls, but not a service waiting for an RTI that has gone silent: that call
+  ends when the connection is declared lost (see `FED_TIMEOUT_RECONNECT`).
+* Logical time is limited to `HLAinteger64Time` and `HLAfloat64Time`.
+* The regions conveyed with a callback arrive as a `list` of `dict`, because a `dict` cannot be a member
+  of a `set`.
+* An ambassador still connected when the interpreter exits is not disconnected for you, and the RTI sees
+  the connection drop. Call `resign_federation_execution` and `disconnect` before you exit.

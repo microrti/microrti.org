@@ -1,0 +1,20 @@
+---
+title: "Guides"
+weight: 40
+description: "Task guides for the MicroRTI HLA 4 RTI: configuration, TLS and passwords, watching a federation with microrti-cli, and an RTI inside your own process."
+---
+
+# Guides
+
+Each guide takes one job on the MicroRTI HLA 4 RTI or its federates and walks through it with commands
+that were run against MicroRTI 0.2.2, with their real output. They assume you have the RTI installed
+([install and run the RTI](/docs/start/install/)) and know what a federate and a federation execution
+are ([HLA in plain words](/docs/learn/)).
+
+| Guide | What you do there |
+| --- | --- |
+| [Configure the RTI](/docs/guides/configure/) | write a RID file, check it with `microrti check-config`, choose listeners, timeouts and logging |
+| [TLS and authorisation](/docs/guides/security/) | give the RTI a certificate, require a password, and connect tools and federates to it |
+| [Watch and operate a federation](/docs/guides/operate/) | list federation executions and members, follow and send traffic with `microrti-cli`, read the server log |
+| [An RTI inside your process](/docs/guides/embedded/) | run the RTI and its federates in one Rust or Python program, for tests, notebooks and demos |
+| [Questions and answers](/docs/guides/faq/) | short answers about certification, HLA versions, platforms, speed, other languages and licences |

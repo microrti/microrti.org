@@ -1,0 +1,19 @@
+---
+title: Reference
+weight: 90
+description: "Reference pages from the MicroRTI repository: the README, the architecture of the crates, the IEEE 1516.1-2025 compliance matrix and the rules for contributors."
+---
+
+# Reference
+
+These pages are documents of the main repository of MicroRTI, the HLA 4 RTI,
+[microrti/microrti](https://github.com/microrti/microrti), as they stand at the latest release. They are
+written for people who work on MicroRTI itself or want the exact details; each page says which file it
+comes from.
+
+| Page | What it holds |
+| --- | --- |
+| [Overview](/docs/reference/overview/) | The README: the crates, a quick start from a clone, the RTI configuration file, a federate in thirty lines, and the state of the implementation. |
+| [Architecture](/docs/reference/architecture/) | How the crates fit together, with diagrams of the whole system and of the RTI embedded in a process. |
+| [Compliance matrix](/docs/reference/compliance/) | Every service of IEEE 1516.1-2025 with its status and the tests that name it. |
+| [Contributing](/docs/reference/contributing/) | The rules of the repository. |
