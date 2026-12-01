@@ -36,13 +36,14 @@
 .mrti-hero {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   margin: 1.5rem 0 2rem;
 }
 
+/* The logo file is cropped to the drawing, so its box is the drawing itself. */
 .mrti-hero img {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
   flex: none;
 }
 

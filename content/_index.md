@@ -8,7 +8,7 @@ description: >-
 ---
 
 <div class="mrti-hero">
-  <img src="microrti.svg" alt="" width="84" height="84">
+  <img src="microrti.svg" alt="" width="72" height="72">
   <div>
     <h1>MicroRTI</h1>
     <p>An open-source HLA 4 Run-Time Infrastructure and federate clients.</p>
