@@ -1,6 +1,7 @@
 {{- /*
   Where a relative link of a file of the main repository leads on this site: to the page that holds the
-  target when there is one, else to the target on GitHub at the documented tag or branch.
+  target when there is one, to this site's copy of a file mounted under assets/upstream/ (an image), else
+  to the target on GitHub at the documented tag or branch.
   Context: (dict "File" "docs/X.md" "Destination" "the link as written").
 */ -}}
 {{- $destination := .Destination -}}
@@ -9,6 +10,8 @@
   {{- $target := path.Clean (path.Join (path.Dir .File) $url.Path) -}}
   {{- with where (site.GetPage "/docs").Pages "Params.upstream" $target -}}
     {{- $destination = (index . 0).RelPermalink -}}
+  {{- else with resources.Get (path.Join "upstream" $target) -}}
+    {{- $destination = .RelPermalink -}}
   {{- else -}}
     {{- $destination = printf "%s/blob/%s/%s" site.Params.upstreamRepo site.Params.upstreamRef $target -}}
   {{- end -}}

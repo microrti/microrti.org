@@ -1,0 +1,18 @@
+{{- /*
+  Replaces the theme's hook (themes/hugo-book/layouts/_markup/render-image.html): an image of a page taken
+  from the main repository is the file next to its source, mounted under assets/upstream/ (see hugo.toml).
+*/ -}}
+{{- $destination := .Destination -}}
+{{- $url := urls.Parse .Destination -}}
+{{- if and .Page.Params.upstream (not $url.IsAbs) -}}
+  {{- $path := path.Join "upstream" (path.Dir .Page.Params.upstream) $url.Path -}}
+  {{- with resources.Get $path -}}
+    {{- $destination = .RelPermalink -}}
+  {{- else -}}
+    {{- errorf "image %q of %s not found" $.Destination $.Page.Params.upstream -}}
+  {{- end -}}
+{{- else if .Page.Site.Params.BookPortableLinks -}}
+  {{- $destination = partial "docs/links/portable-image" . -}}
+{{- end -}}
+<img src="{{ $destination | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}/>
+{{- /**/ -}}
