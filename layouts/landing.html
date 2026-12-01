@@ -1,0 +1,24 @@
+{{- /* The theme's landing layout (themes/hugo-book/layouts/landing.html) with the colour theme button in the header. */ -}}
+{{ define "menu-container" }}
+<!-- -->
+{{ end }}
+
+{{ define "toc-container" }}
+<!-- -->
+{{ end }}
+
+{{ define "footer" }}
+<!-- -->
+{{ end }}
+
+{{ define "breadcrumbs" }}
+<!-- -->
+{{ end }}
+
+{{ define "header" }}
+<nav class="horizontal mrti-landing-nav">
+  {{ partial "docs/menu-hugo" (dict "Page" .Page "Menu" .Site.Menus.home) }}
+  {{ partial "theme-toggle" . }}
+</nav>
+{{ end }}
+

@@ -1,0 +1,8 @@
+{{- /* The colour theme button: automatic (the reader's system), light, dark. Handled by the script of
+  layouts/_partials/docs/inject/head.html; without JavaScript the site stays automatic. */ -}}
+<button type="button" class="mrti-theme-toggle" data-mrti-theme-toggle title="Colour theme" aria-label="Colour theme: automatic">
+  <svg class="auto" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+  <svg class="light" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 .75v2M8 13.25v2M.75 8h2M13.25 8h2M2.87 2.87l1.42 1.42M11.71 11.71l1.42 1.42M2.87 13.13l1.42-1.42M11.71 4.29l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <svg class="dark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <span class="auto">Auto</span><span class="light">Light</span><span class="dark">Dark</span>
+</button>

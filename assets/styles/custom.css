@@ -14,6 +14,18 @@
   --color-accent-note: #007fa8;
 }
 
+/* Dark: chosen with the theme button, or automatic on a dark system. */
+:root[data-theme="dark"] {
+  --body-background: #0f171c;
+  --body-font-color: #e6edf1;
+  --color-link: #37b3da;
+  --color-visited-link: #37b3da;
+  --gray-100: #18242b;
+  --gray-200: #24323b;
+  --gray-500: #9fb0ba;
+  --color-accent-note: #37b3da;
+}
+
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] {
     --body-background: #0f171c;
@@ -67,4 +79,55 @@
 /* Documentation menu: the logo closer to the name (the theme spaces every link by 0.5em). */
 .book-brand a {
   gap: 0.3em;
+}
+
+/* Mermaid diagrams sit on the page itself, not in a code block. */
+.markdown pre.mermaid {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* The colour theme button (layouts/_partials/theme-toggle.html): it shows the current choice. */
+.mrti-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: var(--space-4) var(--space-8);
+  font: inherit;
+  font-size: var(--font-size-smaller);
+  color: var(--color-link);
+  background: none;
+  border: var(--space-1) solid var(--gray-200);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+
+.mrti-theme-toggle:hover,
+.mrti-theme-toggle:focus-visible {
+  border-color: var(--color-link);
+}
+
+.mrti-theme-toggle .auto,
+.mrti-theme-toggle .light,
+.mrti-theme-toggle .dark {
+  display: none;
+}
+
+:root[data-theme="auto"] .mrti-theme-toggle .auto,
+:root[data-theme="light"] .mrti-theme-toggle .light,
+:root[data-theme="dark"] .mrti-theme-toggle .dark {
+  display: inline;
+}
+
+.book-menu .mrti-theme-toggle {
+  margin-top: var(--space-16);
+}
+
+.mrti-landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
 }

@@ -1,0 +1,27 @@
+{{- /* The colour theme chosen with the theme button, applied before the page is drawn. */ -}}
+<script>
+(function () {
+  var key = 'mrti-theme', root = document.documentElement;
+  var names = { auto: 'automatic', light: 'light', dark: 'dark' };
+  var next = { auto: 'light', light: 'dark', dark: 'auto' };
+  function apply(mode) { root.dataset.theme = names[mode] && mode !== 'auto' ? mode : 'auto'; }
+  function describe() {
+    var buttons = document.querySelectorAll('[data-mrti-theme-toggle]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-label', 'Colour theme: ' + names[root.dataset.theme]);
+    }
+  }
+  try { apply(localStorage.getItem(key)); } catch (e) { apply('auto'); }
+  document.addEventListener('DOMContentLoaded', describe);
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest || !event.target.closest('[data-mrti-theme-toggle]')) return;
+    var mode = next[root.dataset.theme] || 'auto';
+    apply(mode);
+    try {
+      if (mode === 'auto') localStorage.removeItem(key); else localStorage.setItem(key, mode);
+    } catch (e) {}
+    describe();
+    if (window.mrtiRenderDiagrams) window.mrtiRenderDiagrams();
+  });
+})();
+</script>
