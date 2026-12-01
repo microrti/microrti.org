@@ -1,0 +1,71 @@
+---
+title: An open-source HLA 4 Run-Time Infrastructure
+linkTitle: Home
+layout: landing
+description: >-
+  MicroRTI is an open-source implementation of HLA 4 (IEEE Std 1516-2025, 1516.1-2025 and
+  1516.2-2025): a Run-Time Infrastructure and federate client libraries for Rust and Python.
+---
+
+<div class="mrti-hero">
+  <img src="microrti.svg" alt="" width="84" height="84">
+  <div>
+    <h1>MicroRTI</h1>
+    <p>An open-source HLA 4 Run-Time Infrastructure and federate clients.</p>
+  </div>
+</div>
+
+MicroRTI is an implementation of HLA 4, the High Level Architecture as defined by
+**IEEE Std 1516-2025** (Framework and Rules), **IEEE Std 1516.1-2025** (Federate Interface
+Specification) and **IEEE Std 1516.2-2025** (Object Model Template), written in Rust. It provides a
+Run-Time Infrastructure (the server `microrti`) and federate client libraries. The two sides talk over the
+standard HLA Federate Protocol, on TCP, TLS, WebSocket and secure WebSocket, so each of them is meant to
+work with the other side of any HLA 4 product that speaks that protocol.
+
+{{< button href="/docs/" >}}Documentation{{< /button >}}
+{{< button href="https://github.com/microrti/microrti" >}}Source code{{< /button >}}
+
+## What it covers {anchor=false}
+
+- Every service of clauses 4 to 10 of IEEE 1516.1-2025: federation, declaration, object, ownership, time
+  and data distribution management, and the support services.
+- The Management Object Model of clause 11 of IEEE 1516.1-2025.
+- FOM modules, their merging, the MIM and the data encoding of IEEE 1516.2-2025, audited against its text.
+- The rules of IEEE 1516-2025 that apply to a Run-Time Infrastructure.
+- Federation save and restore, session resume, and an RTI that can run inside the federate's own process
+  for tests and single-process simulations.
+
+> [!NOTE]
+> MicroRTI is tested against third-party Federate Protocol clients and a large test suite of its own. It
+> has not been through a formal HLA conformance test and is not certified. For logical time it provides
+> the two implementations the standard requires (integer and floating point); a federation cannot supply
+> its own.
+
+## Get it {anchor=false}
+
+| What | Where |
+| --- | --- |
+| The RTI, as a binary | Static Linux binaries for x86-64 and ARM64 on the [releases page](https://github.com/microrti/microrti/releases). |
+| The RTI, from source | `cargo install microrti` |
+| Rust client | The crate [`microrti-client`](https://crates.io/crates/microrti-client), documented on [docs.rs](https://docs.rs/microrti-client). |
+| Python client | The package `microrti`, built on the Rust client: source in [microrti/microrti-python](https://github.com/microrti/microrti-python). It is being prepared for release on [PyPI](https://pypi.org/org/microrti/). |
+
+```sh
+microrti --listen tcp://127.0.0.1:15164
+```
+
+## Where the project lives {anchor=false}
+
+| What | Where |
+| --- | --- |
+| Source code | [github.com/microrti](https://github.com/microrti), the GitHub organization of the project. The main repository is [microrti/microrti](https://github.com/microrti/microrti); the Python client is in [microrti/microrti-python](https://github.com/microrti/microrti-python). |
+| Rust crates | [crates.io/crates/microrti](https://crates.io/crates/microrti) and the `microrti-*` crates. |
+| Python packages | The PyPI organization [`microrti`](https://pypi.org/org/microrti/) is operated by the MicroRTI project and holds its Python packages. |
+| Questions and bugs | The [issue tracker](https://github.com/microrti/microrti/issues) of the main repository. |
+
+## Licence {anchor=false}
+
+MicroRTI is free software under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+It includes protobuf files and object model files that are IEEE material, reprinted with permission from
+IEEE 1516.1-2025 and IEEE 1516.2-2025 under the licence stated in each file. HLA is described by the
+IEEE 1516 series of standards.

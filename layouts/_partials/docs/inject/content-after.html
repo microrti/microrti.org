@@ -1,0 +1,5 @@
+{{- with .Params.upstream }}
+<p class="mrti-source">This page is
+  <a href="{{ site.Params.upstreamRepo }}/blob/{{ site.Params.upstreamRef }}/{{ . }}"><code>{{ . }}</code></a>
+  of <a href="{{ site.Params.upstreamRepo }}">microrti/microrti</a>, at <code>{{ site.Params.upstreamRef }}</code>.</p>
+{{- end }}

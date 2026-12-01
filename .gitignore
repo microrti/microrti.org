@@ -1,2 +1,5 @@
 .DS_Store
 tools/deploy.env
+/public/
+/resources/_gen/
+.hugo_build.lock

@@ -1,0 +1,13 @@
+{{- /*
+  Replaces the theme's hook (themes/hugo-book/layouts/_markup/render-link.html, without its page links,
+  which this site does not enable): a page taken from the main repository has its relative links resolved
+  against that repository.
+*/ -}}
+{{- $destination := .Destination -}}
+{{- if .Page.Params.upstream -}}
+  {{- $destination = partial "upstream-link" (dict "File" .Page.Params.upstream "Destination" .Destination) -}}
+{{- else if .Page.Site.Params.BookPortableLinks -}}
+  {{- $destination = partial "docs/links/portable-link" . -}}
+{{- end -}}
+<a href="{{ $destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- /**/ -}}

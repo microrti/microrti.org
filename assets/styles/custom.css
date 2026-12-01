@@ -1,0 +1,50 @@
+/* MicroRTI colours over the theme's (its variables are in a CSS layer, so these win). */
+:root,
+:root[data-theme="light"],
+:root[data-theme="auto"] {
+  --color-link: #007fa8;
+  --color-visited-link: #007fa8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --color-link: #37b3da;
+    --color-visited-link: #37b3da;
+  }
+}
+
+/* Home page: a readable column, and the logo beside the name. */
+.book-layout-landing .book-article {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.mrti-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.mrti-hero img {
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
+
+.markdown .mrti-hero h1 {
+  margin: 0 0 0.35rem;
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+
+.markdown .mrti-hero p {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.mrti-source {
+  margin-top: 2rem;
+  font-size: var(--font-size-smaller);
+  opacity: 0.75;
+}

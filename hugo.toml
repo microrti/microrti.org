@@ -1,0 +1,64 @@
+# The MicroRTI site. Build: `hugo build`; preview: `hugo server`. See README.md.
+baseURL = 'https://microrti.org/'
+locale = 'en'
+title = 'MicroRTI'
+theme = 'hugo-book'
+disableKinds = ['taxonomy', 'term', 'rss']
+enableRobotsTXT = false
+copyright = 'An independent open-source project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Not affiliated with or endorsed by the IEEE.'
+
+[params]
+  BookTheme = 'auto'
+  BookLogo = 'microrti.svg'
+  BookSection = 'docs'
+  BookToC = true
+  BookSearch = true
+  BookPortableLinks = 'error'
+  # The repository the documentation pages are taken from, and the tag or branch they were taken at.
+  # The deployment workflow sets the second one to the latest release (HUGO_PARAMS_UPSTREAMREF).
+  upstreamRepo = 'https://github.com/microrti/microrti'
+  upstreamRef = 'main'
+
+[menu]
+  [[menu.home]]
+    name = 'Documentation'
+    pageRef = '/docs/'
+    weight = 10
+  [[menu.home]]
+    name = 'GitHub'
+    url = 'https://github.com/microrti'
+    weight = 20
+  [[menu.home]]
+    name = 'crates.io'
+    url = 'https://crates.io/crates/microrti'
+    weight = 30
+  [[menu.after]]
+    name = 'GitHub'
+    url = 'https://github.com/microrti/microrti'
+    weight = 10
+  [[menu.after]]
+    name = 'Releases'
+    url = 'https://github.com/microrti/microrti/releases'
+    weight = 20
+  [[menu.after]]
+    name = 'Issues'
+    url = 'https://github.com/microrti/microrti/issues'
+    weight = 30
+
+[markup.goldmark.renderer]
+  # The documentation of the main repository puts <br> in table cells (docs/COMPLIANCE.md).
+  unsafe = true
+
+# The documentation pages come from a checkout of microrti/microrti next to this repository
+# (../microrti), read by content/docs/_content.gotmpl. Declaring a mount for `assets` replaces the
+# default one, hence the first entry.
+[module]
+  [[module.mounts]]
+    source = 'assets'
+    target = 'assets'
+  [[module.mounts]]
+    source = '../microrti/README.md'
+    target = 'assets/upstream/README.md'
+  [[module.mounts]]
+    source = '../microrti/docs'
+    target = 'assets/upstream/docs'
