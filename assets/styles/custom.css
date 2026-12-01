@@ -63,3 +63,8 @@
   font-size: var(--font-size-smaller);
   opacity: 0.75;
 }
+
+/* Documentation menu: the logo closer to the name (the theme spaces every link by 0.5em). */
+.book-brand a {
+  gap: 0.3em;
+}
