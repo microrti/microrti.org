@@ -31,7 +31,7 @@ MicroRTI has these parts:
 | --- | --- |
 | `microrti` | The RTI server, one binary. |
 | [Rust client](/docs/clients/rust/) | The crate `microrti-client` on crates.io. |
-| [Python client](/docs/clients/python/) | The package `microrti`, built from source for now. |
+| [Python client](/docs/clients/python/) | The package `microrti`: Linux wheels on its releases page, or built from source elsewhere. |
 | [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) federates | They use the open-source Pitch FedProClient library, which works with MicroRTI. |
 | `microrti-cli` | An operator tool: list federation executions and their members, watch the traffic, send an interaction, ping the RTI. |
 
@@ -74,8 +74,8 @@ cd microrti
 cargo build -p microrti -p microrti-examples --bins
 ```
 
-The build compiles about 170 crates into `target/debug`. On the eight-core laptop used for this page it
-took 35 seconds, once Cargo had downloaded the dependencies.
+The build compiles about 175 crates into `target/debug`. On the eight-core laptop used for this page it
+took 45 seconds, once Cargo had downloaded the dependencies.
 
 Open four terminals in the `microrti` directory and start the programs in this order.
 
@@ -106,7 +106,7 @@ other with `* bob joined` or `* alice joined`.
 ### Terminal 4: the monitor
 
 ```sh
-./target/debug/microrti-cli monitor Chat --fom crates/microrti-examples/fom/Chat.xml
+./target/debug/microrti-cli monitor Chat
 ```
 
 The monitor joins `Chat` as a third federate and prints everything it receives.
@@ -137,7 +137,7 @@ hello alice, lunch at noon?
 And the monitor's:
 
 ```text
-monitoring Chat: 1 object classes, 1 interaction classes
+monitoring Chat: 1 object class, 1 interaction class
 discover    alice class=HLAobjectRoot.Participant federate=alice
 discover    bob class=HLAobjectRoot.Participant federate=bob
 interaction HLAinteractionRoot.Communication federate=alice Sender="alice" Message="hi bob"
@@ -159,8 +159,9 @@ interaction HLAinteractionRoot.Communication federate=alice Sender="alice" Messa
 * Each line you type is sent as an interaction of the class `Communication`, a message that is sent
   once and not kept. It has two parameters, `Sender` and `Message`, both of the data type
   `HLAunicodeString`.
-* The RTI delivers parameter and attribute values as bytes and never decodes them. The monitor reads
-  them because you gave it the FOM module with `--fom`.
+* The RTI delivers parameter and attribute values as bytes and never decodes them. The monitor can
+  print them as text because it read the FOM of `Chat` from the RTI when it joined, through the
+  [Management Object Model](/docs/learn/concepts/#the-management-object-model).
 
 ### Stop everything
 
@@ -176,13 +177,14 @@ now the last federate, so she destroys the federation execution on her way out:
 Last, press Ctrl-C in the RTI's terminal. The end of its log:
 
 ```text
-2026-12-01T17:34:15.335371Z  INFO microrti::service: federation execution destroyed session=f8cf340c5fa640b4 federation=Chat
-2026-12-01T17:34:15.335847Z  INFO microrti::service: federate disconnected session=f8cf340c5fa640b4
-2026-12-01T17:34:15.336290Z  INFO microrti_fedpro::server: session ended session=f8cf340c5fa640b4 reason=terminated by the federate
-2026-12-01T17:34:15.336443Z  INFO microrti::service: session closed by the federate session=f8cf340c5fa640b4
-2026-12-01T17:34:16.074385Z  INFO microrti: shutdown requested signal="SIGINT"
-2026-12-01T17:34:16.075380Z  INFO microrti::server: RTI stopped
-2026-12-01T17:34:16.075467Z  INFO microrti: microrti stopped sessions=3 calls=57 callbacks=15
+2026-12-01T20:14:21.111285Z  INFO microrti::service: federate resigned session=1a6ed1910382184b federation=Chat federate=alice federate_type=chat
+2026-12-01T20:14:21.111744Z  INFO microrti::service: federation execution destroyed session=1a6ed1910382184b federation=Chat
+2026-12-01T20:14:21.111967Z  INFO microrti::service: federate disconnected session=1a6ed1910382184b
+2026-12-01T20:14:21.112179Z  INFO microrti_fedpro::server: session ended session=1a6ed1910382184b reason=terminated by the federate
+2026-12-01T20:14:21.112223Z  INFO microrti::service: session closed by the federate session=1a6ed1910382184b
+2026-12-01T20:14:21.113266Z  INFO microrti: shutdown requested signal="SIGINT"
+2026-12-01T20:14:21.113552Z  INFO microrti::server: RTI stopped
+2026-12-01T20:14:21.113572Z  INFO microrti: microrti stopped sessions=3 calls=63 callbacks=17
 ```
 
 If a federate is still joined when the last `chat` leaves (the monitor, if you stop it last), `Chat`
@@ -191,8 +193,8 @@ stays on the RTI. `./target/debug/microrti-cli list` shows it, and
 
 > [!TIP]
 > Stop the federates before the RTI. When the RTI disappears, `chat` tries to resume its session for up
-> to 600 seconds (the client setting `FED_TIMEOUT_RECONNECT`) and does not react to Ctrl-C while it
-> waits.
+> to 600 seconds (the client setting `FED_TIMEOUT_RECONNECT`). Ctrl-C still stops it: if the RTI cannot
+> be reached two seconds after the signal, `chat` quits without resigning, with exit status 1.
 
 ### One more: the Restaurant sample
 

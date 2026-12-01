@@ -24,18 +24,18 @@ crates.io: take it from a release archive or build it from a clone.
 
 ## Download a release binary (Linux)
 
-The [v0.2.2 release](https://github.com/microrti/microrti/releases/tag/v0.2.2) on GitHub has two
+The [v0.3.0 release](https://github.com/microrti/microrti/releases/tag/v0.3.0) on GitHub has two
 archives, one per architecture, each with a `.sha256` file:
 
 | Machine | Archive |
 | --- | --- |
-| x86-64 | `microrti-0.2.2-x86_64-unknown-linux-musl.tar.gz` |
-| ARM64 (aarch64) | `microrti-0.2.2-aarch64-unknown-linux-musl.tar.gz` |
+| x86-64 | `microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz` |
+| ARM64 (aarch64) | `microrti-0.3.0-aarch64-unknown-linux-musl.tar.gz` |
 
 Download the archive and its checksum, check it, and extract it:
 
 ```sh
-VERSION=0.2.2
+VERSION=0.3.0
 TARGET=x86_64-unknown-linux-musl     # aarch64-unknown-linux-musl on ARM64
 curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz
 curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz.sha256
@@ -46,20 +46,20 @@ tar xzf microrti-$VERSION-$TARGET.tar.gz
 `sha256sum -c` must print:
 
 ```text
-microrti-0.2.2-x86_64-unknown-linux-musl.tar.gz: OK
+microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz: OK
 ```
 
 The archive holds one directory:
 
 ```text
-microrti-0.2.2-x86_64-unknown-linux-musl/
-microrti-0.2.2-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.2.2-x86_64-unknown-linux-musl/LICENSE
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.2.2-x86_64-unknown-linux-musl/README.md
-microrti-0.2.2-x86_64-unknown-linux-musl/NOTICE
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti
+microrti-0.3.0-x86_64-unknown-linux-musl/
+microrti-0.3.0-x86_64-unknown-linux-musl/LICENSE
+microrti-0.3.0-x86_64-unknown-linux-musl/README.md
+microrti-0.3.0-x86_64-unknown-linux-musl/NOTICE
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti
+microrti-0.3.0-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti-cli
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti.example.toml
 ```
 
 `microrti` is the server and `microrti-cli` the operator tool. Both are linked statically against musl,
@@ -82,11 +82,11 @@ published on crates.io. It needs Rust 1.88 or later (`rustc --version` tells you
 cargo install microrti
 ```
 
-Cargo compiles about 160 crates in release mode; on an eight-core laptop that took 1 minute 20 seconds.
-It ends with:
+Cargo compiles about 165 crates in release mode; on an eight-core laptop, with another build running
+at the same time, that took 1 minute 40 seconds. It ends with:
 
 ```text
-   Installed package `microrti v0.2.2` (executable `microrti`)
+   Installed package `microrti v0.3.0` (executable `microrti`)
 ```
 
 The binary goes to the `bin` directory of Cargo's install root, `~/.cargo/bin` unless you changed it.
@@ -97,7 +97,7 @@ microrti --version
 ```
 
 ```text
-microrti 0.2.2
+microrti 0.3.0
 ```
 
 This installs the server only. For `microrti-cli`, use a release archive or a clone.
@@ -110,7 +110,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.2.2          # the release; leave this out to build the development branch
+git checkout v0.3.0          # the release; leave this out to build the development branch
 cargo build --release -p microrti -p microrti-examples --bins
 ```
 
@@ -151,33 +151,37 @@ microrti -l tcp://127.0.0.1:0 -l tls://127.0.0.1:0 -l ws://127.0.0.1:0 -l wss://
 ```
 
 ```text
-listening on tcp://127.0.0.1:65128
-listening on tls://127.0.0.1:65129
-listening on ws://127.0.0.1:65130
-listening on wss://127.0.0.1:65131
+listening on tcp://127.0.0.1:55625
+listening on tls://127.0.0.1:55626
+listening on ws://127.0.0.1:55627
+listening on wss://127.0.0.1:55628
 ```
 
 A federate can use any of these addresses as its RTI address. The log goes to the standard error
 stream; at start-up it looks like this:
 
 ```text
-2026-12-01T17:51:53.701821Z  INFO microrti: microrti starting version="0.2.2"
-2026-12-01T17:51:53.702566Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:65128
-2026-12-01T17:51:53.702592Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:65129
-2026-12-01T17:51:53.702602Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:65130
-2026-12-01T17:51:53.702611Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:65131
-2026-12-01T17:51:53.702650Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:65131 transport=wss
-2026-12-01T17:51:53.702654Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:65129 transport=tls
-2026-12-01T17:51:53.702681Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:65128 transport=tcp
-2026-12-01T17:51:53.702684Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:65130 transport=ws
+2026-12-01T20:17:02.639740Z  INFO microrti: microrti starting version="0.3.0"
+2026-12-01T20:17:02.639955Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-01T20:17:02.642334Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55625
+2026-12-01T20:17:02.642363Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:55626
+2026-12-01T20:17:02.642367Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:55627
+2026-12-01T20:17:02.642371Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:55628
+2026-12-01T20:17:02.642447Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55628 transport=wss
+2026-12-01T20:17:02.642467Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55627 transport=ws
+2026-12-01T20:17:02.642468Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55626 transport=tls
+2026-12-01T20:17:02.642482Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55625 transport=tcp
 ```
 
 At the default level, `info`, the log records listeners, sessions opened and closed, federation
-executions created and destroyed, and federates joining and resigning. `--log-level debug` adds every
-service call that raises an exception.
+executions created and destroyed, federates joining and resigning, and failed TLS handshakes; a service
+refused for lack of the right password is a warning. `--log-level debug` adds every service call that
+raises an exception. The second line is a reminder that federation saves are kept in memory unless you
+give the RTI a directory for them ([Configure the RTI](/docs/guides/configure/#federation-saves)).
 
 If a port is taken, `microrti` stops at once with `cannot open the listeners: ... Address already in
-use` and exit status 1.
+use` and exit status 1. On macOS it also refuses a port that another program already serves on an
+overlapping address, such as `0.0.0.0:15164` when `127.0.0.1:15164` is taken.
 
 ## Check that it is up
 
@@ -185,14 +189,14 @@ use` and exit status 1.
 took. With the RTI started above:
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:62882 ping
+microrti-cli --rti tcp://127.0.0.1:55625 ping
 ```
 
 ```text
-tcp://127.0.0.1:62882: connected in 2.456 ms, service round trip 0.39 ms, 3.514 ms in all
+tcp://127.0.0.1:55625: connected in 13.255 ms, service round trip 0.355 ms, 14.438 ms in all
 ```
 
-The same works on the other transports, `--rti wss://127.0.0.1:62885` for example. Without `--rti`,
+The same works on the other transports, `--rti wss://127.0.0.1:55628` for example. Without `--rti`,
 `microrti-cli` tries `tcp://localhost:15164`. The exit status is 0 when the RTI answers and 1 when it
 does not, with the reason on the standard error, so it fits in scripts:
 
@@ -221,6 +225,7 @@ microrti check-config
 log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
+# no save_directory: federation saves are kept in memory, lost when the RTI stops
 max_message_size = 67108864
 rti_timeout_heart = 180
 rti_timeout_purge = 600
@@ -241,7 +246,7 @@ shortens one timeout:
 
 ```toml
 log_level = "info"
-rti_timeout_heart = 60
+rti_timeout_purge = 120
 [[listener]]
 transport = "tcp"
 address = "127.0.0.1:15164"
@@ -256,9 +261,10 @@ microrti check-config microrti.toml
 log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
+# no save_directory: federation saves are kept in memory, lost when the RTI stops
 max_message_size = 67108864
-rti_timeout_heart = 60
-rti_timeout_purge = 600
+rti_timeout_heart = 180
+rti_timeout_purge = 120
 # no TLS certificate
 
 [[listener]]
@@ -275,12 +281,12 @@ A key the RTI does not know is an error, so a misspelt setting does not go unnot
 stops `microrti --config` before it opens any port, with exit status 2:
 
 ```text
-microrti: invalid setting `log_levle`: unknown setting (known: authorization, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
+microrti: invalid setting `log_levle`: unknown setting (known: authorization, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
 ```
 
 ## All the options
 
-This is `microrti --help` of version 0.2.2:
+This is `microrti --help` of version 0.3.0:
 
 ```text
 microrti: an HLA 4 Run-Time Infrastructure (IEEE Std 1516.1-2025).
@@ -289,9 +295,10 @@ Hosts one RTI and serves federates over the standard HLA Federate Protocol: plai
 WebSocket and secure WebSocket. Without any option it listens for TCP on 0.0.0.0:15164.
 
 The settings come from a RID file in TOML (see microrti.example.toml for every key) and from the
-options below, which take precedence over the file. The log goes to the standard error stream; the
-addresses the RTI listens on are also printed to the standard output, one `listening on <address>`
-line per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
+options below, which take precedence over the file. The log goes to the standard error stream; when
+nobody reads that stream, log lines are dropped rather than the federates kept waiting, and their number
+is logged at shutdown. The addresses the RTI listens on are also printed to the standard output, one
+`listening on <address>` line per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
 
 Usage: microrti [OPTIONS] [COMMAND]
 
@@ -330,6 +337,9 @@ Options:
       --tick-period-ms <MILLISECONDS>
           Period of the RTI's wall-clock driven work [default: 100]
 
+      --save-directory <DIRECTORY>
+          Write federation saves to files in this directory, created if missing, and restore them from there, also after a restart of the RTI; without it they are kept in memory and lost when the RTI stops
+
       --authorization <true|false>
           Require authorization (the HLAauthorizer with a global password) or switch it off
           
@@ -357,6 +367,7 @@ Examples:
   microrti -l tcp://0.0.0.0:15164 -l tls://0.0.0.0:15165 --tls-cert chain.pem --tls-key key.pem
   microrti -l wss://[::]:8443 --tls-self-signed
   microrti --authorization true --password-env RTI_PASSWORD
+  microrti --save-directory saves            federation saves kept in files, across restarts
   microrti check-config microrti.toml        validate a RID and print the effective settings
 
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
@@ -368,14 +379,15 @@ Press Ctrl-C in its terminal, or send it SIGTERM (`kill PID`). The RTI closes it
 summary before it exits with status 0:
 
 ```text
-2026-12-01T17:14:25.359273Z  INFO microrti: shutdown requested signal="SIGTERM"
-2026-12-01T17:14:25.359516Z  INFO microrti::server: RTI stopped
-2026-12-01T17:14:25.359538Z  INFO microrti: microrti stopped sessions=5 calls=15 callbacks=5
+2026-12-01T20:17:02.737866Z  INFO microrti: shutdown requested signal="SIGTERM"
+2026-12-01T20:17:02.738187Z  INFO microrti::server: RTI stopped
+2026-12-01T20:17:02.738203Z  INFO microrti: microrti stopped sessions=3 calls=9 callbacks=3
 ```
 
-Federation executions live in the memory of the RTI process, so they end with it. Stop the federates
-first: a federate built on the Rust client whose RTI disappears tries to resume its session for up to
-600 seconds (the client setting `FED_TIMEOUT_RECONNECT`) before it reports the connection lost.
+Federation executions live in the memory of the RTI process, so they end with it; federation saves too,
+unless the RTI has a `save_directory`. Stop the federates first: a federate built on the Rust client
+whose RTI disappears tries to resume its session for up to 600 seconds (the client setting
+`FED_TIMEOUT_RECONNECT`) before it reports the connection lost.
 
 ## Ports and firewalls
 

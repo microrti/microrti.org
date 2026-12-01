@@ -60,7 +60,7 @@ protocol.
 | The RTI, as a binary | Static Linux binaries for x86-64 and ARM64 on the [releases page](https://github.com/microrti/microrti/releases). |
 | The RTI, from source | `cargo install microrti` |
 | Rust client | The crate [`microrti-client`](https://crates.io/crates/microrti-client), documented on [docs.rs](https://docs.rs/microrti-client). |
-| Python client | The package `microrti`, built on the Rust client: source in [microrti/microrti-python](https://github.com/microrti/microrti-python). It is being prepared for release on [PyPI](https://pypi.org/org/microrti/). |
+| Python client | The package `microrti`, built on the Rust client: Linux wheels and the source archive on the [releases page of microrti-python](https://github.com/microrti/microrti-python/releases), see [Python client](/docs/clients/python/). It is not on PyPI yet. |
 | Java and C++ federates | The standard HLA 4 Java and C++ APIs, through the open-source Pitch FedProClient library: see [Java federates](/docs/clients/java/) and [C++ federates](/docs/clients/cpp/). |
 
 Once it is installed, this starts an RTI for the federates of your own machine:

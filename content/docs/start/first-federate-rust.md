@@ -36,14 +36,14 @@ greetings, two seconds apart, and prints the greetings it receives from the othe
 ```sh
 cargo new hello-federate
 cd hello-federate
-cargo add microrti-client@0.2
+cargo add microrti-client@0.3
 ```
 
 `Cargo.toml` now has the dependency:
 
 ```toml
 [dependencies]
-microrti-client = "0.2"
+microrti-client = "0.3"
 ```
 
 The crate's default feature, `fedpro`, is the client side of the HLA Federate Protocol: it reaches an RTI
@@ -354,29 +354,30 @@ The server prints the address it listens on (`listening on ...`) among its log l
 look like this:
 
 ```text
-2026-12-01T17:30:32.057497Z  INFO microrti: microrti starting version="0.2.2"
-2026-12-01T17:30:32.057957Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:63985
-listening on tcp://127.0.0.1:63985
-2026-12-01T17:30:32.058001Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:63985 transport=tcp
+2026-12-01T20:16:05.035291Z  INFO microrti: microrti starting version="0.3.0"
+2026-12-01T20:16:05.035356Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-01T20:16:05.035661Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55578
+listening on tcp://127.0.0.1:55578
+2026-12-01T20:16:05.035723Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55578 transport=tcp
 ```
 
 In the second terminal, from the `hello-federate` directory, start `alice` with the address your server
 printed:
 
 ```sh
-cargo run --quiet -- alice tcp://127.0.0.1:63985
+cargo run --quiet -- alice tcp://127.0.0.1:55578
 ```
 
 In the third terminal, within a few seconds, start `bob`:
 
 ```sh
-cargo run --quiet -- bob tcp://127.0.0.1:63985
+cargo run --quiet -- bob tcp://127.0.0.1:55578
 ```
 
 This is what `alice` printed, with `bob` started three seconds after her:
 
 ```text
-[alice] connected to tcp://127.0.0.1:63985
+[alice] connected to tcp://127.0.0.1:55578
 [alice] created the federation execution Greetings
 [alice] joined Greetings
 [alice] sent: Hello from alice (1 of 5)
@@ -396,7 +397,7 @@ This is what `alice` printed, with `bob` started three seconds after her:
 And `bob`:
 
 ```text
-[bob] connected to tcp://127.0.0.1:63985
+[bob] connected to tcp://127.0.0.1:55578
 [bob] the federation execution Greetings already exists
 [bob] joined Greetings
 [bob] sent: Hello from bob (1 of 5)
@@ -416,7 +417,7 @@ And `bob`:
 interaction to the federates that are subscribed when it is sent, and does not keep it for later ones. In
 the same way, `alice` missed greeting 5 of `bob`, sent after she had resigned. `alice` left first and
 could not destroy the federation execution; `bob` was the last one and did. The server log follows each
-step, with lines such as `federate joined ... federation=Greetings federate=alice` and
+step, with lines such as `federate joined ... federation=Greetings federate=alice federate_type=Greeter` and
 `federation execution destroyed`. Stop the server with Ctrl-C.
 
 If nothing listens at the address, Connect fails with `ConnectionFailed`:
@@ -555,12 +556,12 @@ reached by function calls instead of the network. It is handy for tests and for 
 one process.
 
 ```sh
-cargo add microrti-client@0.2 --features embedded
+cargo add microrti-client@0.3 --features embedded
 ```
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.2", features = ["embedded"] }
+microrti-client = { version = "0.3", features = ["embedded"] }
 ```
 
 In `src/main.rs`, replace the line `use microrti_client::fedpro::DEFAULT_RTI_ADDRESS;` with
@@ -591,40 +592,44 @@ cargo run --quiet
 
 ```text
 [alice] connected to embedded:
-[alice] created the federation execution Greetings
 [bob] connected to embedded:
-[alice] joined Greetings
+[alice] created the federation execution Greetings
 [bob] the federation execution Greetings already exists
+[alice] joined Greetings
 [bob] joined Greetings
 [bob] sent: Hello from bob (1 of 5)
 [alice] sent: Hello from alice (1 of 5)
+[alice] heard bob: Hello from bob (1 of 5)
 [bob] heard alice: Hello from alice (1 of 5)
-[bob] sent: Hello from bob (2 of 5)
-[alice] heard bob: Hello from bob (2 of 5)
 [alice] sent: Hello from alice (2 of 5)
+[bob] sent: Hello from bob (2 of 5)
 [bob] heard alice: Hello from alice (2 of 5)
+[alice] heard bob: Hello from bob (2 of 5)
 [bob] sent: Hello from bob (3 of 5)
 [alice] sent: Hello from alice (3 of 5)
 [bob] heard alice: Hello from alice (3 of 5)
 [alice] heard bob: Hello from bob (3 of 5)
 [bob] sent: Hello from bob (4 of 5)
-[alice] heard bob: Hello from bob (4 of 5)
 [alice] sent: Hello from alice (4 of 5)
+[alice] heard bob: Hello from bob (4 of 5)
 [bob] heard alice: Hello from alice (4 of 5)
+[bob] sent: Hello from bob (5 of 5)
 [alice] sent: Hello from alice (5 of 5)
 [bob] heard alice: Hello from alice (5 of 5)
-[bob] sent: Hello from bob (5 of 5)
 [alice] heard bob: Hello from bob (5 of 5)
 [bob] resigned
-[bob] did not destroy Greetings: FederatesCurrentlyJoined
-[bob] disconnected
 [alice] resigned
-[alice] destroyed the federation execution Greetings
+[bob] destroyed the federation execution Greetings
+[alice] did not destroy Greetings: FederationExecutionDoesNotExist
+[bob] disconnected
 [alice] disconnected
 ```
 
 The two threads start together, so the order of the lines changes from one run to the next. In this run
-`bob` sent his first greeting before `alice` had subscribed, and she never heard it.
+both had subscribed before the first greeting, and each heard all five of the other's. The two also
+finished together: `bob` destroyed the federation execution, and `alice`, a moment later, found it gone
+(`FederationExecutionDoesNotExist`). In other runs one of them sends a greeting before the other has
+subscribed, and that greeting is not heard.
 
 ## Next steps
 

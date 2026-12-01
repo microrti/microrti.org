@@ -32,35 +32,42 @@ through installation and two working federates. This page is the reference that 
 
 MicroRTI, this package included, is not certified and has not been through a formal conformance test.
 
-## Installation status
+## Installation
 
-The current version is 0.1.0. It is not on PyPI yet and the repository has no release with prebuilt
-wheels yet, so today you build it from source. You need Python 3.11 or later and a Rust toolchain,
-version 1.88 or later. These are the commands this page was tested with, on macOS:
+The current version is 0.2.0, built on the MicroRTI crates 0.3.0. It is not on PyPI: install it from the
+[v0.2.0 release](https://github.com/microrti/microrti-python/releases/tag/v0.2.0) on GitHub, which has
+prebuilt wheels for Linux and the source archive. You need Python 3.11 or later.
+
+| System | File of the release |
+| --- | --- |
+| Linux, glibc 2.28 or later, x86-64 | `microrti-0.2.0-cp311-abi3-manylinux_2_28_x86_64.whl` |
+| Linux, glibc 2.28 or later, ARM64 | `microrti-0.2.0-cp311-abi3-manylinux_2_28_aarch64.whl` |
+| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.2.0-cp311-abi3-musllinux_1_2_x86_64.whl` |
+| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.2.0-cp311-abi3-musllinux_1_2_aarch64.whl` |
+| anything else, with Rust 1.88 or later | `microrti-0.2.0.tar.gz`, compiled by pip |
+
+pip installs a file of the release from its URL. On Linux with glibc:
 
 ```sh
-git clone https://github.com/microrti/microrti-python.git
-cd microrti-python
-python3.11 -m venv .venv
-. .venv/bin/activate
-pip install .
+pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
 ```
 
-The compilation took 70 seconds on an ARM Mac. Without the clone, pip can do the same in one command
-(110 seconds on the same machine, which was busier at the time):
+Elsewhere, such as on macOS:
 
 ```sh
-pip install "microrti @ git+https://github.com/microrti/microrti-python.git"
+pip install https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0.tar.gz
 ```
 
-To install on machines without Rust, build a wheel file once with `pip wheel . -w dist` in the clone and
-copy it. The file is tagged for the stable ABI of CPython 3.11
-(here `microrti-0.1.0-cp311-abi3-macosx_11_0_arm64.whl`), so one file serves Python 3.11 and later
-versions on the same platform; the wheel built for this page also ran the tutorial under Python 3.14.
-It does not load in a free-threaded build of Python. The continuous integration of the repository
-builds the package on Linux and runs its tests there with Python 3.11 to 3.15.
+The compilation took 64 seconds on an ARM Mac. The release also has a `SHA256SUMS` file with the
+checksum of every file.
 
-Once the package is published on PyPI, `pip install microrti` will replace all of this.
+The wheels are tagged for the stable ABI of CPython 3.11, so one file serves Python 3.11 and every later
+version; the package built for this page ran the tutorial under Python 3.11 and 3.14. It does not load in
+a free-threaded build of Python. To install on machines without Rust where there is no prebuilt wheel,
+build a wheel once with `pip wheel <archive or URL> -w dist` and copy the file (here
+`microrti-0.2.0-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
+continuous integration of the repository builds the package on Linux and runs its tests there with
+Python 3.11 to 3.15.
 
 ## Connect to an RTI
 
@@ -122,18 +129,37 @@ Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who 
 a server whose certificate does not chain to those anchors is refused:
 
 ```text
-ConnectionFailed: cannot reach the RTI: tls://localhost:63883: transport error: TLS handshake with tls://localhost:63883 failed: invalid peer certificate: UnknownIssuer
+ConnectionFailed: cannot reach the RTI: tls://localhost:49927: transport error: TLS handshake with tls://localhost:49927 failed: invalid peer certificate: UnknownIssuer
 ```
 
-A misspelt key stops Connect too:
+The whole text of the settings also travels to the RTI in the Connect request. Connect returns a
+`ConfigurationResult`: the answer of the RTI, completed with what the client itself did with the
+configuration (4.2). With `FED_INT_HEART=5` and `color=blue` over TCP, against a `microrti` server:
 
 ```text
-ConnectionFailed: cannot reach the RTI: additional settings, line 1: FED_TIMEOUT_CONECT: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME)
+ConfigurationResult(configuration_used=False, address_used=True, additional_settings_result_code=<AdditionalSettingsResultCode.SETTINGS_APPLIED: 2>, message='applied on the federate side: FED_INT_HEART; additional settings ignored by the RTI: color')
 ```
 
-The whole text of the settings also travels to the RTI in the Connect request. The `ConfigurationResult`
-that Connect returns is the RTI's answer; the `microrti` server uses none of these settings and says
-so (`additional_settings_result_code=SETTINGS_IGNORED`).
+`address_used` is `True` because the client reached the RTI at the address given. The client applied
+`FED_INT_HEART`, hence `SETTINGS_APPLIED`; the server uses none of the `FED_` and `TLS_` keys and names
+the other keys it ignores.
+
+A misspelt key, or a value the client cannot read, does not stop Connect: the connection is made without
+that line, the code is `SETTINGS_FAILED_TO_PARSE`, and `message` gives the line and the reason. With
+`FED_TIMEOUT_CONECT=5`:
+
+```text
+not usable on the federate side: line 1: FED_TIMEOUT_CONECT: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME)
+```
+
+Check the result when you pass settings: the client raises nothing for a line it drops. Over `tls://`
+and `wss://`, a `TLS_` line the client cannot use is different, because it may be the trust anchors
+written wrong, and connecting without them would skip the check of the RTI certificate. Connect fails
+instead, a deliberate departure of MicroRTI from 4.2. With `TLS_TRUST_ANCHOR=ca.pem`, the key misspelt:
+
+```text
+ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made
+```
 
 Against a server that requires a password, a wrong one raises `Unauthorized` with the detail
 `wrong password`, and no credentials at all gives `this RTI requires credentials`. The password travels
@@ -162,8 +188,10 @@ or many. The constructor takes two keyword arguments: `password`, to require
 RTI's work driven by the wall clock.
 
 `embedded.register("embedded")` makes the embedded RTI reachable by a plain `RtiAmbassador()` at the
-address `embedded:`. A federate that takes its RTI address from the command line can then run against
-the in-process RTI in a test, and against a server otherwise, without a code change.
+address `embedded:` (the result of Connect then has `address_used=True`). A federate that takes its RTI
+address from the command line can then run against the in-process RTI in a test, and against a server
+otherwise, without a code change. There is no network session in between, so the result names any `FED_`
+or `TLS_` key as `without effect on the federate side`.
 [An RTI inside your process](/docs/guides/embedded/) covers the idea for both clients.
 
 ## Callbacks
@@ -219,8 +247,9 @@ In both models:
   ReceiveInteraction failed`) and reported to the RTI as a failed callback (`FederateInternalError`).
   `KeyboardInterrupt` and `SystemExit` are logged the same way but, in the `EVOKED` model, the evoke
   call raises them again, so `sys.exit()` in a callback does end the program.
-* Ctrl-C interrupts a waiting `evoke_callback` or `evoke_multiple_callbacks`. In a test,
-  `evoke_callback(30.0)` raised `KeyboardInterrupt` within a tenth of a second of the signal.
+* Ctrl-C interrupts a waiting `evoke_callback` or `evoke_multiple_callbacks`. In nine tries on a busy
+  machine, `evoke_callback(30.0)` raised `KeyboardInterrupt` at most 0.21 s after the signal, and within
+  0.08 s in seven of them.
 
 ## The FederateAmbassador class
 
@@ -349,7 +378,7 @@ standard. Some you will meet early:
 
 | Exception | Example detail |
 | --- | --- |
-| `ConnectionFailed` | `cannot reach the RTI: tcp://127.0.0.1:63926: transport error: cannot connect to tcp://127.0.0.1:63926: Connection refused (os error 61)` |
+| `ConnectionFailed` | `cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` |
 | `FederationExecutionAlreadyExists` | `a federation execution named 'Greetings' exists already` |
 | `FederationExecutionDoesNotExist` | `there is no federation execution named 'NoSuchFederation'` |
 | `FederateNameAlreadyInUse` | `the federate name 'alice' is in use by federate 1` |
@@ -392,7 +421,8 @@ Found 1 error in 1 file (checked 1 source file)
 
 The `examples/` directory of the repository has three federates. All three use the FOM module
 `examples/fom/Chat.xml`: an object class `Participant` with the attribute `Name`, and an interaction
-class `Communication` with the parameters `Sender` and `Message`. Run them from the clone.
+class `Communication` with the parameters `Sender` and `Message`. Run them from a clone of the
+repository (`git clone https://github.com/microrti/microrti-python.git`), with the package installed.
 
 ### two_federates.py
 
@@ -431,8 +461,8 @@ clock: granted 3
 follower: at 4 received tick 4 (TIMESTAMP)
 clock: granted 4
 follower: at 5 received tick 5 (TIMESTAMP)
-clock: granted 5
 follower: granted 5
+clock: granted 5
 done
 ```
 
@@ -448,14 +478,14 @@ server (`microrti --listen tcp://127.0.0.1:0`, then use the address it prints) a
 or `evoked`). Ctrl-D leaves.
 
 ```sh
-python examples/chat.py --name alice --rti tcp://127.0.0.1:63149
-python examples/chat.py --name bob --rti tcp://127.0.0.1:63149     # in another terminal
+python examples/chat.py --name alice --rti tcp://127.0.0.1:49978
+python examples/chat.py --name bob --rti tcp://127.0.0.1:49978     # in another terminal
 ```
 
 Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 
 ```text
-* alice joined Chat at tcp://127.0.0.1:63149; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined Chat at tcp://127.0.0.1:49978; type a line to say it, end the input (Ctrl-D) to leave
 * bob joined
 <bob> hello alice, bob here
 * bob left
@@ -465,7 +495,7 @@ Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 Bob's terminal:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:63149; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:49978; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hi bob
 * left Chat
@@ -473,7 +503,7 @@ Bob's terminal:
 
 `chat.py` uses the FOM and the conventions of the Rust `chat` example of the MicroRTI repository, so the
 two share a room. With the Rust program as bob (in a clone of the MicroRTI repository,
-`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:63149`), both
+`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:49978`), both
 transcripts were the same as above. They were the same again with two Python participants started with
 `--callback-model evoked`.
 
@@ -485,8 +515,8 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-Version 0.1.0 of the package is built on the MicroRTI crates 0.1.1 from crates.io. For the network runs
-on this page, it reached a `microrti` server of version 0.2.2 over the standard Federate Protocol; that
+Version 0.2.0 of the package is built on the MicroRTI crates 0.3.0 from crates.io. For the network runs
+on this page, it reached a `microrti` server of version 0.3.0 over the standard Federate Protocol; that
 includes the chat in which a Python and a Rust federate shared a room.
 
 ## Limits

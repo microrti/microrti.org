@@ -17,7 +17,7 @@ first program, follow
 
 ```toml
 [dependencies]
-microrti-client = "0.2"
+microrti-client = "0.3"
 ```
 
 The crate needs Rust 1.88 or later. Its build compiles the protobuf files of the Federate Protocol with a
@@ -36,7 +36,7 @@ A program that only ever uses the RTI in its own process can drop the network pa
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.2", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.3", default-features = false, features = ["embedded"] }
 ```
 
 ## Connect to an RTI
@@ -66,12 +66,19 @@ MicroRTI server accepts any path. An address with a scheme nobody registered fai
 | `connect_with_credentials(federate_ambassador, model, &credentials)` | the default address, with credentials |
 | `connect_with_configuration_and_credentials(federate_ambassador, model, &configuration, &credentials)` | both |
 
-Each returns a `ConfigurationResult` saying what the RTI did with the configuration. The MicroRTI server
-does not use the configuration name, the address or the additional settings itself (the client has
-already used the address and the settings meant for it), and says so:
+Each returns a `ConfigurationResult` saying what was done with the configuration (4.2). The client
+completes the answer of the RTI with what its own link did: `address_used` is true when it reached the
+RTI at the address you gave, and the `FED_` and `TLS_` settings it applied make the result code
+`SettingsApplied` and are named in the message. The MicroRTI server uses no configuration name and no
+setting of its own, and names the other keys it ignored. Printed with `{:?}`, against a local server:
 
 ```text
-ConfigurationResult { configuration_used: false, address_used: false, additional_settings_result_code: SettingsIgnored, message: "the RTI address is not used: the federate is already connected to this RTI" }
+# no additional settings
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsIgnored, message: "" }
+# "FED_TIMEOUT_CONNECT=5"
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsApplied, message: "applied on the federate side: FED_TIMEOUT_CONNECT" }
+# "MY_SETTING=1"
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsIgnored, message: "additional settings ignored by the RTI: MY_SETTING" }
 ```
 
 `RtiConfiguration` is built with `with_configuration_name`, `with_rti_address` and
@@ -112,17 +119,38 @@ rti.connect_with_configuration(NullFederateAmbassador, CallbackModel::Evoked, &c
 ```
 
 Without `TLS_SERVER_NAME`, the certificate does not match the address. Tried against a local server on
-port 63388, Connect failed with:
+port 55853, Connect failed with:
 
 ```text
-RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: tls://127.0.0.1:63388: transport error: TLS handshake with tls://127.0.0.1:63388 failed: invalid peer certificate: certificate not valid for name \"127.0.0.1\"; certificate is only valid for DnsName(\"rti.example.org\")" }
+RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: tls://127.0.0.1:55853: transport error: TLS handshake with tls://127.0.0.1:55853 failed: invalid peer certificate: certificate not valid for name \"127.0.0.1\"; certificate is only valid for DnsName(\"rti.example.org\")" }
 ```
 
-An unknown `FED_` or `TLS_` key, or a value that cannot be used, makes Connect fail with
-`ConnectionFailed` and names the line:
+With `TLS_SERVER_NAME` added, it connected:
 
 ```text
-RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional settings, line 1: FED_TIMEOUT_CONNECT: `0`: the time must be greater than zero" }
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsApplied, message: "applied on the federate side: TLS_TRUST_ANCHORS, TLS_SERVER_NAME, FED_TIMEOUT_CONNECT" }
+```
+
+An unknown `FED_` or `TLS_` key, or a value that cannot be used, does not stop Connect (4.2). The client
+skips that line, applies the others, connects, and returns `SettingsFailedToParse` with the line and the
+reason:
+
+```text
+# "FED_TIMEOUT_CONNECT=0"
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsFailedToParse, message: "not usable on the federate side: line 1: FED_TIMEOUT_CONNECT: `0`: the time must be greater than zero" }
+# "FED_TIMOUT_CONNECT=5" (misspelt)
+ConfigurationResult { configuration_used: false, address_used: true, additional_settings_result_code: SettingsFailedToParse, message: "not usable on the federate side: line 1: FED_TIMOUT_CONNECT: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME)" }
+```
+
+Check the result code if a mistyped setting matters to you. There is one exception, a deliberate
+departure from 4.2: on a
+`tls://` or `wss://` address, when no trust anchors are set in code, a `TLS_` line the client cannot use
+(an unknown key, an empty value, a line without `=`) fails Connect with `ConnectionFailed`. Such a line
+may be the trust anchors written wrong, and connecting anyway would skip the check of the RTI's
+certificate that you asked for:
+
+```text
+RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made" }
 ```
 
 Lines whose key starts with neither `FED_` nor `TLS_` are not read by the client; the RTI receives the
@@ -330,7 +358,7 @@ the bytes are truncated or are not valid UTF-16.
 
 ### The microrti-encoding crate
 
-For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.2).
+For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.3).
 Its typed layer has a Rust type for each basic representation (`HLAinteger32BE(i32)`,
 `HLAfloat64BE(f64)`, `HLAoctet(u8)` and the others), the strings, arrays as `Vec<T>` and `[T; N]`, and
 macros for records and enumerations, which apply the padding rules of IEEE 1516.2:
@@ -368,8 +396,8 @@ of a FOM by its name, to and from a self-describing `Value`. It needs the FOM mo
 
 ```toml
 [dependencies]
-microrti-encoding = { version = "0.2", features = ["fom"] }
-microrti-fom = "0.2"
+microrti-encoding = { version = "0.3", features = ["fom"] }
+microrti-fom = "0.3"
 ```
 
 ```rust
@@ -409,7 +437,7 @@ The exceptions you are most likely to meet first, each produced by a test progra
 
 | Exception | When |
 | --- | --- |
-| `ConnectionFailed` | the RTI cannot be reached, the address scheme is unknown, or a connection setting is wrong |
+| `ConnectionFailed` | the RTI cannot be reached, the address scheme is unknown, or a `TLS_` setting is unusable on a `tls://` or `wss://` address |
 | `Unauthorized` | the RTI requires credentials, or they are wrong |
 | `NotConnected` | a service is called before Connect, or after the connection was lost |
 | `AlreadyConnected` | Connect is called twice on one ambassador |
@@ -468,12 +496,11 @@ to the credentials and connection settings above.
 
 ## API documentation
 
-[docs.rs/microrti-client](https://docs.rs/microrti-client) documents the crate with its default
-features, so the `embedded` module is not there. To read it, build the documentation of your own project
-with the feature enabled:
+[docs.rs/microrti-client](https://docs.rs/microrti-client) documents the crate with all its features,
+the modules `embedded` and `testing` included, and
+[docs.rs/microrti-encoding](https://docs.rs/microrti-encoding) has the `fom` module. To read the
+documentation of the exact versions your project uses, offline:
 
 ```sh
 cargo doc -p microrti-client --no-deps --open
 ```
-
-The same goes for the `fom` module of [docs.rs/microrti-encoding](https://docs.rs/microrti-encoding).

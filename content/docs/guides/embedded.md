@@ -21,7 +21,7 @@ An embedded RTI fits when every federate runs in one process:
 * notebooks and short Python scripts;
 * simulations whose federates are threads or objects of one program;
 * demos that must run from one binary. The repository's `restaurant demo` does this: it runs a waiter
-  and a guest federate on an RTI inside its process unless you pass `--external`.
+  and a guest federate on an RTI inside its process unless you give it an RTI address with `--rti`.
 
 When federates run in other processes or on other machines, or are written in Java or C++, they need a
 server they can reach over the network: the `microrti` binary, or the same server started from your
@@ -33,11 +33,11 @@ Add the client with the feature:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.2", features = ["embedded"] }
+microrti-client = { version = "0.3", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
-interaction to the other. It was built against `microrti-client` 0.2.2 from crates.io:
+interaction to the other. It was built against `microrti-client` 0.3.0 from crates.io:
 
 ```rust
 use std::sync::mpsc;
@@ -168,7 +168,7 @@ dependencies (tokio, rustls); the first program above builds and runs unchanged 
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.2", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.3", default-features = false, features = ["embedded"] }
 ```
 
 ## Python
@@ -259,6 +259,7 @@ the engine differs:
 | TLS, message size limit | yes | not applicable |
 | Log | `info` lines for sessions, joins and resigns | none of its own |
 | MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
+| Federation saves | in memory, or files in `save_directory` | in memory, unless you give the engine a store of your own (`Rti::set_snapshot_store`) |
 | Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
 
 [Section 7 of the architecture page](/docs/reference/architecture/#7-client-microrti-client) draws the
@@ -286,8 +287,8 @@ real server from Rust instead. The `microrti` crate is the server as a library:
 
 ```toml
 [dependencies]
-microrti = "0.2"
-microrti-client = "0.2"
+microrti = "0.3"
+microrti-client = "0.3"
 ```
 
 ```rust
@@ -311,13 +312,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ```text
-RTI listening on tcp://127.0.0.1:63850
+RTI listening on tcp://127.0.0.1:54343
 connected federates: 1
 ```
 
 Any Federate Protocol client on the same machine, such as a Python script or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
-[Configure the RTI](/docs/guides/configure/).
+[Configure the RTI](/docs/guides/configure/), `save_directory` included. That field is new in 0.3.0:
+code that builds `ServerSettings` with a struct literal, without `..ServerSettings::default()`, must now
+set it. `RtiServer::start_with_rti`, which takes an engine you built yourself, does not apply
+`save_directory`; give that engine the store behind the setting instead, with
+`rti.set_snapshot_store(Box::new(FileSnapshotStore::open("saves")?))`.
 
 ## Next steps
 

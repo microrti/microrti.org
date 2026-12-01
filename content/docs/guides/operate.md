@@ -18,18 +18,18 @@ log.
 The release archives for Linux (x86-64 and ARM64) hold `microrti-cli` next to the server:
 
 ```sh
-tar tzf microrti-0.2.2-x86_64-unknown-linux-musl.tar.gz
+tar tzf microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz
 ```
 
 ```text
-microrti-0.2.2-x86_64-unknown-linux-musl/
-microrti-0.2.2-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.2.2-x86_64-unknown-linux-musl/LICENSE
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.2.2-x86_64-unknown-linux-musl/README.md
-microrti-0.2.2-x86_64-unknown-linux-musl/NOTICE
-microrti-0.2.2-x86_64-unknown-linux-musl/microrti
+microrti-0.3.0-x86_64-unknown-linux-musl/
+microrti-0.3.0-x86_64-unknown-linux-musl/LICENSE
+microrti-0.3.0-x86_64-unknown-linux-musl/README.md
+microrti-0.3.0-x86_64-unknown-linux-musl/NOTICE
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti
+microrti-0.3.0-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti-cli
+microrti-0.3.0-x86_64-unknown-linux-musl/microrti.example.toml
 ```
 
 On other systems, run it from a clone of the repository; it is part of the `microrti-examples` crate,
@@ -50,9 +50,9 @@ Every command takes the same connection options:
 | Option | Meaning |
 | --- | --- |
 | `--rti URL` | the RTI address: `tcp://HOST[:PORT]`, `tls://`, `ws://HOST[:PORT][/PATH]` or `wss://`; default `tcp://localhost:15164` |
-| `--password PASSWORD` | sent as `HLAplainTextPassword` credentials; the environment variable `MICRORTI_PASSWORD` works too |
+| `--password PASSWORD` | sent as `HLAplainTextPassword` credentials; the environment variable `MICRORTI_PASSWORD` works too. Leave both out for an RTI without authorisation, which refuses any password |
 | `--tls-trust-anchors FILE` | PEM file the RTI's certificate must chain to, for `tls://` and `wss://` |
-| `--setting KEY=VALUE` | a connection setting such as `FED_TIMEOUT_CONNECT=3`; may be repeated |
+| `--setting KEY=VALUE` | a connection setting such as `FED_TIMEOUT_CONNECT=3`; may be repeated. A setting the tool cannot use is refused before it connects |
 | `--json` | one JSON object per line instead of text |
 
 The exit status is 0 on success, 1 on failure (the reason is on the standard error) and 2 for a wrong
@@ -84,24 +84,26 @@ lines alice typed herself are not echoed back):
 <bob> hi alice
 <operator> lunch is ready
 <bob> see you there
+<operator> closing at six
 * left Chat
 ```
 
-The `<operator>` line was sent by `microrti-cli`, further down.
+The `<operator>` lines were sent by `microrti-cli`, further down.
 
 ## Follow the traffic: monitor
 
 `monitor` joins the federation execution as an observer, subscribes to every class of the FOM and
 prints what it receives: object instances discovered, attributes reflected, interactions, object
-instances removed. It needs the FOM modules of the federation execution to name and decode what it sees
-(the standard MIM is built in). In a fourth terminal:
+instances removed. To name and decode what it sees, it reads the current FOM of the federation execution
+(the FDD) from the RTI once it has joined, through the attribute `HLAcurrentFDD` of the Management Object
+Model (4.1.4.2). In a fourth terminal:
 
 ```sh
-microrti-cli monitor Chat --fom crates/microrti-examples/fom/Chat.xml
+microrti-cli monitor Chat
 ```
 
 ```text
-monitoring Chat: 1 object classes, 1 interaction classes
+monitoring Chat: 1 object class, 1 interaction class
 discover    alice class=HLAobjectRoot.Participant federate=alice
 discover    bob class=HLAobjectRoot.Participant federate=bob
 interaction HLAinteractionRoot.Communication federate=alice Sender="alice" Message="hi bob"
@@ -109,24 +111,31 @@ interaction HLAinteractionRoot.Communication federate=bob Sender="bob" Message="
 interaction HLAinteractionRoot.Communication federate=alice Sender="alice" Message="lunch at noon?"
 interaction HLAinteractionRoot.Communication federate=federate 00000004 Sender="operator" Message="lunch is ready"
 interaction HLAinteractionRoot.Communication federate=bob Sender="bob" Message="see you there"
+interaction HLAinteractionRoot.Communication federate=federate 00000006 Sender="operator" Message="closing at six"
 remove      alice class=HLAobjectRoot.Participant federate=alice
 remove      bob class=HLAobjectRoot.Participant federate=bob
 ```
 
-It runs until Ctrl-C. `federate=` names the federate that sent the message. A federate that has already
-resigned when the line is printed has no name any more, so it shows as its federate handle
-(`federate 00000004` is the short-lived `send` described below).
+It runs until Ctrl-C, SIGTERM or SIGHUP, then resigns. If the RTI cannot be reached two seconds after
+the signal, it quits without resigning; a second signal stops it at once. `federate=` names the federate
+that sent the message. A federate that has already resigned when the line is printed has no name any
+more, so it shows as its federate handle (`federate 00000004` and `federate 00000006` are the
+short-lived `send` commands described below).
 
-Without `--fom` the monitor stops at once:
+The monitor reads the FDD once, when it joins: classes that a federate adds later, by joining with more
+FOM modules, are not watched. With `--fom FILE` (repeated for each module) it decodes with those files
+instead and reads nothing from the RTI, which is what you need for an RTI that does not give out its
+current FDD. The federation execution must exist:
 
 ```text
-microrti-cli: monitor names and decodes what it receives with the FOM: give the FOM modules of the federation execution with --fom FILE (reading the current FDD from the RTI, through the MOM attribute HLAcurrentFDD, is not possible yet)
+microrti-cli: cannot join federation execution Chat: FederationExecutionDoesNotExist: there is no federation execution named 'Chat'
 ```
 
 Other options of `monitor`:
 
 | Option | Effect |
 | --- | --- |
+| `--fom FILE` | decode with this FOM module instead of the FDD read from the RTI; may be repeated (the MIM is built in) |
 | `--class NAME` | subscribe to this object or interaction class only; may be repeated |
 | `--mom` | also subscribe to the classes of the Management Object Model |
 | `--name NAME` | the federate name of the observer; by default the RTI chooses one |
@@ -137,20 +146,22 @@ For example, this follows only the chat lines, under a name of your choosing, an
 one (here a line posted with `send`, described below):
 
 ```sh
-microrti-cli monitor Chat --fom crates/microrti-examples/fom/Chat.xml --class Communication --name operator-desk --events 1
+microrti-cli monitor Chat --class Communication --name operator-desk --events 1
 ```
 
 ```text
-monitoring Chat: 0 object classes, 1 interaction classes
-interaction HLAinteractionRoot.Communication federate=federate 00000004 Sender="operator" Message="closing at six"
+monitoring Chat: 0 object classes, 1 interaction class
+interaction HLAinteractionRoot.Communication federate=federate 00000006 Sender="operator" Message="closing at six"
 ```
 
-With `--json`, every line is an object that a script can read. A shorter chat, from start to end:
+With `--json`, every line is an object that a script can read. A shorter chat, from start to end, with
+the monitor started after alice and before bob:
 
 ```text
 {"event":"monitoring","federation":"Chat","interaction_classes":1,"object_classes":1}
 {"class":"HLAobjectRoot.Participant","event":"discover","federate":"alice","object":"alice"}
 {"class":"HLAobjectRoot.Participant","event":"discover","federate":"bob","object":"bob"}
+{"attributes":{"Name":"bob"},"class":"HLAobjectRoot.Participant","event":"reflect","federate":"bob","object":"bob"}
 {"class":"HLAinteractionRoot.Communication","event":"interaction","federate":"alice","parameters":{"Message":"hi bob","Sender":"alice"}}
 {"class":"HLAinteractionRoot.Communication","event":"interaction","federate":"bob","parameters":{"Message":"hi alice","Sender":"bob"}}
 {"class":"HLAobjectRoot.Participant","event":"remove","federate":"alice","object":"alice"}
@@ -209,11 +220,12 @@ microrti-cli: federation execution Nope does not exist at tcp://localhost:15164
 
 ## Send an interaction: send
 
-`send` joins, sends one interaction and resigns. Like `monitor`, it needs the FOM modules, here to
-encode the parameter values:
+`send` joins, sends one interaction and resigns. Like `monitor`, it reads the FDD of the federation
+execution from the RTI, here to encode the parameter values, and takes `--fom FILE` to use FOM module
+files instead:
 
 ```sh
-microrti-cli send Chat Communication --fom crates/microrti-examples/fom/Chat.xml Sender=operator 'Message=lunch is ready'
+microrti-cli send Chat Communication Sender=operator 'Message=lunch is ready'
 ```
 
 ```text
@@ -247,7 +259,7 @@ microrti-cli ping
 ```
 
 ```text
-tcp://localhost:15164: connected in 5.022 ms, service round trip 0.25 ms, 6.125 ms in all
+tcp://localhost:15164: connected in 1.255 ms, service round trip 0.241 ms, 2.11 ms in all
 ```
 
 `--count N` repeats it, and `--json` gives numbers a script can use:
@@ -257,9 +269,9 @@ microrti-cli ping --count 3 --json
 ```
 
 ```text
-{"connect_ms":4.441,"round_trip_ms":0.375,"rti":"tcp://localhost:15164","total_ms":5.692}
-{"connect_ms":1.553,"round_trip_ms":0.322,"rti":"tcp://localhost:15164","total_ms":2.488}
-{"connect_ms":4.881,"round_trip_ms":1.526,"rti":"tcp://localhost:15164","total_ms":8.123}
+{"connect_ms":1.029,"round_trip_ms":0.165,"rti":"tcp://localhost:15164","total_ms":1.58}
+{"connect_ms":0.494,"round_trip_ms":0.136,"rti":"tcp://localhost:15164","total_ms":0.938}
+{"connect_ms":0.459,"round_trip_ms":0.135,"rti":"tcp://localhost:15164","total_ms":1.007}
 ```
 
 The exit status makes it a health check, for a script or a container:
@@ -303,13 +315,16 @@ microrti-cli: the RTI at tcp://localhost:15164 has no federation executions
 
 `list` and `members` call two services of the standard, List Federation Executions (4.7) and List
 Federation Execution Members (4.9); `monitor` and `send` are ordinary federates that join, subscribe or
-publish, and resign.
+publish, and resign. To read the FDD, they subscribe to the MOM class `HLAmanager.HLAfederation`, ask
+for the value of `HLAcurrentFDD` (Request Attribute Value Update, 6.21) and unsubscribe again, as any
+federate could.
 
 The Management Object Model (MOM, clause 11) is a set of object and interaction classes under
 `HLAmanager` that the RTI itself publishes in every federation execution. Its objects describe the
 federation and each joined federate, and its interactions let a federate query and adjust them. With
 `--mom`, the monitor subscribes to those classes as well (see
-[the Management Object Model](/docs/learn/concepts/#the-management-object-model) in the concepts page):
+[the Management Object Model](/docs/learn/concepts/#the-management-object-model) in the concepts page).
+With alice alone in the room, saying "hi":
 
 ```text
 monitoring Chat: 5 object classes, 94 interaction classes
@@ -330,20 +345,20 @@ the level, the part of the server that wrote it and a message with its fields. T
 the session above:
 
 ```text
-2026-12-01T17:31:33.018005Z  INFO microrti_fedpro::server: session created session=bf8972ddad3f9cda peer=Some(127.0.0.1:64129) transport=tcp
-2026-12-01T17:31:33.018153Z  INFO microrti::service: session opened session=bf8972ddad3f9cda connection=1
-2026-12-01T17:31:33.018456Z  INFO microrti::service: federate connected session=bf8972ddad3f9cda
-2026-12-01T17:31:33.035066Z  INFO microrti::service: federation execution created session=bf8972ddad3f9cda federation=Chat
-2026-12-01T17:31:33.046612Z  INFO microrti::service: federate joined session=bf8972ddad3f9cda federation=Chat federate=alice
+2026-12-01T20:21:20.130744Z  INFO microrti_fedpro::server: session created session=7df7f9432c7ccc64 peer=Some(127.0.0.1:57047) transport=tcp
+2026-12-01T20:21:20.130909Z  INFO microrti::service: session opened session=7df7f9432c7ccc64 connection=1
+2026-12-01T20:21:20.132578Z  INFO microrti::service: federate connected session=7df7f9432c7ccc64
+2026-12-01T20:21:20.151803Z  INFO microrti::service: federation execution created session=7df7f9432c7ccc64 federation=Chat
+2026-12-01T20:21:20.165459Z  INFO microrti::service: federate joined session=7df7f9432c7ccc64 federation=Chat federate=alice federate_type=chat
 ```
 
 and leaving:
 
 ```text
-2026-12-01T17:31:48.388590Z  INFO microrti::service: federate resigned session=bf8972ddad3f9cda federation=Chat federate=alice
-2026-12-01T17:31:48.389130Z  INFO microrti::service: federate disconnected session=bf8972ddad3f9cda
-2026-12-01T17:31:48.389313Z  INFO microrti_fedpro::server: session ended session=bf8972ddad3f9cda reason=terminated by the federate
-2026-12-01T17:31:48.389368Z  INFO microrti::service: session closed by the federate session=bf8972ddad3f9cda
+2026-12-01T20:21:22.841474Z  INFO microrti::service: federate resigned session=7df7f9432c7ccc64 federation=Chat federate=alice federate_type=chat
+2026-12-01T20:21:22.842026Z  INFO microrti::service: federate disconnected session=7df7f9432c7ccc64
+2026-12-01T20:21:22.842259Z  INFO microrti_fedpro::server: session ended session=7df7f9432c7ccc64 reason=terminated by the federate
+2026-12-01T20:21:22.842331Z  INFO microrti::service: session closed by the federate session=7df7f9432c7ccc64
 ```
 
 The `session` field ties the lines of one federate together. These are the messages you will see:
@@ -353,11 +368,15 @@ The `session` field ties the lines of one federate together. These are the messa
 | `session created`, `session opened` | a federate opened a Federate Protocol session; `peer` is its address and port |
 | `federate connected`, `federate disconnected` | the Connect and Disconnect services |
 | `federation execution created`, `federation execution destroyed` | Create and Destroy Federation Execution |
-| `federate joined`, `federate resigned` | Join and Resign Federation Execution. `federate` is the name the federate asked for, or its federate type when it let the RTI choose the name (the monitor appears as `federate=microrti-cli`) |
+| `federate joined`, `federate resigned` | Join and Resign Federation Execution. `federate` is the federate name, the one the RTI chose when the federate gave none (the monitor appears as `federate=HLAfederate-3`), and `federate_type` its federate type |
 | `session ended`, `session closed by the federate` | the federate ended its session in the normal way |
 | `session resumed` | the connection broke and the federate came back on a new one; `resent` counts the messages sent again |
 | `session lost` (WARN) | the session is gone: purged after `rti_timeout_purge`, ended by a bad message, or ended by the RTI's shutdown |
 | `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
+| `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
+| `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. Not logged when the peer closes the connection during the handshake, as a port scan does |
+| `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
+| `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/guides/configure/#message-size)) |
 
 Each `microrti-cli` command is a short session of its own, so a busy operator shows up as a run of
 `session created` and `session closed by the federate` lines.
@@ -366,9 +385,9 @@ When a federate's process ends without resigning, its session waits for `rti_tim
 comes back. With `--rti-timeout-purge 2` and bob's process killed with `kill -9`, the log had:
 
 ```text
-2026-12-01T17:30:15.551473Z  INFO microrti_fedpro::server: session ended session=7e82c3f0a7e93b5d reason=session purged after RTI_TIMEOUT_PURGE
-2026-12-01T17:30:15.552862Z  WARN microrti::service: session lost session=7e82c3f0a7e93b5d cause=session purged after RTI_TIMEOUT_PURGE
-2026-12-01T17:30:15.552971Z  WARN microrti::service: federate lost session=7e82c3f0a7e93b5d federation=Chat federate=bob
+2026-12-01T20:22:12.531731Z  INFO microrti_fedpro::server: session ended session=89a0a27b92187947 reason=session purged after RTI_TIMEOUT_PURGE
+2026-12-01T20:22:12.533676Z  WARN microrti::service: session lost session=89a0a27b92187947 cause=session purged after RTI_TIMEOUT_PURGE
+2026-12-01T20:22:12.533759Z  WARN microrti::service: federate lost session=89a0a27b92187947 federation=Chat federate=bob federate_type=chat
 ```
 
 and alice's chat printed `* bob left`, since the RTI deleted bob's object instance when it resigned him.
@@ -376,14 +395,24 @@ and alice's chat printed `* bob left`, since the RTI deleted bob's object instan
 Stopping the RTI with Ctrl-C or `SIGTERM` ends the remaining sessions and prints totals:
 
 ```text
-2026-12-01T17:31:49.767877Z  INFO microrti: shutdown requested signal="SIGINT"
-2026-12-01T17:31:49.768160Z  INFO microrti::server: RTI stopped
-2026-12-01T17:31:49.768191Z  INFO microrti: microrti stopped sessions=15 calls=102 callbacks=30
+2026-12-01T20:21:23.083104Z  INFO microrti: shutdown requested signal="SIGINT"
+2026-12-01T20:21:23.083376Z  INFO microrti::server: RTI stopped
+2026-12-01T20:21:23.083389Z  INFO microrti: microrti stopped sessions=19 calls=153 callbacks=44
 ```
 
-Federates still joined at that moment get a `session lost` and a `federate lost` line each. Refused
-connections and failed service calls do not appear at `info`; start the RTI with `--log-level debug` to
-see them. [Configure the RTI](/docs/guides/configure/#logging) has the details, including `RUST_LOG`.
+Federates still joined at that moment get a `session lost` and a `federate lost` line each.
+
+A client that fails the TLS handshake shows up as an `info` line, and a federate refused for its
+password as a warning, both with the address they came from. These two are from [TLS and authorisation](/docs/guides/security/):
+
+```text
+2026-12-01T20:18:20.235273Z  INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55772 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
+2026-12-01T20:18:20.259270Z  WARN microrti::service: authorization refused session=86edc67fbd812b62 peer=127.0.0.1:55777 service="Connect" exception=Unauthorized details=wrong password
+```
+
+Other failed service calls do not appear at `info`; start the RTI with `--log-level debug` to see them.
+When nobody reads the standard error, the RTI drops log lines instead of slowing down, and says how many
+at shutdown. [Configure the RTI](/docs/guides/configure/#logging) has the details, including `RUST_LOG`.
 
 ## Next steps
 

@@ -1,13 +1,13 @@
 ---
 title: "Your first federate in Python"
 weight: 40
-description: "Build the MicroRTI Python client from source and write two HLA 4 federates that exchange messages, first in one process, then through an RTI server."
+description: "Install the MicroRTI Python client and write two HLA 4 federates that exchange messages, first in one process, then through an RTI server."
 ---
 
 # Your first federate in Python
 
 This tutorial takes you from an empty directory to two Python programs that talk to each other through
-an HLA 4 RTI (IEEE 1516-2025). You build the `microrti` package, run two federates in one script on an
+an HLA 4 RTI (IEEE 1516-2025). You install the `microrti` package, run two federates in one script on an
 RTI inside the process, then run them as two processes connected to a `microrti` server over the
 Federate Protocol. You do not need to know HLA: each idea is explained where it first appears, and
 [The concepts of HLA, one by one](/docs/learn/concepts/) has the longer version.
@@ -15,36 +15,52 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 ## What you need
 
 * Python 3.11 or later. Check with `python3 --version`: some systems still ship an older `python3`.
-* A Rust toolchain, version 1.88 or later (`rustc --version`), installed from [rustup.rs](https://rustup.rs).
-  Part of the package is written in Rust and, for now, you compile it yourself.
-* Git.
+* On Linux, x86-64 or ARM64, nothing else: you install a prebuilt wheel. On macOS and other systems, a
+  Rust toolchain, version 1.88 or later (`rustc --version`), installed from [rustup.rs](https://rustup.rs):
+  part of the package is written in Rust, and there pip compiles it.
 * For the second half, the `microrti` server. [Install and run the RTI](/docs/start/install/) explains
-  the options; since you will have Rust anyway, `cargo install microrti` is the shortest route (it
-  takes a minute or two to compile).
+  the options: a static binary from the MicroRTI release on Linux, `cargo install microrti` elsewhere.
 
 ## Install the package
 
-The package is not on PyPI yet. Once it is, `pip install microrti` will be the whole installation and
-you will be able to skip to the next section. Until then, build it from the
-[source repository](https://github.com/microrti/microrti-python):
+The package is not on PyPI. You install version 0.2.0 from its
+[release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.2.0), into a virtual
+environment in a new directory:
 
 ```sh
-git clone https://github.com/microrti/microrti-python.git
-cd microrti-python
+mkdir greetings
+cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
-pip install .
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
-`python3` if it is recent enough). `pip install .` fetches the build tool, maturin, and the MicroRTI
-crates from crates.io, then compiles them. On the ARM Mac this page was tested on, that took 70 seconds
-(about five minutes of processor time spread over the cores). The output ends with:
+`python3` if it is recent enough).
+
+On Linux with glibc 2.28 or later (Debian 10, Ubuntu 20.04, RHEL 8 and later), install the wheel for your
+processor, which `uname -m` names (`x86_64` or `aarch64`):
+
+```sh
+pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
+```
+
+On Alpine and other musl-based systems, write `musllinux_1_2` in place of `manylinux_2_28`. One wheel
+serves every Python version from 3.11 on.
+
+On macOS and elsewhere, pip builds the package from the source archive of the release:
+
+```sh
+pip install https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0.tar.gz
+```
+
+It fetches the build tool, maturin, and the MicroRTI crates from crates.io, then compiles them. On the ARM
+Mac this page was tested on, that took 64 seconds (five minutes of processor time spread over the
+cores). The output ends with:
 
 ```text
 Successfully built microrti
 Installing collected packages: microrti
-Successfully installed microrti-0.1.0
+Successfully installed microrti-0.2.0
 ```
 
 Check that Python finds it:
@@ -54,19 +70,11 @@ python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.1.0 IEEE 1516-2025
-```
-
-If you only want the library and not the examples of the repository, pip can fetch and build it in one
-command, in a virtual environment of your choice:
-
-```sh
-pip install "microrti @ git+https://github.com/microrti/microrti-python.git"
+0.2.0 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
-`. .venv/bin/activate` from the `microrti-python` directory first. Put the files below in a directory of
-your own; they do not need to be inside the clone.
+`. .venv/bin/activate` from the `greetings` directory first. Put the files below in that directory too.
 
 ## Describe what the federates exchange
 
@@ -264,10 +272,11 @@ Port 0 lets the system pick a free port. The server prints the address it got on
 in the `listening on` line, and its log on the standard error:
 
 ```text
-2026-12-01T17:24:44.802201Z  INFO microrti: microrti starting version="0.2.2"
-2026-12-01T17:24:44.803205Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:63149
-2026-12-01T17:24:44.803254Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:63149 transport=tcp
-listening on tcp://127.0.0.1:63149
+2026-12-01T20:24:30.649400Z  INFO microrti: microrti starting version="0.3.0"
+2026-12-01T20:24:30.652566Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-01T20:24:30.657591Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:49846
+listening on tcp://127.0.0.1:49846
+2026-12-01T20:24:30.658619Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:49846 transport=tcp
 ```
 
 Your port number will be different; use yours below. Without `--listen`, the server listens on port
@@ -400,17 +409,17 @@ The services are the ones of `hello.py`. Three things changed:
 In a second terminal, start bob with the address the server printed:
 
 ```sh
-python listener.py tcp://127.0.0.1:63149
+python listener.py tcp://127.0.0.1:49846
 ```
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:63149, waiting
+bob: joined Greetings at tcp://127.0.0.1:49846, waiting
 ```
 
 In a third terminal, alice says three lines:
 
 ```sh
-python talker.py tcp://127.0.0.1:63149 "Hello, bob" "Nice weather on the bus today" bye
+python talker.py tcp://127.0.0.1:49846 "Hello, bob" "Nice weather on the bus today" bye
 ```
 
 ```text
@@ -423,7 +432,7 @@ alice: left
 Bob's terminal now reads:
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:63149, waiting
+bob: joined Greetings at tcp://127.0.0.1:49846, waiting
 bob: alice says 'Hello, bob'
 bob: alice says 'Nice weather on the bus today'
 bob: alice says 'bye'
@@ -433,12 +442,12 @@ bob: left
 And the server logged the life of the federation execution (an extract):
 
 ```text
-2026-12-01T17:24:50.082775Z  INFO microrti::service: federation execution created session=d007802c8f1e3030 federation=Greetings
-2026-12-01T17:24:50.099709Z  INFO microrti::service: federate joined session=d007802c8f1e3030 federation=Greetings federate=bob
-2026-12-01T17:24:50.343829Z  INFO microrti::service: federate joined session=e2dbb65a87e14b91 federation=Greetings federate=alice
-2026-12-01T17:24:50.354014Z  INFO microrti::service: federate resigned session=e2dbb65a87e14b91 federation=Greetings federate=alice
-2026-12-01T17:24:50.357801Z  INFO microrti::service: federate resigned session=d007802c8f1e3030 federation=Greetings federate=bob
-2026-12-01T17:24:50.358257Z  INFO microrti::service: federation execution destroyed session=d007802c8f1e3030 federation=Greetings
+2026-12-01T20:24:30.752941Z  INFO microrti::service: federation execution created session=a46dd448aad3d66b federation=Greetings
+2026-12-01T20:24:30.771126Z  INFO microrti::service: federate joined session=a46dd448aad3d66b federation=Greetings federate=bob federate_type=greeter
+2026-12-01T20:24:30.817322Z  INFO microrti::service: federate joined session=555246854f581f02 federation=Greetings federate=alice federate_type=greeter
+2026-12-01T20:24:30.823323Z  INFO microrti::service: federate resigned session=555246854f581f02 federation=Greetings federate=alice federate_type=greeter
+2026-12-01T20:24:30.826338Z  INFO microrti::service: federate resigned session=a46dd448aad3d66b federation=Greetings federate=bob federate_type=greeter
+2026-12-01T20:24:30.826738Z  INFO microrti::service: federation execution destroyed session=a46dd448aad3d66b federation=Greetings
 ```
 
 Bob has to start first. An interaction reaches the federates that are subscribed when it is sent, and
@@ -453,8 +462,9 @@ the address differs.
 
 | What you see | What it means |
 | --- | --- |
-| `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from `pip install .` | The virtual environment was made with a Python older than 3.11. Delete `.venv` and make it again with a newer interpreter. |
-| `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:63926: transport error: cannot connect to tcp://127.0.0.1:63926: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |
+| `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The virtual environment was made with a Python older than 3.11. Delete `.venv` and make it again with a newer interpreter. |
+| `ERROR: microrti-0.2.0-cp311-abi3-manylinux_2_28_x86_64.whl is not a supported wheel on this platform.` | The Python of the virtual environment is older than 3.11, or the wheel does not match the machine: another processor, musl in place of glibc or the reverse, or a system that is not Linux. |
+| `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |
 | `microrti.FederateNameAlreadyInUse: the federate name 'bob' is in use by federate 1` | Another `bob` is still joined, for example a listener from an earlier run. Stop it first. |
 | Bob prints nothing after `waiting` | Alice ran before bob had subscribed, or the two scripts were given different addresses. |
 
@@ -464,6 +474,7 @@ the address differs.
   the examples of the repository, including a chat room that talks to the Rust one.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): object instances, attributes, ownership
   and the rest of the vocabulary.
-* [Logical time, explained](/docs/learn/time/), then `examples/time_management.py` in the clone.
+* [Logical time, explained](/docs/learn/time/), then `examples/time_management.py` of the
+  [repository](https://github.com/microrti/microrti-python).
 * [Watch and operate a federation](/docs/guides/operate/): follow the federates of a running server
   with `microrti-cli`.

@@ -29,7 +29,7 @@ Start an RTI and two `chat` programs named `alice` and `bob` (the
 while alice joins, says one line and leaves:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:62678; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:58062; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hello bob
 * alice left
@@ -89,7 +89,8 @@ bob	chat
 ```
 
 `HLAfederate-2` is the name MicroRTI gives a federate that joins without one (here the monitor of
-`microrti-cli`, federate handle 2).
+`microrti-cli`, federate handle 2). The server's log uses that name too, with the federate type:
+`federate joined ... federation=Chat federate=HLAfederate-2 federate_type=microrti-cli`.
 
 ## The RTI
 
@@ -247,16 +248,16 @@ name reserved first with Reserve Object Instance Name (6.2); the chat names each
 after the participant that way. Every update and interaction may carry a user-supplied tag, bytes the RTI
 passes along without reading them.
 
-`microrti-cli monitor` joins as an observer, subscribes to every class of the FOM modules you give it and
-prints each callback, decoded. Started after bob and before alice, in a second run of the same
-conversation, it printed:
+`microrti-cli monitor` joins as an observer, subscribes to every class of the federation execution's FOM,
+which it reads from the RTI, and prints each callback, decoded. Started after bob and before alice, in
+the same conversation, it printed:
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:62678 monitor Chat --fom crates/microrti-examples/fom/Chat.xml
+microrti-cli --rti tcp://127.0.0.1:58062 monitor Chat
 ```
 
 ```text
-monitoring Chat: 1 object classes, 1 interaction classes
+monitoring Chat: 1 object class, 1 interaction class
 discover    bob class=HLAobjectRoot.Participant federate=bob
 discover    alice class=HLAobjectRoot.Participant federate=alice
 reflect     alice class=HLAobjectRoot.Participant federate=alice Name="alice"
@@ -361,8 +362,10 @@ Confirm Federation Restoration Request † (4.28), Federation Restore Begun † 
 Restore † (4.30), Federate Restore Complete (4.31), Federation Restored † (4.32). Abort and status
 services complete the set (4.24 to 4.26, 4.33 to 4.35).
 
-MicroRTI saves the whole state of the federation execution, the Management Object Model included. The
-`microrti` server keeps saves in its memory: they last as long as the RTI process, not across a restart.
+MicroRTI saves the whole state of the federation execution, the Management Object Model included. By
+default the `microrti` server keeps saves in its memory, so they last as long as the RTI process. With
+the setting `save_directory`, each save is a file that survives a restart of the RTI, and a restore can
+read it later ([federation saves](/docs/guides/configure/#federation-saves)).
 
 ## The Management Object Model
 
@@ -371,12 +374,14 @@ with HLA's own objects and interactions. The MIM defines its object classes unde
 RTI keeps one `HLAfederation` instance for the federation execution and one `HLAfederate` instance per
 joined federate, whose attributes give its name, type, logical time, counters and more. It also defines interactions to ask for reports, to change
 switches of a federate, and to invoke services on a federate's behalf. Any federate can subscribe to
-them, so monitoring and control tools are ordinary federates.
+them, so monitoring and control tools are ordinary federates. The `HLAfederation` object also carries the
+current FDD as an XML document (attribute `HLAcurrentFDD`, 4.1.4.2): that is how `microrti-cli` learns
+the FOM of a federation execution it joins.
 
 `microrti-cli monitor --mom` subscribes to the MOM classes too. On the chat room, with bob alone in it:
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:62678 monitor Chat --mom --seconds 2 --fom crates/microrti-examples/fom/Chat.xml
+microrti-cli --rti tcp://127.0.0.1:58062 monitor Chat --mom --seconds 2
 ```
 
 ```text

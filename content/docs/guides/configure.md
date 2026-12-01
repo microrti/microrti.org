@@ -1,7 +1,7 @@
 ---
 title: "Configure the RTI"
 weight: 10
-description: "Every setting of the MicroRTI HLA 4 RTI: the TOML RID file, command line options, listeners, Federate Protocol timeouts, logs, and check-config."
+description: "Every setting of the MicroRTI HLA 4 RTI: the TOML RID file, command line options, listeners, timeouts, federation saves, logs and check-config."
 ---
 
 # Configure the RTI
@@ -65,6 +65,7 @@ microrti check-config microrti.toml
 log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
+# no save_directory: federation saves are kept in memory, lost when the RTI stops
 max_message_size = 67108864
 rti_timeout_heart = 90
 rti_timeout_purge = 300
@@ -96,6 +97,7 @@ microrti check-config microrti.toml --log-level debug --listen tcp://127.0.0.1:1
 log_level = "debug"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
+# no save_directory: federation saves are kept in memory, lost when the RTI stops
 max_message_size = 67108864
 rti_timeout_heart = 120
 rti_timeout_purge = 300
@@ -121,7 +123,7 @@ A RID the RTI cannot use gives one line on the standard error, naming the key, a
 failure at start. Some real examples:
 
 ```text
-microrti: invalid setting `rti_timeout_hart`: unknown setting (known: authorization, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
+microrti: invalid setting `rti_timeout_hart`: unknown setting (known: authorization, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
 microrti: invalid setting `tick_period_ms`: 0 ms is out of range: 1 to 60000
 microrti: invalid setting `listener`: the tls listener on 0.0.0.0:15165 needs a certificate: set tls_certificate_chain and tls_private_key, or tls_self_signed = true
 microrti: invalid setting `listener.address`: `rti.example.org:15164` is not a bind address; write an IP address with an optional port, for example 0.0.0.0:15164, [::]:15164 or 127.0.0.1
@@ -129,7 +131,8 @@ microrti: invalid setting `authorization.password_env`: the environment variable
 microrti: cannot read nothere.toml: No such file or directory (os error 2)
 ```
 
-A TOML syntax error shows the line and column:
+A TOML syntax error shows the line and column. A string written without quotes is the most common one,
+and the RTI adds a hint, since TOML's own message does not help much:
 
 ```text
 microrti: syntax.toml: TOML parse error at line 1, column 13
@@ -137,19 +140,38 @@ microrti: syntax.toml: TOML parse error at line 1, column 13
 1 | log_level = info
   |             ^^^^
 invalid float, expected `inf`
+hint: `log_level` takes a string, written in quotes: log_level = "info"
 ```
 
-(The value must be quoted: `log_level = "info"`.)
+When the line holds a password (here `password = secret word` in the `[authorization]` table), the
+error leaves the line out and the hint does not repeat the value:
+
+```text
+microrti: auth.toml: TOML parse error at line 3, column 12: string values must be quoted, expected literal string (the line is not shown, since it holds a secret)
+hint: `password` takes a string, written in quotes: password = "..."
+```
 
 A valid file can still fail at start when a port is taken. That is exit status 1:
 
 ```text
-microrti: cannot open the listeners: transport error: cannot listen on 127.0.0.1:15164: Address already in use (os error 48)
+microrti: cannot open the listeners: transport error: cannot listen on 127.0.0.1:55651: Address already in use (os error 48)
 ```
+
+On macOS the system lets a second program listen on `127.0.0.1:15164` while another listens on
+`0.0.0.0:15164`, and each then gets part of the connections. `microrti` checks for that before it
+listens and refuses, here started on `0.0.0.0` while another RTI held the same port on `127.0.0.1`:
+
+```text
+microrti: cannot open the listeners: transport error: cannot listen on 0.0.0.0:55651: another socket listens on 127.0.0.1:55651, which shares the port with it (Address already in use (os error 48))
+```
+
+It checks the loopback and wildcard addresses of IPv4 and IPv6, not every address of the machine, and
+only on macOS: Linux refuses such a listener by itself. Restarting the RTI on its port while connections
+of the previous run are still closing works as before.
 
 ## Every setting
 
-The RID has nine plain keys, any number of `[[listener]]` tables and one `[authorization]` table. This
+The RID has ten plain keys, any number of `[[listener]]` tables and one `[authorization]` table. This
 section groups them by purpose and gives their defaults.
 
 ### Listeners
@@ -193,18 +215,20 @@ A dropped connection also makes the session inactive at once, so `rti_timeout_pu
 federate has to come back after a network failure. Fractions of a second are accepted, and the
 upper-case names of the standard (`RTI_TIMEOUT_HEART`, `RTI_TIMEOUT_PURGE`) work as keys too.
 
-Keep `rti_timeout_heart` above the heartbeat interval of your federates. The MicroRTI clients send a
-heartbeat after 60 seconds without traffic (`FED_INT_HEART`). An RTI with a shorter heart timeout drops
-the connection of every idle federate, which then reconnects and resumes: nothing is lost, but the log
-fills with `session resumed` lines. With `--rti-timeout-heart 2` and a chat federate idle for a few
-seconds, the log shows this (each log line starts with a UTC timestamp, left out in the excerpts on
-this page):
+Keep `rti_timeout_heart` well above the heartbeat interval of every federate. A federate sends a
+heartbeat after `FED_INT_HEART` seconds without traffic; the default in Table 32 is 60 seconds, and the
+MicroRTI clients use it. An RTI whose heart timeout is not clearly longer drops the connection of idle
+federates, which then reconnect and resume: nothing is lost, but the log fills with `session resumed`
+lines. The default, 180 seconds, leaves room for three heartbeats. With `--rti-timeout-heart 2` and a
+chat federate idle for eight seconds, the log shows this (each log line starts with a UTC timestamp,
+left out in the excerpts on this page):
 
 ```text
-INFO microrti::service: federate joined session=0bc3eacce5454a00 federation=Chat federate=alice
-INFO microrti_fedpro::server: session resumed session=0bc3eacce5454a00 resent=0
-INFO microrti_fedpro::server: session resumed session=0bc3eacce5454a00 resent=0
-INFO microrti_fedpro::server: session resumed session=0bc3eacce5454a00 resent=0
+INFO microrti::service: federate joined session=950a936a135b6f1e federation=Chat federate=alice federate_type=chat
+INFO microrti_fedpro::server: session resumed session=950a936a135b6f1e resent=0
+INFO microrti_fedpro::server: session resumed session=950a936a135b6f1e resent=0
+INFO microrti_fedpro::server: session resumed session=950a936a135b6f1e resent=0
+INFO microrti_fedpro::server: session resumed session=950a936a135b6f1e resent=0
 ```
 
 ### Message size
@@ -213,13 +237,27 @@ INFO microrti_fedpro::server: session resumed session=0bc3eacce5454a00 resent=0
 header included. The default is 67108864 (64 MiB); the accepted range is 1024 to 4294967295, the most the
 4-byte size field of the protocol header can hold.
 
-A message over the limit ends the session of the federate that sent it, and the federate loses its
-connection. FOM modules sent with Create or Join Federation Execution count as messages: with
-`--max-message-size 2048`, the `chat` example cannot create its room, and the log says why:
+A service call over the limit is not executed. The RTI reads the message to its end without keeping
+it and answers with the exception `RTIinternalError`, which names the size, the limit and the setting;
+the session goes on, so the federate can still make smaller calls. FOM modules sent with Create or Join
+Federation Execution count: with `--max-message-size 2048`, the `chat` example cannot create its room.
+It prints
 
 ```text
-WARN microrti::service: session lost session=19fe082df3d6bdef cause=bad message: packet size 2267 exceeds the maximum message size 2048
+chat: cannot create federation execution Chat: RTIinternalError: the HLA_CALL_REQUEST of 2267 bytes exceeds the maximum message size of the RTI (2048 bytes, RID setting max_message_size); the call was not executed
 ```
+
+and the RTI logs
+
+```text
+WARN microrti_fedpro::server: HLA_CALL_REQUEST larger than max_message_size dropped; the call is refused session=e54e89a1851b14e8 size=2267 max=2048
+```
+
+The standard sets no size limit (12.13.4.5); the limit and this answer are MicroRTI's. WebSocket is the
+exception: over `ws` and `wss`, a message more than 1 MiB above the limit cannot be skipped, because the
+WebSocket layer holds a whole message in memory. The RTI then ends the session as for a bad message. The
+federate cannot resume it, gets Connection Lost and, if it was joined, is lost to its federation
+execution.
 
 Leave the default unless you have a reason to bound what one federate can send.
 
@@ -237,15 +275,89 @@ files go, one per federate; the MOM attribute `HLAreportServiceFile` of the fede
 default is `microrti-service-reports` in the directory the RTI was started from. The directory is created
 when the first log is opened, not before. This setting has no command line option.
 
+### Federation saves
+
+A federate can ask the RTI to save the whole federation execution under a label, and later to restore it
+(4.19 to 4.35, see [save and restore](/docs/learn/concepts/#save-and-restore)). Where the RTI keeps its
+part of the save depends on `save_directory`.
+
+Without it, the saves stay in the memory of the RTI process and are lost when it stops. The RTI says so
+in its log at start, and `check-config` with a comment:
+
+```text
+INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+```
+
+```text
+# no save_directory: federation saves are kept in memory, lost when the RTI stops
+```
+
+With `save_directory` in the RID, or `--save-directory DIRECTORY` on the command line, every save is a
+file in that directory, and Request Federation Restore reads it from there, also after the RTI was
+stopped and started again. Clause 4.1.2 asks for saves that outlive the federation execution; this is
+how the server gives you that.
+
+```toml
+save_directory = "/var/lib/microrti/saves"
+```
+
+The RTI creates the directory at start, and does not start (exit status 2) when it cannot write in it.
+`check-config` shows the key and refuses a path that is not a directory, but creates nothing and does
+not try to write, so only the start tells you that the directory is not writable:
+
+```text
+microrti: invalid setting `save_directory`: cannot write in the directory ro: Permission denied (os error 13)
+microrti: invalid setting `save_directory`: afile is not a directory
+```
+
+The file name is made of the federation execution name and the label (their letters, digits, `-` and
+`_` only, cut to 40 characters), followed by a SHA-256 of both, so a name chosen by a federate never
+becomes a path. The RTI writes a temporary file and renames it once complete. A new save with the same
+name and label replaces the file; the RTI never deletes a save.
+
+Here a small test federate saved the federation execution `Lunch` under the label `before-lunch`, on an
+RTI started with `--save-directory saves`:
+
+```text
+INFO microrti::server: federation saves are written to files directory=saves
+INFO microrti::save_store: federation save written federation=Lunch label=before-lunch file=saves/Lunch.before-lunch.ed230960cb1bb26d8d774bf739d4f41fee196df8c0fbe4a911460726e07966aa.snapshot
+```
+
+The RTI was then stopped and started again with the same option. The federate created `Lunch` again with
+the same FOM module, joined it under the same federate type and asked for a restore of `before-lunch`:
+
+```text
+INFO microrti::save_store: federation save read federation=Lunch label=before-lunch file=saves/Lunch.before-lunch.ed230960cb1bb26d8d774bf739d4f41fee196df8c0fbe4a911460726e07966aa.snapshot
+```
+
+and it received Confirm Federation Restoration Request (success), Federation Restore Begun, Initiate
+Federate Restore and Federation Restored. A restore needs the same situation as at the save: the
+federation execution created with the same FOM modules, and as many federates of each federate type
+joined. The same restore on an RTI started without `save_directory` is refused through Confirm
+Federation Restoration Request, and so is a file that cannot be read or decoded (cut short, or written
+by a version of MicroRTI with another save format). A save that cannot be written ends with Federation
+Not Saved, reason `RTI_UNABLE_TO_SAVE`, and a warning in the log:
+
+```text
+WARN microrti::save_store: cannot write the federation save federation=Lunch label=before-lunch file=saves/Lunch.before-lunch.ed230960cb1bb26d8d774bf739d4f41fee196df8c0fbe4a911460726e07966aa.snapshot error=Permission denied (os error 13)
+```
+
+The files hold the RTI's side only. Each federate saves and restores its own state when the RTI tells it
+to.
+
 ### Logging
 
 The log goes to the standard error. `log_level` is `error`, `warn`, `info` (the default), `debug` or
 `trace`. At `info` you see listeners, sessions opened, closed and lost, federation executions created
-and destroyed, federates joined and resigned. `debug` adds every service call that raised an exception,
-which helps while you write a federate:
+and destroyed, federates joined, resigned and lost (by federate name and federate type), federation saves
+written and read, and failed TLS handshakes with the address of the peer. Services refused by the
+authorisation service are warnings, also with the address of the peer, so `warn` keeps them.
+[Watch and operate a federation](/docs/guides/operate/#the-servers-log) has examples of each.
+
+`debug` adds every service call that raised an exception, which helps while you write a federate:
 
 ```text
-DEBUG microrti::service: service raised an exception session=2662c5d20be1fe92 service="Destroy Federation Execution" exception=FederatesCurrentlyJoined details=federation execution 'Chat' has joined federates: alice
+DEBUG microrti::service: service raised an exception session=8853f96d9aee8026 service="Destroy Federation Execution" exception=FederatesCurrentlyJoined details=federation execution 'Chat' has joined federates: alice
 ```
 
 The environment variable `RUST_LOG`, when set, takes over and selects a level per module. This command
@@ -263,6 +375,19 @@ listening on tcp://0.0.0.0:15164
 listening on ws://0.0.0.0:8080
 ```
 
+A thread of its own writes the log, so the RTI never waits for it. If nobody reads the standard error
+(a pipe whose reader is stuck, for example), up to 4096 lines wait; beyond that, lines are dropped and the
+federates are served as usual. At shutdown the RTI logs how many were lost, if the stream can be written
+again by then. With the log going to a pipe that was not read during 1 000 runs of `microrti-cli ping`,
+the end of the log was:
+
+```text
+2026-12-01T20:23:20.133678Z  INFO microrti: shutdown requested signal="SIGTERM"
+2026-12-01T20:23:20.133952Z  INFO microrti::server: RTI stopped
+2026-12-01T20:23:20.133970Z  INFO microrti: microrti stopped sessions=1001 calls=3003 callbacks=1001
+2026-12-01T20:23:20.133999Z  WARN microrti: log lines were dropped: the standard error stream was not read fast enough lost=1842
+```
+
 [Watch and operate a federation](/docs/guides/operate/#the-servers-log) explains the log lines one by
 one.
 
@@ -273,11 +398,13 @@ Three keys give the `tls` and `wss` listeners their certificate:
 | Key | Meaning |
 | --- | --- |
 | `tls_certificate_chain` | PEM file with the certificate chain, leaf certificate first |
-| `tls_private_key` | PEM file with its private key (PKCS#8, PKCS#1 or SEC1) |
+| `tls_private_key` | PEM file with its private key, not encrypted (PKCS#8, PKCS#1 or SEC1; RSA, ECDSA on P-256 or P-384, or Ed25519) |
 | `tls_self_signed` | `true` to generate a certificate at every start: encryption without authentication of the RTI |
 
-Give either the first two or the third. [TLS and authorisation](/docs/guides/security/) shows how to make
-a certificate and what the federates need.
+Give either the first two or the third. The leaf certificate must be X.509 version 3, and an elliptic
+curve key must name its curve. `check-config` and the start of the RTI check that TLS can use both files
+and say what to change when it cannot. [TLS and authorisation](/docs/guides/security/) shows how to make
+a certificate, the errors you may meet, and what the federates need.
 
 ### Authorisation: the keys handed to the engine
 
@@ -300,7 +427,7 @@ in. The details, and what a refused federate sees, are on [TLS and authorisation
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`, and
 none for the password itself: on the command line you only say where to read it, which keeps it out of
-the process list. This is the full help of `microrti` 0.2.2:
+the process list. This is the full help of `microrti` 0.3.0:
 
 ```sh
 microrti --help
@@ -313,9 +440,10 @@ Hosts one RTI and serves federates over the standard HLA Federate Protocol: plai
 WebSocket and secure WebSocket. Without any option it listens for TCP on 0.0.0.0:15164.
 
 The settings come from a RID file in TOML (see microrti.example.toml for every key) and from the
-options below, which take precedence over the file. The log goes to the standard error stream; the
-addresses the RTI listens on are also printed to the standard output, one `listening on <address>`
-line per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
+options below, which take precedence over the file. The log goes to the standard error stream; when
+nobody reads that stream, log lines are dropped rather than the federates kept waiting, and their number
+is logged at shutdown. The addresses the RTI listens on are also printed to the standard output, one
+`listening on <address>` line per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
 
 Usage: microrti [OPTIONS] [COMMAND]
 
@@ -354,6 +482,9 @@ Options:
       --tick-period-ms <MILLISECONDS>
           Period of the RTI's wall-clock driven work [default: 100]
 
+      --save-directory <DIRECTORY>
+          Write federation saves to files in this directory, created if missing, and restore them from there, also after a restart of the RTI; without it they are kept in memory and lost when the RTI stops
+
       --authorization <true|false>
           Require authorization (the HLAauthorizer with a global password) or switch it off
           
@@ -381,13 +512,15 @@ Examples:
   microrti -l tcp://0.0.0.0:15164 -l tls://0.0.0.0:15165 --tls-cert chain.pem --tls-key key.pem
   microrti -l wss://[::]:8443 --tls-self-signed
   microrti --authorization true --password-env RTI_PASSWORD
+  microrti --save-directory saves            federation saves kept in files, across restarts
   microrti check-config microrti.toml        validate a RID and print the effective settings
 
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
 ```
 
 Ctrl-C or `SIGTERM` stops the RTI. Federates still joined at that moment are lost for their federation
-execution, and federation executions are not kept from one run to the next.
+execution, and federation executions are not kept from one run to the next. Federation saves are, when
+`save_directory` is set.
 
 ## Common setups
 

@@ -116,8 +116,10 @@ MicroRTI is not affiliated with or endorsed by the IEEE.
 
 Yes: every service of 4.19 to 4.35, with saves taken at once or at a logical time. A save covers the
 whole state of the federation execution in the RTI, the Management Object Model included, and each
-federate saves its own state when the RTI tells it to. The `microrti` server keeps saves in memory: they
-last as long as the RTI process and are lost when it stops. The interoperability scenarios save and
+federate saves its own state when the RTI tells it to. By default the `microrti` server keeps saves in
+memory, and they are lost when it stops. Set `save_directory` in the RID (or `--save-directory`) and each
+save becomes a file that a restore can read after a restart of the RTI; see
+[federation saves](/docs/guides/configure/#federation-saves). The interoperability scenarios save and
 restore two federates. See [save and restore](/docs/learn/concepts/#save-and-restore).
 
 ## Does it implement the Management Object Model?
@@ -139,9 +141,7 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 ## What does MicroRTI not do?
 
 * Logical time of your own: only `HLAinteger64Time` and `HLAfloat64Time`.
-* Saves are kept in the memory of the server, not on disk.
-* `microrti-cli` needs the FOM module files (`--fom`) to decode values; it does not read the current FOM
-  from the RTI yet.
+* Authorisation beyond one global password: no user accounts, no roles, no client certificates.
 * There is no graphical tool.
 
 The [overview](/docs/reference/overview/) and the
@@ -161,6 +161,19 @@ Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certific
 and can require one global password through the predefined authorizer `HLAauthorizer` (12.6). See
 [TLS and authorisation](/docs/guides/security/).
 
+## Why is a tool refused with Unauthorized by an RTI that has no password?
+
+Because it sent one. An RTI without authorisation refuses any credentials (12.5), and `microrti-cli`,
+`chat` and `restaurant` send a password whenever the environment variable `MICRORTI_PASSWORD` is set.
+The tools say so:
+
+```text
+microrti-cli: cannot connect to the RTI at wss://localhost:55790: Unauthorized: this RTI is not configured for authorization but credentials were supplied
+hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; an RTI that does not require authorization refuses every password (IEEE 1516.1-2025, 12.5), so leave both out for such an RTI
+```
+
+Unset the variable (`unset MICRORTI_PASSWORD`) or drop `--password`.
+
 ## Is there a Python client?
 
 Yes: the package `microrti`, for Python 3.11 and later, built on the Rust client. It is not on PyPI
@@ -171,13 +184,18 @@ yet, so today you build it from source. See the [Python client](/docs/clients/py
 The server writes its log to the standard error, and one `listening on <address>` line per listener to
 the standard output. Set the level with `log_level` in the RID or `--log-level` (`error`, `warn`, `info`,
 `debug`, `trace`; `info` by default); `RUST_LOG`, when set, selects levels per module. At `info` you get
-listeners, sessions opened, closed and lost, federation executions created and destroyed, federates joined
-and resigned; `debug` adds every service call that raised an exception. Two lines from runs of the chat:
+listeners, sessions opened, closed and lost, federation executions created and destroyed, federates joined,
+resigned and lost (with their federate name and type), and failed TLS handshakes; services refused by
+the authorisation service are warnings. `debug` adds every service call that raised an exception. Two
+lines from runs of the chat:
 
 ```text
-2026-12-01T17:16:47.664065Z  INFO microrti::service: federate joined session=c289feb6154d2c1c federation=Chat federate=bob
-2026-12-01T17:28:26.334066Z  WARN microrti::service: federate lost session=f815d57296f84038 federation=Chat federate=alice
+2026-12-01T20:14:19.849490Z  INFO microrti::service: federate joined session=2cd328090fc53548 federation=Chat federate=bob federate_type=chat
+2026-12-01T20:22:12.533759Z  WARN microrti::service: federate lost session=89a0a27b92187947 federation=Chat federate=bob federate_type=chat
 ```
+
+The log is written by a thread of its own: if nobody reads the standard error, the RTI drops log lines
+rather than keep federates waiting, and logs how many at shutdown.
 
 MOM service reports go to the subscribers of `HLAreportServiceInvocation`, or, when a federate's Send
 Service Reports To File switch is on, to a file per federate in `service_report_directory`
