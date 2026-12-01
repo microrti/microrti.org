@@ -140,9 +140,16 @@
   margin-bottom: var(--space-8);
 }
 
+/* Home page header: the button on the line of the links. The theme puts a margin under the list of links,
+   which would centre the button lower; the margin goes under the whole bar instead. */
 .mrti-landing-nav {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+
+.mrti-landing-nav > ul {
+  margin: 0;
 }
