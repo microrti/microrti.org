@@ -8,7 +8,9 @@
   function describe() {
     var buttons = document.querySelectorAll('[data-mrti-theme-toggle]');
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute('aria-label', 'Colour theme: ' + names[root.dataset.theme]);
+      var text = 'Colour theme: ' + names[root.dataset.theme];
+      buttons[i].setAttribute('aria-label', text);
+      buttons[i].setAttribute('title', text);
     }
   }
   try { apply(localStorage.getItem(key)); } catch (e) { apply('auto'); }

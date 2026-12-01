@@ -12,6 +12,8 @@
   --gray-200: #dbe3e8;
   --gray-500: #55656f;
   --color-accent-note: #007fa8;
+  --mrti-toggle-bg: #007fa8;
+  --mrti-toggle-fg: #ffffff;
 }
 
 /* Dark: chosen with the theme button, or automatic on a dark system. */
@@ -24,6 +26,8 @@
   --gray-200: #24323b;
   --gray-500: #9fb0ba;
   --color-accent-note: #37b3da;
+  --mrti-toggle-bg: #24323b;
+  --mrti-toggle-fg: #e6edf1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +40,8 @@
     --gray-200: #24323b;
     --gray-500: #9fb0ba;
     --color-accent-note: #37b3da;
+    --mrti-toggle-bg: #24323b;
+    --mrti-toggle-fg: #e6edf1;
   }
 }
 
@@ -89,40 +95,49 @@
   text-align: center;
 }
 
-/* The colour theme button (layouts/_partials/theme-toggle.html): it shows the current choice. */
+/* The colour theme button (layouts/_partials/theme-toggle.html): a round icon showing the current choice. */
 .mrti-theme-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  padding: var(--space-4) var(--space-8);
-  font: inherit;
-  font-size: var(--font-size-smaller);
-  color: var(--color-link);
-  background: none;
-  border: var(--space-1) solid var(--gray-200);
-  border-radius: var(--border-radius);
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--mrti-toggle-fg);
+  background: var(--mrti-toggle-bg);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   cursor: pointer;
 }
 
-.mrti-theme-toggle:hover,
-.mrti-theme-toggle:focus-visible {
-  border-color: var(--color-link);
+.mrti-theme-toggle:hover {
+  filter: brightness(1.15);
 }
 
-.mrti-theme-toggle .auto,
-.mrti-theme-toggle .light,
-.mrti-theme-toggle .dark {
+.mrti-theme-toggle:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.mrti-theme-toggle svg {
   display: none;
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 :root[data-theme="auto"] .mrti-theme-toggle .auto,
 :root[data-theme="light"] .mrti-theme-toggle .light,
 :root[data-theme="dark"] .mrti-theme-toggle .dark {
-  display: inline;
+  display: block;
 }
 
-.book-menu .mrti-theme-toggle {
-  margin-top: var(--space-16);
+/* Desktop documentation pages: at the top of the right-hand column. */
+.mrti-toc-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-8);
 }
 
 .mrti-landing-nav {

@@ -1,0 +1,19 @@
+{{- /* The theme's mobile header (themes/hugo-book/layouts/_partials/docs/header.html) with the colour theme button beside the table of contents. */ -}}
+<div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="{{ partial "docs/text/i18n" "Menu" }}">
+    <svg class="book-icon">{{ partial "docs/icon" "menu" }}</svg>
+  </label>
+
+  {{ partial "docs/brand" . }}
+
+  <div class="flex align-center gap">
+  {{ partial "theme-toggle" . }}
+  {{ if .Param "BookToC" | default true }}
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="{{ partial "docs/text/i18n" "Table of Contents" }}">
+    <svg class="book-icon">{{ partial "docs/icon" "toc" }}</svg>
+  </label>
+  {{ end }}
+  </div>
+</div>
