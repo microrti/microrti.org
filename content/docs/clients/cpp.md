@@ -298,7 +298,7 @@ exception:
 | `ConnectionFailed: Failed to start FedPro session: Could not connect: Connection refused` | Nothing listens at that address. |
 | `RTIinternalError: Setting 'connect.port=//127.0.0.1' is invalid: ...` | The address starts with `tcp://`. Give `host:port` only. |
 | `ConnectionFailed: Failed to start FedPro session: Unimplemented transport type 'websocket'` | `FedPro.connect.protocol` is not `tcp`. The C++ client has no other transport. |
-| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI as a URL, which `microrti` refuses unless `Chat.xml` is in the directory it was given with `--fom-url-directory` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). |
+| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI, which reads no designator without a URL scheme, whatever its settings ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). |
 
 ## Next steps
 

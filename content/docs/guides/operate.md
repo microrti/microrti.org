@@ -18,18 +18,18 @@ log.
 The release archives for Linux (x86-64 and ARM64) hold `microrti-cli` next to the server:
 
 ```sh
-tar tzf microrti-0.4.1-x86_64-unknown-linux-musl.tar.gz
+tar tzf microrti-0.5.0-x86_64-unknown-linux-musl.tar.gz
 ```
 
 ```text
-microrti-0.4.1-x86_64-unknown-linux-musl/
-microrti-0.4.1-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.4.1-x86_64-unknown-linux-musl/LICENSE
-microrti-0.4.1-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.4.1-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.4.1-x86_64-unknown-linux-musl/README.md
-microrti-0.4.1-x86_64-unknown-linux-musl/NOTICE
-microrti-0.4.1-x86_64-unknown-linux-musl/microrti
+microrti-0.5.0-x86_64-unknown-linux-musl/
+microrti-0.5.0-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.5.0-x86_64-unknown-linux-musl/LICENSE
+microrti-0.5.0-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.5.0-x86_64-unknown-linux-musl/microrti
+microrti-0.5.0-x86_64-unknown-linux-musl/README.md
+microrti-0.5.0-x86_64-unknown-linux-musl/NOTICE
+microrti-0.5.0-x86_64-unknown-linux-musl/microrti-cli
 ```
 
 On other systems, run it from a clone of the repository; it is part of the `microrti-examples` crate,
@@ -375,8 +375,9 @@ The `session` field ties the lines of one federate together. These are the messa
 | `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
 | `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
 | `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. The same failure from the same address is logged once a minute, its repetitions at `debug` with `repeated=true`. Not logged when the peer closes the connection during the handshake, as a port scan does |
+| `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
 | `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
-| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why (see [federation saves](/docs/guides/configure/#federation-saves)) |
+| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by a 0.4 server (see [federation saves](/docs/guides/configure/#federation-saves)) |
 | `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/guides/configure/#message-size)) |
 
 Each `microrti-cli` command is a short session of its own, so a busy operator shows up as a run of

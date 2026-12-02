@@ -17,7 +17,7 @@ first program, follow
 
 ```toml
 [dependencies]
-microrti-client = "0.4"
+microrti-client = "0.5"
 ```
 
 The crate needs Rust 1.88 or later. Its build compiles the protobuf files of the Federate Protocol with a
@@ -29,14 +29,14 @@ Rust build script, so no `protoc` has to be installed. The API documentation is 
 | Feature | Default | What it adds |
 | --- | --- | --- |
 | `fedpro` | yes | The Federate Protocol client (module `fedpro`) and the connectors for the address schemes `tcp`, `tls`, `ws`, `wss` and for bare `host[:port]` addresses. Pulls in Tokio and rustls. |
-| `embedded` | no | An RTI inside the federate's process (module `embedded`); adds a dependency on `microrti-engine`. |
+| `embedded` | no | An RTI inside the federate's process (module `embedded`); adds a dependency on `microrti-engine`, and on an HTTP client (ureq, rustls) that reads FOM modules named by `http:` and `https:` URLs. |
 | `test-util` | no | Module `testing`: the scripted in-memory link that the crate's own tests use. |
 
 A program that only ever uses the RTI in its own process can drop the network part:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.4", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.5", default-features = false, features = ["embedded"] }
 ```
 
 ## Connect to an RTI
@@ -206,6 +206,50 @@ The methods of `RtiAmbassador` block. The Federate Protocol link runs its own sm
 thread, and its methods must not be called from inside an asynchronous task: in an async program, call
 the RTI from a thread of its own.
 
+### Closing without Disconnect
+
+`rti.close()` ends the connection whatever state the federate is in. The Federate Protocol session is
+terminated, and if the federate is still joined, the RTI resigns it with its Automatic Resign Directive,
+as it does for a lost federate (4.1.6). `close` cannot fail, does nothing when the ambassador is not
+connected, and, unlike Disconnect, may be called from inside a callback. Dropping the last clone of an
+ambassador does the same. It is an extension of this library, not a service of the standard. A federate
+that joined as `carol` and then called `close` was logged by the server as:
+
+```text
+INFO microrti::service: session closed by the federate session=f745c067ba53241d
+WARN microrti::service: federate lost session=f745c067ba53241d federation=Closing federate=carol federate_type=Closer
+```
+
+Afterwards `rti.is_connected()` is false and every service fails with `NotConnected`.
+
+### A time limit on services
+
+By default a service waits for the RTI's answer as long as the connection lasts.
+`rti.with_call_timeout(Some(duration))` returns another handle to the same ambassador whose services
+give up after that long, with an `RTIinternalError` that `is_call_timeout(&error)` recognises;
+`call_timeout()` reads the limit. Here Create Federation Execution named a FOM module by an `http:` URL
+whose server accepted the connection and never answered, so the RTI was still waiting for it:
+
+```rust
+let bounded = rti.with_call_timeout(Some(Duration::from_secs(1)));
+let start = Instant::now();
+match bounded.create_federation_execution("Slow", &FomModule::url(slow_url.as_str())) {
+    Ok(()) => println!("created"),
+    Err(error) if is_call_timeout(&error) => println!("given up after {:?}: {error}", start.elapsed()),
+    Err(error) => println!("other: {error}"),
+}
+```
+
+```text
+given up after 1.002678333s: RTIinternalError: no response from the RTI within the call timeout of 1s to CreateFederationExecutionRequest; the RTI may still carry it out, its response will be ignored
+```
+
+The RTI may still carry out a service that was given up, so do not simply call it again. Its late answer
+is dropped, never taken for the answer of another call. The calls of one federate are carried out in
+order: in this run the next call of the same federate waited until the RTI had finished with the first,
+30 seconds later. Evoke Callback, Evoke Multiple Callbacks, Enable Callbacks and Disable Callbacks have no
+time limit, and an embedded RTI answers within the call and ignores it.
+
 ## Callbacks
 
 ### Callback models
@@ -219,6 +263,11 @@ The callback model is chosen at Connect (4.2, 10.57 to 10.60):
 
 In both models the callbacks of one federate never run concurrently. `disable_callbacks` and
 `enable_callbacks` hold delivery back and let it go again.
+
+`evoke_callback_counted` and `evoke_multiple_callbacks_counted` are the same two services, but return an
+`EvokeOutcome` with the number of callbacks delivered as well as the pending flag; an idle federate got
+`EvokeOutcome { delivered: 0, pending: false }`. With it, a long wait can be split into short ones
+without ever taking two callbacks where Evoke Callback takes one. This too is an extension of the library.
 
 ### The FederateAmbassador trait
 
@@ -326,17 +375,38 @@ survives it.
 Handles (`InteractionClassHandle`, `ParameterHandle`, `ObjectInstanceHandle` and the others) are opaque
 byte strings produced by the RTI; the client compares and orders them but never looks inside. Sets and
 maps are type aliases of `BTreeSet` and `BTreeMap`, for example `AttributeHandleSet` and
-`ParameterHandleValueMap`, whose values are `Bytes`.
+`ParameterHandleValueMap`, whose values are `Bytes`. The ten handle types implement the trait `Handle`
+(`TYPE_NAME`, `from_encoded`, `decode`, `encode`, `as_bytes`, `encoded_length`), for code that works with
+any kind of handle. The enumerations of the API, such as `ResignAction` and `OrderType`, have `to_i32` and
+`TryFrom<i32>`, their numbers in the protobuf schema of the Federate Protocol.
 
 A FOM module is designated by `FomModule::file(path)` (read when the service is called),
 `FomModule::content(name, text)`, `FomModule::compressed(zip_bytes)` or `FomModule::url(url)`. The
-first three send the module itself. With `url`, the RTI reads the file on its own machine: the
-`microrti` server refuses that with `CouldNotOpenFOM` unless its operator offers a directory of modules
-([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)), while an embedded RTI
-reads any path the process can read.
+first three send the module itself. With `url`, the RTI reads the module: a `file:` URL on its own
+machine, an `http:` or `https:` URL from the network. The `microrti` server and an embedded RTI read all
+three schemes by default, and their operator can restrict them
+([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). A name without a scheme,
+such as `FomModule::url("Chat.xml")`, is not a URL and is refused with `CouldNotOpenFOM`; for a file of
+the federate's machine, use `FomModule::file`.
 
 Logical times are `LogicalTime` and `LogicalTimeInterval` values, in one of the two standard
-representations, `HLAinteger64Time` and `HLAfloat64Time`; MicroRTI supports no other.
+representations, `HLAinteger64Time` and `HLAfloat64Time`; MicroRTI supports no other. Write them
+`LogicalTime::Integer64(10)` and `LogicalTime::Float64(2.5)`, or convert: `LogicalTime::from(10_i64)`,
+and, since version 0.5.0, `LogicalTime::try_from(2.5)?` for an `f64`, which refuses NaN. `From<f64>`,
+which panicked on NaN, is gone; code that wrote `LogicalTime::from(x)` or `x.into()` with an `f64` must
+change. The same goes for `LogicalTimeInterval`:
+
+```rust
+match LogicalTime::try_from(f64::NAN) {
+    Ok(time) => println!("time {time}"),
+    Err(error) => println!("{error}"),
+}
+```
+
+```text
+InvalidLogicalTime: a logical time cannot be NaN
+```
+
 `create_federation_execution_with_time` chooses the representation, and `rti.time_kind()` tells which one
 the joined federation execution uses. On MicroRTI, a federation execution created without a time
 representation uses `HLAfloat64Time`. [Logical time, explained](/docs/learn/time/) covers the time
@@ -362,7 +432,7 @@ the bytes are truncated or are not valid UTF-16.
 
 ### The microrti-encoding crate
 
-For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.4).
+For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.5).
 Its typed layer has a Rust type for each basic representation (`HLAinteger32BE(i32)`,
 `HLAfloat64BE(f64)`, `HLAoctet(u8)` and the others), the strings, arrays as `Vec<T>` and `[T; N]`, and
 macros for records and enumerations, which apply the padding rules of IEEE 1516.2:
@@ -400,8 +470,8 @@ of a FOM by its name, to and from a self-describing `Value`. It needs the FOM mo
 
 ```toml
 [dependencies]
-microrti-encoding = { version = "0.4", features = ["fom"] }
-microrti-fom = "0.4"
+microrti-encoding = { version = "0.5", features = ["fom"] }
+microrti-fom = "0.5"
 ```
 
 ```rust
@@ -448,14 +518,17 @@ The exceptions you are most likely to meet first, each produced by a test progra
 | `FederateNotExecutionMember` | a service that needs a joined federate is called before Join |
 | `FederationExecutionAlreadyExists` | Create Federation Execution for a name that exists |
 | `FederationExecutionDoesNotExist` | Join or Destroy for a name that does not exist |
-| `CouldNotOpenFOM`, `ErrorReadingFOM`, `InvalidFOM` | a FOM module file is missing, is not XML, or breaks a rule of the FOM; `CouldNotOpenFOM` also when the `microrti` server refuses a module named with `FomModule::url` |
+| `CouldNotOpenFOM`, `ErrorReadingFOM`, `InvalidFOM` | a FOM module file is missing, is not XML, or breaks a rule of the FOM; `CouldNotOpenFOM` also when the RTI refuses or cannot read a module named with `FomModule::url` |
 | `FederateNameAlreadyInUse` | Join with a federate name another joined federate has |
 | `NameNotFound` | a class, attribute or parameter name that is not in the FOM |
 | `InteractionClassNotPublished` | Send Interaction without publishing the class first |
 | `FederatesCurrentlyJoined` | Destroy Federation Execution while federates are still joined |
 
 `ExceptionKind` lists every exception of the standard; [Compliance](/docs/reference/compliance/) lists
-which services MicroRTI implements.
+which services MicroRTI implements. The error types of the libraries themselves, such as `LinkError` and
+`LinkState` here and `FedProError` in `microrti-fedpro`, are `#[non_exhaustive]` since version 0.5.0, so
+that later versions can add variants: a `match` on them needs a `_` arm. `ExceptionKind` and the
+enumerations that the standard or the Federate Protocol fix stay exhaustive.
 
 ## An RTI in your process
 

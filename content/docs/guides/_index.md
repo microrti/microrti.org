@@ -7,7 +7,7 @@ description: "Task guides for the MicroRTI HLA 4 RTI: configuration, TLS and pas
 # Guides
 
 Each guide takes one job on the MicroRTI HLA 4 RTI or its federates and walks through it with commands
-that were run against MicroRTI 0.4.1 (or 0.4.0 and 0.3.0, where nothing has changed since), with their
+that were run against MicroRTI 0.5.0 (or an earlier version, where nothing has changed since), with their
 real output. They assume you have the RTI installed
 ([install and run the RTI](/docs/start/install/)) and know what a federate and a federation execution
 are ([HLA in plain words](/docs/learn/)).

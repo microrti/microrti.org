@@ -66,7 +66,10 @@ log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
 # no save_directory: federation saves are kept in memory, lost when the RTI stops
-# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
+fom_urls = "all"
+# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
+fom_url_timeout = 30
+# no fom_url_root_certificates: https servers are verified against the trust store of the system
 max_message_size = 67108864
 rti_timeout_heart = 90
 rti_timeout_purge = 300
@@ -99,7 +102,10 @@ log_level = "debug"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
 # no save_directory: federation saves are kept in memory, lost when the RTI stops
-# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
+fom_urls = "all"
+# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
+fom_url_timeout = 30
+# no fom_url_root_certificates: https servers are verified against the trust store of the system
 max_message_size = 67108864
 rti_timeout_heart = 120
 rti_timeout_purge = 300
@@ -125,13 +131,14 @@ A RID the RTI cannot use gives one line on the standard error, naming the key, a
 failure at start. Some real examples:
 
 ```text
-microrti: invalid setting `rti_timeout_hart`: unknown setting (known: authorization, fom_url_directory, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
+microrti: invalid setting `rti_timeout_hart`: unknown setting (known: authorization, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
 microrti: invalid setting `tick_period_ms`: 0 ms is out of range: 1 to 60000
 microrti: invalid setting `listener`: the tls listener on 0.0.0.0:15165 needs a certificate: set tls_certificate_chain and tls_private_key, or tls_self_signed = true
 microrti: invalid setting `listener.address`: `rti.example.org:15164` is not a bind address; write an IP address with an optional port, for example 0.0.0.0:15164, [::]:15164 or 127.0.0.1
 microrti: invalid setting `authorization.password_env`: the environment variable MICRORTI_PASSWORD is not set
 microrti: invalid setting `save_directory`: cannot write in the directory ro: Permission denied (os error 13)
 microrti: invalid setting `fom_url_directory`: nothere is not a directory the RTI can use: No such file or directory (os error 2)
+microrti: invalid setting `fom_urls`: `some` is not accepted: all (every file, http and https URL) or none; to read the files of one directory, set fom_url_directory instead
 microrti: cannot read nothere.toml: No such file or directory (os error 2)
 ```
 
@@ -175,7 +182,7 @@ of the previous run are still closing works as before.
 
 ## Every setting
 
-The RID has eleven plain keys, any number of `[[listener]]` tables and one `[authorization]` table. This
+The RID has fourteen plain keys, any number of `[[listener]]` tables and one `[authorization]` table. This
 section groups them by purpose and gives their defaults.
 
 ### Listeners
@@ -340,17 +347,28 @@ INFO microrti::save_store: federation save read federation=Lunch label=before-lu
 and it received Confirm Federation Restoration Request (success), Federation Restore Begun, Initiate
 Federate Restore and Federation Restored. A restore needs the same situation as at the save: the
 federation execution created with the same FOM modules, and as many federates of each federate type
-joined. The same restore on an RTI started without `save_directory` is refused through Confirm
-Federation Restoration Request, and so is a file that cannot be read or decoded (cut short, or written
-by a version of MicroRTI with another save format). That callback carries no reason, so the RTI logs one
-in a warning, with the federate that asked and the label. The first line below is the restore of a
-label that was never saved, the second the restore of `before-lunch` after its file was cut to 1 000
-bytes:
+joined.
+
+Since version 0.5.0 a save file ends with a checksum, a CRC-32 of every byte before it, and the RTI
+checks it before it decodes anything. The format number went from 7 to 8 with it, so a save written by
+a 0.4 server cannot be restored by a 0.5 one: keep the old server, or save again, if you need it. A
+restore is refused through Confirm Federation Restoration Request when the label was never saved, when
+the RTI has no `save_directory` and was restarted since the save, and when the file cannot be read: cut
+short, changed after it was written, or written in another save format. That callback carries no reason,
+so the RTI logs one in a warning, with the federate that asked and the label. Here, in order, the restore
+of a label that was never saved, of `before-lunch` after its file was cut to 1 000 bytes, after one bit
+of it was flipped, and from a file written by MicroRTI 0.4.1:
 
 ```text
-WARN microrti::service: federation restore failed session=36b630bb0d9bcbe0 federation=Lunch federate=HLAfederate-1 label=after-lunch reason=federation execution 'Lunch' has no save labelled 'after-lunch'
-WARN microrti::service: federation restore failed session=21411052941e38e2 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: decoding failed: Hit the end of buffer, expected more data
+WARN microrti::service: federation restore failed session=a1bd121be94d42b2 federation=Lunch federate=HLAfederate-1 label=after-lunch reason=federation execution 'Lunch' has no save labelled 'after-lunch'
+WARN microrti::service: federation restore failed session=24d382077b684c39 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 83f35154, recorded 7461636f)
+WARN microrti::service: federation restore failed session=064a0694a56a81a2 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 502a6f09, recorded 237e05c9)
+WARN microrti::service: federation restore failed session=74e3efae0cb75405 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: format version 7 instead of 8
 ```
+
+The checksum catches accidental damage, such as a bad copy or a change by hand. It does not prove who
+wrote the file: anyone who can write in the directory can write a save the RTI accepts, so give the
+directory the same protection as the RTI itself.
 
 A save that cannot be written ends with Federation Not Saved, reason `RTI_UNABLE_TO_SAVE`, and a warning
 in the log:
@@ -367,77 +385,181 @@ to.
 Create Federation Execution and Join Federation Execution take FOM modules, and Create also takes a MIM.
 Over the Federate Protocol a federate gives each module in one of three ways (12.13.3.3): its content, a
 Zip archive of it, or a URL. The MicroRTI clients send the content: `FomModule::file` in Rust and a path
-in Python read the file on the federate's machine. A URL, which is a `file:` URL or a plain path for
-MicroRTI, would be read by the RTI on its own machine.
+in Python read the file on the federate's machine. A federate that names a module by URL instead
+(`FomModule::url` in Rust, `FomModule.url` in Python, or Pitch FedProClient when it cannot find the file
+itself) has the RTI read it. Four keys decide what the RTI reads and how:
 
-By default the server reads no module named by URL. It answers `CouldNotOpenFOM` (`CouldNotOpenMIM` for
-the MIM), so that a federate cannot have the RTI read the files of the machine it runs on. A Rust
-federate that created its federation execution with `FomModule::url("Chat.xml")` got:
+| Key | Option | Default | Meaning |
+| --- | --- | --- | --- |
+| `fom_urls` | `--fom-urls` | `"all"` | `"all"` reads every `file:`, `http:` and `https:` URL, wherever it leads; `"none"` reads none, and federates send the content |
+| `fom_url_directory` | `--fom-url-directory` | none | reads only the regular files of this directory, named by `file:` URLs; cannot be set together with `fom_urls` |
+| `fom_url_timeout` | `--fom-url-timeout` | 30 | seconds that all the modules one call names by URL may take together, from the wait for a free reader to the end of the last download; at most 3600, fractions allowed |
+| `fom_url_root_certificates` | `--fom-url-root-certificates` | none | PEM file of the certificates that `https:` servers are verified against, in place of the trust store of the system |
+
+A command line option replaces the choice of the file: `--fom-urls none` on a RID that sets
+`fom_url_directory` gives `fom_urls = "none"`, and the reverse works too. Giving both options on one
+command line is an error.
+
+#### Every URL (the default)
+
+By default the RTI reads what the URL names: a file of its own machine, or a document that it downloads.
+The log says so at start, as an `info` line on a loopback listener and as a warning on a listener that
+other hosts can reach (see [Install and run the RTI](/docs/start/install/#start-the-rti)), and
+`check-config` prints:
 
 ```text
-CouldNotOpenFOM: could not open FOM module 'Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead
+fom_urls = "all"
+# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
+fom_url_timeout = 30
+# no fom_url_root_certificates: https servers are verified against the trust store of the system
 ```
 
-The log says which policy applies at start, and `check-config` in a comment:
+A designator must be a URL with one of the three schemes. A file name or a path alone is refused, and so
+is a `file:` URL of a relative path, since there is no directory it could be relative to:
 
 ```text
-INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
+CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
+CouldNotOpenFOM: could not open FOM module 'file:Chat.xml': the file URL names a relative path: write the absolute path, as in file:///directory/module.xml
 ```
+
+A Rust federate that created a federation execution with `FomModule::url` got these answers from an RTI
+with the default settings (the directory `/srv/fom` stands for the one used in the test, and a Python
+`http.server` served the files of that directory on port 58302):
+
+| Designator | Result |
+| --- | --- |
+| `file:///srv/fom/Chat.xml` | read |
+| `http://127.0.0.1:58302/Chat.xml` | downloaded and read |
+| `Chat.xml`, `/srv/fom/Chat.xml` | `CouldNotOpenFOM`: `not a URL: ...`, as above |
+| `file:Chat.xml` | `CouldNotOpenFOM`: `the file URL names a relative path: ...`, as above |
+| `file:///srv/fom/Missing.xml` | `CouldNotOpenFOM`: `No such file or directory (os error 2)` |
+| `file:///etc/hosts` | `ErrorReadingFOM`: `not a well-formed XML document at line 1, column 1; the RTI quotes nothing of a module it read by URL` |
+| `file://fileserver/share/Chat.xml` | `CouldNotOpenFOM`: `the file URL names the host 'fileserver', which is not the RTI host` |
+| `http://127.0.0.1:58302/Missing.xml` | `CouldNotOpenFOM`: `the server answered with the HTTP status 404` |
+| `http://127.0.0.1:1/Chat.xml` | `CouldNotOpenFOM`: `the connection failed: connection refused` |
+| `https://localhost:58481/Chat.xml`, a server whose certificate the RTI does not trust | `CouldNotOpenFOM`: `the certificate of the server is not trusted, or not valid for its name` |
+| `ftp://127.0.0.1/Chat.xml` | `CouldNotOpenFOM`: `the URL scheme 'ftp' is not supported: the RTI reads file:, http: and https: URLs` |
+
+An answer never quotes what the RTI read: an error in a document read by URL gives its line and column,
+not its content. The full message goes to the log at `debug`, in a line `the module named by URL in
+full`. At `info` the log has one line per call that reads URLs:
 
 ```text
-# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
+INFO microrti::service: reading the FOM modules named by URL session=361680123a34b246 service="Create Federation Execution" count=1 urls=http://127.0.0.1:58302/Chat.xml
 ```
 
-To let federates name modules that live next to the RTI, put the files in one directory and give it to
-the RTI:
+A user name and password written in a URL (`http://user:secret@host/...`) are masked as `***` there, in
+the exceptions (`could not open FOM module 'http://***@127.0.0.1:1/Chat.xml'`) and in the MOM. The RTI
+connects to `http:` and `https:` servers directly: it does not use the proxy settings of the environment
+(`HTTP_PROXY` and the like). It follows at most 5 redirections, never from `https:` to `http:`, and
+checks an `https:` server against the trust store of the system, unless `fom_url_root_certificates`
+names other certificates. With a certificate authority made for the test, given as
+`--fom-url-root-certificates ca.pem`, a module served over `https:` with a certificate it had signed was
+read.
+
+#### Limits on reading
+
+Reading by URL is bounded, and it never holds up the RTI: other federates are served while a call waits
+for its modules.
+
+* One call reads at most 64 URLs. A Create Federation Execution that named 65 was refused as a whole:
+  `CouldNotOpenFOM`: `more than 64 modules named by URL in one call: this one is not read`, for the 65th.
+* A module read by URL may have at most 8 MiB (8 388 608 bytes), and all the modules of one call 16 MiB
+  together. A larger one is `ErrorReadingFOM`, here a file of 9 MiB:
+  `the module is larger than 8388608 bytes`. A module sent by content, or as a Zip archive, may have up
+  to 64 MiB, also once unzipped.
+* All the modules of one call share one time limit, `fom_url_timeout`. With `--fom-url-timeout 2` and a
+  server that accepted the connection but never answered, Create Federation Execution failed after
+  2.02 seconds with `CouldNotOpenFOM`: `no answer within the time limit of the call (2s)`.
+* The RTI reads for at most 8 calls at once. The others wait for a free reader, within their own time
+  limit. One federate can therefore keep the 8 readers busy and make the others wait until their limit;
+  there is no limit per federate or per address.
+
+Calls of one federate are carried out in order, so a call that waits for its modules also delays the
+next call of that federate.
+
+#### No URL
+
+`fom_urls = "none"` (or `--fom-urls none`) refuses every module named by URL, and every federate has to
+send its modules by content. This was the default of versions 0.4.0 and 0.4.1. The answer is the same
+for every designator:
+
+```text
+CouldNotOpenFOM: could not open FOM module 'http://127.0.0.1:58302/Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead
+```
+
+The log says at start:
+
+```text
+INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content
+```
+
+#### One directory
+
+To let federates name modules that live next to the RTI, and nothing else, put the files in one
+directory and give it to the RTI:
 
 ```toml
 fom_url_directory = "foms"
 ```
 
-or `--fom-url-directory foms` on the command line. The directory must exist, and an empty value is an
-error:
-
-```text
-microrti: invalid setting `fom_url_directory`: the value is empty: name a directory, or leave the key out so that modules named by URL are refused
-microrti: invalid setting `fom_url_directory`: nothere is not a directory the RTI can use: No such file or directory (os error 2)
-```
-
-The RTI then reads the regular files in that directory and its subdirectories, and nothing else. A
-relative designator is relative to the directory, not to the directory the RTI was started from. An
-absolute one must begin with the directory, written as in the settings or with every symbolic link
-resolved. With the RTI started with `--fom-url-directory foms`, and `Chat.xml` in `foms`, the same
-federate got:
+or `--fom-url-directory foms` on the command line. The directory must exist. The RTI then reads the
+regular files in that directory and its subdirectories, named by `file:` URLs. A relative URL, such as
+`file:Chat.xml`, is relative to the directory, not to the directory the RTI was started from. An
+absolute one must lead into the directory. `http:` and `https:` URLs are refused. With the RTI started
+with `--fom-url-directory /srv/fom`, the same federate got:
 
 | Designator | Result |
 | --- | --- |
-| `Chat.xml`, `file:Chat.xml` | read from `foms/Chat.xml` |
-| the absolute path of `foms/Chat.xml`, or a `file://` URL of it | read |
-| `../urls.toml`, `/etc/hosts`, `Missing.xml` | `CouldNotOpenFOM` with the message above |
-| `https://rti.example.org/Chat.xml` | `CouldNotOpenFOM`: `the URL scheme 'https' is not supported: the RTI opens file URLs and paths on its own host only` |
+| `file:Chat.xml`, `file:sub/Chat.xml` | read from `/srv/fom/Chat.xml` and `/srv/fom/sub/Chat.xml` |
+| `file:///srv/fom/Chat.xml`, the absolute URL of the same file | read |
+| `Chat.xml` | `CouldNotOpenFOM`: `not a URL: ...` |
+| `file:../microrti.toml`, `file:///etc/hosts`, `file:Missing.xml`, `file:hosts.xml` (a symbolic link to `/etc/hosts`), `file:sub` (a directory), `http://127.0.0.1:58302/Chat.xml` | `CouldNotOpenFOM` with the message of `fom_urls = "none"` above |
+| `file:notes.txt`, a text file in the directory | `ErrorReadingFOM`: `not a well-formed XML document at line 1, column 1; ...` |
 
-A path with `..`, a symbolic link that leads out of the directory (here `foms/hosts.xml` pointing to
-`/etc/hosts`), the name of the directory itself or of a subdirectory, and a file the RTI cannot read get
-the same answer as a file that does not exist: the message does not tell a federate whether a file is
-there or where the directory is. Only a scheme other than `file:` gets a message of its own, since the
-RTI fetches nothing over the network, whatever the setting. A hard link in the directory is read like
-any of its files, so keep the directory for FOM modules, with `save_directory` and
-`service_report_directory` outside it.
+A path with `..`, a symbolic link that leads out of the directory, a directory, a file the RTI cannot
+read and a file that does not exist all get the same answer, so a federate does not learn whether a file
+is there or where the directory is. A hard link in the directory is read like any of its files, so keep
+the directory for FOM modules, with `save_directory` and `service_report_directory` outside it.
 
-With the directory set, `check-config` prints the key and ends with a comment that names the directory
-with every symbolic link resolved, and the start of the log says
-`FOM modules and MIMs named by URL are read from this directory only`, with that path in its
-`directory` field. Modules sent by content or as a Zip archive are read as before, whatever this
-setting says. An RTI inside a process (`EmbeddedRti`, see
-[An RTI inside your process](/docs/guides/embedded/)) still reads every path its federates name, since
-they could read those files themselves.
+`check-config` prints the key and ends with a comment that names the directory with every symbolic link
+resolved, and the start of the log has the same path in the `directory` field:
+
+```text
+# FOM modules and MIMs named by file: URL: only the regular files in /srv/fom are read
+```
+
+```text
+INFO microrti::server: FOM modules and MIMs named by file: URL are read from this directory only directory=/srv/fom
+```
+
+#### Mistakes in these settings
+
+Each of these stops `microrti` and `check-config` with exit status 2:
+
+```text
+microrti: invalid setting `fom_urls`: `some` is not accepted: all (every file, http and https URL) or none; to read the files of one directory, set fom_url_directory instead
+microrti: invalid setting `fom_urls`: cannot be combined with fom_url_directory, which reads the files of one directory only: choose one
+microrti: invalid setting `fom_url_directory`: the value is empty: name a directory, or leave the key out so that fom_urls decides
+microrti: invalid setting `fom_url_directory`: nothere is not a directory the RTI can use: No such file or directory (os error 2)
+microrti: invalid setting `fom_url_timeout`: 0 is not a time in seconds greater than zero
+microrti: invalid setting `fom_url_timeout`: 3601 seconds is beyond the limit of 3600 seconds
+microrti: invalid setting `fom_url_root_certificates`: Chat.xml: no PEM certificate
+```
+
+Modules sent by content or as a Zip archive are read as before, whatever these settings say. An RTI
+inside a process (`EmbeddedRti`, see [An RTI inside your process](/docs/guides/embedded/)) reads the
+same URLs by default, and has a method to restrict them. [TLS and
+authorisation](/docs/guides/security/#files-and-addresses-the-rti-reads) says when to restrict the
+server.
 
 ### Logging
 
 The log goes to the standard error. `log_level` is `error`, `warn`, `info` (the default), `debug` or
 `trace`. At `info` you see listeners, sessions opened, closed and lost, federation executions created
 and destroyed, federates joined, resigned and lost (by federate name and federate type), federation saves
-written and read, and failed TLS handshakes with the address of the peer. The same handshake failure from
+written and read, the URLs of the FOM modules a call reads, and failed TLS handshakes with the address of
+the peer. The same handshake failure from
 the same address is logged at `info` once a minute; its repetitions within the minute are `debug` lines
 with `repeated=true`. Services refused by the authorisation service and federation restores that failed
 are warnings, with the address of the peer or the reason, so `warn` keeps them.
@@ -518,7 +640,7 @@ in. The details, and what a refused federate sees, are on [TLS and authorisation
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`, and
 none for the password itself: on the command line you only say where to read it, which keeps it out of
-the process list. This is the full help of `microrti` 0.4.1:
+the process list. This is the full help of `microrti` 0.5.0:
 
 ```sh
 microrti --help
@@ -577,8 +699,17 @@ Options:
       --save-directory <DIRECTORY>
           Write federation saves to files in this directory, created if missing, and restore them from there, also after a restart of the RTI; without it they are kept in memory and lost when the RTI stops
 
+      --fom-urls <all|none>
+          Which FOM modules and MIMs that federates name by URL the RTI reads: all (every file:, http: and https: URL, wherever it leads; the proxy settings of the environment are not followed) or none (federates send their content). Restrict it when federates outside a trusted network can reach the RTI [default: all]
+
       --fom-url-directory <DIRECTORY>
-          Read the FOM modules and MIMs that federates name by URL or path from this directory only (a relative one is relative to it; nothing outside it is read, also through .. or a symbolic link); without it they are all refused, and federates send their modules by content
+          Read the FOM modules and MIMs that federates name by file: URL from this directory only (a relative URL is relative to it; nothing outside it is read, also through .. or a symbolic link); http: and https: URLs are then refused
+
+      --fom-url-timeout <SECONDS>
+          Longest time the FOM modules one call names by URL may take, all of them together: the wait for a reader, the files, the connections and the downloads; at most 3600 [default: 30]
+
+      --fom-url-root-certificates <FILE>
+          PEM file of the certificates that https: servers of FOM modules are verified against, instead of the trust store of the system
 
       --authorization <true|false>
           Require authorization (the HLAauthorizer with a global password) or switch it off
@@ -608,7 +739,8 @@ Examples:
   microrti -l wss://[::]:8443 --tls-self-signed
   microrti --authorization true --password-env RTI_PASSWORD
   microrti --save-directory saves            federation saves kept in files, across restarts
-  microrti --fom-url-directory /srv/foms     FOM modules named by URL read from this directory only
+  microrti --fom-urls none                   no FOM module named by URL is read: federates send the content
+  microrti --fom-url-directory /srv/foms     FOM modules named by file: URL read from this directory only
   microrti check-config microrti.toml        validate a RID and print the effective settings
 
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
@@ -660,6 +792,9 @@ rti_timeout_purge = 300
 # MOM service report logs (11.5.2), one file per federate that asks for them.
 service_report_directory = "/var/lib/microrti/service-reports"
 
+# Federates send their FOM modules: the RTI reads no file and no address for them.
+fom_urls = "none"
+
 [[listener]]
 transport = "tcp"
 address = "0.0.0.0:15164"
@@ -670,8 +805,10 @@ address = "0.0.0.0:8080"
 ```
 
 Federates on other machines use the RTI address `tcp://rti.example.org:15164` or
-`ws://rti.example.org:8080`, with the name or address of the server. Anything on the network can connect
-to this RTI and read what goes through it. If that is not acceptable, add TLS and a password as shown in
+`ws://rti.example.org:8080`, with the name or address of the server. With `fom_urls = "none"`, no
+federate can have the RTI read a file of the server or fetch an address of the lab network, and the RTI
+starts without the warning about URLs. Anything on the network can still connect to this RTI and read
+what goes through it. If that is not acceptable, add TLS and a password as shown in
 [TLS and authorisation](/docs/guides/security/).
 
 ### WebSocket behind a reverse proxy
@@ -681,12 +818,16 @@ that only the proxy can reach:
 
 ```toml
 # proxy.toml: WebSocket only, behind a reverse proxy on the same machine
+fom_urls = "none"
+
 [[listener]]
 transport = "ws"
 address = "127.0.0.1:8080"
 ```
 
-The proxy terminates TLS and forwards the WebSocket upgrade to `127.0.0.1:8080`. The RTI accepts the
+The proxy terminates TLS and forwards the WebSocket upgrade to `127.0.0.1:8080`. The listener is on the
+loopback interface, so the RTI gives no warning about FOM modules named by URL at start, yet the
+federates come from the network through the proxy: hence `fom_urls = "none"`. The RTI accepts the
 WebSocket handshake on any request path, so the proxy can pass a path such as `/hla` through unchanged,
 and federates use an address like `wss://rti.example.org/hla`. The MicroRTI clients and `microrti-cli`
 accept a path in `ws://` and `wss://` addresses; this ping goes straight to the listener with a path:

@@ -34,38 +34,38 @@ MicroRTI, this package included, is not certified and has not been through a for
 
 ## Installation
 
-The current version is 0.2.1, built on the MicroRTI crates 0.4.1. It is not on PyPI: install it from the
-[v0.2.1 release](https://github.com/microrti/microrti-python/releases/tag/v0.2.1) on GitHub, which has
+The current version is 0.3.0, built on the MicroRTI crates 0.5.0. It is not on PyPI: install it from the
+[v0.3.0 release](https://github.com/microrti/microrti-python/releases/tag/v0.3.0) on GitHub, which has
 prebuilt wheels for Linux and the source archive. You need Python 3.11 or later.
 
 | System | File of the release |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | `microrti-0.2.1-cp311-abi3-manylinux_2_28_x86_64.whl` |
-| Linux, glibc 2.28 or later, ARM64 | `microrti-0.2.1-cp311-abi3-manylinux_2_28_aarch64.whl` |
-| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.2.1-cp311-abi3-musllinux_1_2_x86_64.whl` |
-| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.2.1-cp311-abi3-musllinux_1_2_aarch64.whl` |
-| anything else, with Rust 1.88 or later | `microrti-0.2.1.tar.gz`, compiled by pip |
+| Linux, glibc 2.28 or later, x86-64 | `microrti-0.3.0-cp311-abi3-manylinux_2_28_x86_64.whl` |
+| Linux, glibc 2.28 or later, ARM64 | `microrti-0.3.0-cp311-abi3-manylinux_2_28_aarch64.whl` |
+| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.3.0-cp311-abi3-musllinux_1_2_x86_64.whl` |
+| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.3.0-cp311-abi3-musllinux_1_2_aarch64.whl` |
+| anything else, with Rust 1.88 or later | `microrti-0.3.0.tar.gz`, compiled by pip |
 
 pip installs a file of the release from its URL. On Linux with glibc:
 
 ```sh
-pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1-cp311-abi3-manylinux_2_28_$(uname -m).whl"
+pip install "https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
 ```
 
 Elsewhere, such as on macOS:
 
 ```sh
-pip install https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1.tar.gz
+pip install https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0.tar.gz
 ```
 
-The compilation took 58 seconds on an ARM Mac. The release also has a `SHA256SUMS` file with the
+The compilation took about a minute on an ARM Mac. The release also has a `SHA256SUMS` file with the
 checksum of every file.
 
 The wheels are tagged for the stable ABI of CPython 3.11, so one file serves Python 3.11 and every later
 version; the package built for this page ran the tutorial under Python 3.11 and 3.14. It does not load in
 a free-threaded build of Python. To install on machines without Rust where there is no prebuilt wheel,
 build a wheel once with `pip wheel <archive or URL> -w dist` and copy the file (here
-`microrti-0.2.1-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
+`microrti-0.3.0-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
 continuous integration of the repository builds the package on Linux and runs its tests there with
 Python 3.11 to 3.15.
 
@@ -129,7 +129,7 @@ Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who 
 a server whose certificate does not chain to those anchors is refused:
 
 ```text
-ConnectionFailed: cannot reach the RTI: tls://localhost:51460: transport error: TLS handshake with tls://localhost:51460 failed: invalid peer certificate: UnknownIssuer
+ConnectionFailed: cannot reach the RTI: tls://localhost:59200: transport error: TLS handshake with tls://localhost:59200 failed: invalid peer certificate: UnknownIssuer
 ```
 
 The whole text of the settings also travels to the RTI in the Connect request. Connect returns a
@@ -179,6 +179,53 @@ is_connected False
 NotConnected | not connected to an RTI
 ```
 
+### Closing, and a time limit on services
+
+`rti.close()` ends the connection without Disconnect, whatever state the federate is in: if it is still
+joined, the RTI resigns it with its automatic resign directive, as it does for a lost federate (4.1.6).
+`close` never fails, does nothing when the ambassador is not connected, and may be called inside a
+callback, where Disconnect may not. A `with` block calls it at its end, also when an exception leaves
+the block:
+
+```python
+with RtiAmbassador() as alice:
+    alice.connect_with_configuration(None, CallbackModel.EVOKED, address)
+    alice.create_federation_execution("Greetings", FOM)
+    alice.join_federation_execution_with_name("alice", "greeter", "Greetings")
+print("connected after the block:", alice.is_connected())
+```
+
+```text
+connected after the block: False
+```
+
+The server logged `federate lost ... federate=alice` for it. A federate that resigns and disconnects
+itself needs none of this.
+
+By default a service waits for the RTI as long as the connection lasts. `rti.with_call_timeout(seconds)`
+returns another handle to the same ambassador whose services give up after that long, with an
+`RTIinternalError` that `microrti.is_call_timeout(error)` recognises; `call_timeout()` reads the limit
+(`None` for none). Here the module of Create Federation Execution was named by an `http:` URL whose
+server never answered:
+
+```python
+bounded = rti.with_call_timeout(1.0)
+try:
+    bounded.create_federation_execution("Slow", FomModule.url(slow_url))
+except microrti.RTIinternalError as error:
+    print(microrti.is_call_timeout(error), "|", error)
+```
+
+```text
+True | no response from the RTI within the call timeout of 1s to CreateFederationExecutionRequest; the RTI may still carry it out, its response will be ignored
+```
+
+The RTI may still carry out a service that was given up, so do not simply call it again.
+`evoke_callback_counted(seconds)` and `evoke_multiple_callbacks_counted(minimum, maximum)` are Evoke
+Callback and Evoke Multiple Callbacks returning an `EvokeOutcome`, with the number of callbacks
+delivered: `EvokeOutcome(delivered=0, pending=False)` for an idle federate. `close`, the time limit and
+the counted evocations are extensions of MicroRTI, not services of the standard.
+
 ### The RTI inside the process
 
 `EmbeddedRti()` is an RTI in your Python process, and `embedded.ambassador()` gives an RTI ambassador
@@ -186,6 +233,11 @@ connected to it by function calls. Any number of ambassadors can share one embed
 or many. The constructor takes two keyword arguments: `password`, to require
 `Credentials.plain_text_password(password)` at Connect, and `tick_period`, the period in seconds of the
 RTI's work driven by the wall clock.
+
+It reads the FOM modules named by URL as the server does by default. `embedded.set_fom_url_policy()`
+restricts that, with `FomUrlPolicy.refused()` or `FomUrlPolicy.directory(path)`, and
+`embedded.set_fom_url_reader(FomUrlReader(policy).with_timeout(seconds))` also sets the time limit, 30
+seconds by default ([An RTI inside your process](/docs/guides/embedded/#fom-modules-named-by-url)).
 
 `embedded.register("embedded")` makes the embedded RTI reachable by a plain `RtiAmbassador()` at the
 address `embedded:` (the result of Connect then has `address_used=True`). A federate that takes its RTI
@@ -298,7 +350,7 @@ docstring names the service and its clause: the one of `time_advance_request` be
 | user-supplied tag | `bytes`, which you may leave out when it is the last argument |
 | logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution |
 | enumerations | `enum.Enum` classes such as `ResignAction.DELETE_OBJECTS` or `OrderType.TIMESTAMP` |
-| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. The `microrti` server refuses `.url` by default, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
+| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. With `.url`, the RTI reads the module: the `microrti` server and `EmbeddedRti` read `file:`, `http:` and `https:` URLs by default and refuse a name without a scheme, such as `FomModule.url("Chat.xml")`, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
 | results the RTI may not have | `None`, as from `query_galt` when there is no GALT |
 | small records | named tuples, such as `JoinResult(federate_handle, logical_time_implementation_name, time_kind)` |
 
@@ -478,14 +530,14 @@ server (`microrti --listen tcp://127.0.0.1:0`, then use the address it prints) a
 or `evoked`). Ctrl-D leaves.
 
 ```sh
-python examples/chat.py --name alice --rti tcp://127.0.0.1:51469
-python examples/chat.py --name bob --rti tcp://127.0.0.1:51469     # in another terminal
+python examples/chat.py --name alice --rti tcp://127.0.0.1:59218
+python examples/chat.py --name bob --rti tcp://127.0.0.1:59218     # in another terminal
 ```
 
 Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 
 ```text
-* alice joined Chat at tcp://127.0.0.1:51469; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined Chat at tcp://127.0.0.1:59218; type a line to say it, end the input (Ctrl-D) to leave
 * bob joined
 <bob> hello alice, bob here
 * bob left
@@ -495,7 +547,7 @@ Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 Bob's terminal:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:51469; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:59218; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hi bob
 * left Chat
@@ -503,7 +555,7 @@ Bob's terminal:
 
 `chat.py` uses the FOM and the conventions of the Rust `chat` example of the MicroRTI repository, so the
 two share a room. With the Rust program as bob (in a clone of the MicroRTI repository,
-`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:51469`), both
+`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:59218`), both
 transcripts were the same as above. They were the same again with two Python participants started with
 `--callback-model evoked`.
 
@@ -515,8 +567,8 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-Version 0.2.1 of the package is built on the MicroRTI crates 0.4.1 from crates.io. For the network runs
-on this page, it reached a `microrti` server of version 0.4.1 over the standard Federate Protocol; that
+Version 0.3.0 of the package is built on the MicroRTI crates 0.5.0 from crates.io. For the network runs
+on this page, it reached a `microrti` server of version 0.5.0 over the standard Federate Protocol; that
 includes the chat in which a Python and a Rust federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
 TLS connection with a password of [TLS and authorisation](/docs/guides/security/).
@@ -531,4 +583,5 @@ TLS connection with a password of [TLS and authorisation](/docs/guides/security/
 * The regions conveyed with a callback arrive as a `list` of `dict`, because a `dict` cannot be a member
   of a `set`.
 * An ambassador still connected when the interpreter exits is not disconnected for you, and the RTI sees
-  the connection drop. Call `resign_federation_execution` and `disconnect` before you exit.
+  the connection drop. Call `resign_federation_execution` and `disconnect` before you exit, or use the
+  ambassador in a `with` block, which closes it.

@@ -9,7 +9,7 @@ description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with T
 This guide secures a MicroRTI server, the HLA 4 RTI: TLS on the Federate Protocol connections, a
 certificate that federates can check, and a password that every federate must give to connect. It
 covers the server, the `microrti-cli` and `chat` tools, and the Rust and Python clients. Every command
-and output below comes from MicroRTI 0.4.1 with a throw-away certificate.
+and output below comes from MicroRTI 0.5.0 with a throw-away certificate.
 
 ## What each part does
 
@@ -112,7 +112,10 @@ log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
 # no save_directory: federation saves are kept in memory, lost when the RTI stops
-# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
+fom_urls = "all"
+# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
+fom_url_timeout = 30
+# no fom_url_root_certificates: https servers are verified against the trust store of the system
 max_message_size = 67108864
 rti_timeout_heart = 180
 rti_timeout_purge = 600
@@ -133,23 +136,25 @@ authorizer = "HLAauthorizer"
 # password: set (not shown)
 ```
 
-Then start the RTI. The log says that authorisation is on:
+Then start the RTI. The log says that authorisation is on, and warns that the RTI reads the FOM modules
+that federates name by URL, for other hosts too (see
+[files and addresses the RTI reads](#files-and-addresses-the-rti-reads)):
 
 ```sh
 microrti --config microrti.toml
 ```
 
 ```text
-2026-12-02T13:41:28.012066Z  INFO microrti: microrti starting version="0.4.1"
-2026-12-02T13:41:28.012723Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
-2026-12-02T13:41:28.012735Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-02T13:41:28.014006Z  INFO microrti::server: RTI listening endpoint=tls://0.0.0.0:15165
-2026-12-02T13:41:28.014022Z  INFO microrti::server: RTI listening endpoint=wss://0.0.0.0:8443
-2026-12-02T13:41:28.014028Z  INFO microrti::server: authorization is required authorizer=HLAauthorizer
+2026-12-02T20:57:55.005210Z  INFO microrti: microrti starting version="0.5.0"
+2026-12-02T20:57:55.005793Z  WARN microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are, for federates of other hosts too: set fom_urls = "none" or fom_url_directory unless every host that reaches the RTI is trusted timeout=30s
+2026-12-02T20:57:55.005812Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-02T20:57:55.006825Z  INFO microrti::server: RTI listening endpoint=tls://0.0.0.0:15165
 listening on tls://0.0.0.0:15165
 listening on wss://0.0.0.0:8443
-2026-12-02T13:41:28.014116Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:8443 transport=wss
-2026-12-02T13:41:28.014121Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:15165 transport=tls
+2026-12-02T20:57:55.006839Z  INFO microrti::server: RTI listening endpoint=wss://0.0.0.0:8443
+2026-12-02T20:57:55.006843Z  INFO microrti::server: authorization is required authorizer=HLAauthorizer
+2026-12-02T20:57:55.006861Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:15165 transport=tls
+2026-12-02T20:57:55.006859Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:8443 transport=wss
 ```
 
 The same without a RID file:
@@ -195,7 +200,7 @@ microrti-cli --rti wss://localhost:8443 ping
 ```
 
 ```text
-wss://localhost:8443: connected in 9.771 ms, service round trip 0.514 ms, 11.244 ms in all
+wss://localhost:8443: connected in 11.086 ms, service round trip 0.525 ms, 12.581 ms in all
 ```
 
 A federate that does ask for a check is refused:
@@ -232,7 +237,7 @@ microrti-cli --rti tls://localhost:15165 --tls-trust-anchors ca.pem --password '
 ```
 
 ```text
-tls://localhost:15165: connected in 16.793 ms, service round trip 0.492 ms, 18.104 ms in all
+tls://localhost:15165: connected in 16.901 ms, service round trip 0.481 ms, 18.194 ms in all
 ```
 
 The password can also come from the environment variable `MICRORTI_PASSWORD`. That keeps it off the
@@ -268,9 +273,9 @@ The RTI logs each failed handshake at the `info` level, with the address of the 
 wrong. For the three cases above, in the same order:
 
 ```text
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51371 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51372 transport=tls error=transport error: TLS handshake: received fatal alert: BadCertificate
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51373 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58656 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58657 transport=tls error=transport error: TLS handshake: received fatal alert: BadCertificate
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58658 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
 ```
 
 For the last case the client tried three connections before it gave up, and only the first one is at
@@ -278,9 +283,9 @@ For the last case the client tried three connections before it gave up, and only
 are `debug` lines marked `repeated=true`. With `--log-level debug`, the same `tcp://` ping gave:
 
 ```text
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51397 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
-DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51398 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
-DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51399 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58682 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
+DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58683 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
+DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:58684 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
 ```
 
 The address is compared without the port, since each new connection comes from another port. A
@@ -291,7 +296,7 @@ library itself (rustls) are kept out of the default log: they are `debug` lines 
 ### Rust
 
 The TLS settings go in the additional settings of the `RtiConfiguration`, one `KEY=VALUE` per line, and
-the password goes in `Credentials`. This program was built against `microrti-client` 0.4.1:
+the password goes in `Credentials`. This program was built against `microrti-client` 0.5.0:
 
 ```rust
 use microrti_client::{
@@ -353,7 +358,7 @@ page lists the other settings.
 ### Python
 
 The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. This ran with
-version 0.2.1 of the package (it is not on PyPI yet, see [Python client](/docs/clients/python/)):
+version 0.3.0 of the package (it is not on PyPI, see [Python client](/docs/clients/python/)):
 
 ```python
 import os
@@ -415,11 +420,11 @@ The reverse case is easy to trip over. An RTI without authorisation refuses a fe
 password, as 12.5 asks:
 
 ```sh
-MICRORTI_PASSWORD='correct horse' microrti-cli --rti tcp://127.0.0.1:51400 ping
+MICRORTI_PASSWORD='correct horse' microrti-cli --rti tcp://127.0.0.1:58685 ping
 ```
 
 ```text
-microrti-cli: cannot connect to the RTI at tcp://127.0.0.1:51400: Unauthorized: this RTI is not configured for authorization but credentials were supplied
+microrti-cli: cannot connect to the RTI at tcp://127.0.0.1:58685: Unauthorized: this RTI is not configured for authorization but credentials were supplied
 hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; this RTI does not require authorization and refuses every password (IEEE 1516.1-2025, 12.5), so leave both out
 ```
 
@@ -428,27 +433,50 @@ hint: the password comes from --password or from the environment variable MICROR
 The RTI logs every refusal as a warning, with the address of the peer:
 
 ```text
-WARN microrti::service: authorization refused session=b37cc26bdfe7e453 peer=127.0.0.1:51379 service="Connect" exception=Unauthorized details=wrong password
-WARN microrti::service: authorization refused session=508c660e90ed39ef peer=127.0.0.1:51401 service="Connect" exception=Unauthorized details=this RTI is not configured for authorization but credentials were supplied
+WARN microrti::service: authorization refused session=5635d7b6beedb72e peer=127.0.0.1:58664 service="Connect" exception=Unauthorized details=wrong password
+WARN microrti::service: authorization refused session=d137fd187c275b8a peer=127.0.0.1:58686 service="Connect" exception=Unauthorized details=this RTI is not configured for authorization but credentials were supplied
 ```
 
 The `HLAauthorizer` also checks Create Federation Execution, Destroy Federation Execution and Join
 Federation Execution, with the credentials given at Connect. With one global password, a federate that
 got through Connect passes those checks too.
 
-## Files on the RTI's machine
+## Files and addresses the RTI reads
 
-A federate can name a FOM module by URL or path instead of sending its content, and the RTI would then
-read that file on its own machine. The `microrti` server refuses all such modules by default, with
-`CouldNotOpenFOM`, so a federate cannot make it read `/etc/hosts`, a private key next to the RID or
-anything else on the host. The MicroRTI clients send the content unless you ask for a URL with
-`FomModule::url`, so they are not concerned.
+A federate can name a FOM module by URL instead of sending its content (12.13.3.3), and the RTI then
+reads the module itself. By default the `microrti` server reads every `file:`, `http:` and `https:` URL,
+wherever it leads. On your own machine, or among federates that are all yours, that is convenient. A
+federate you do not trust can use it in three ways:
 
-If some federates need to name modules that live on the RTI's machine, give the RTI one directory of
-FOM modules with `fom_url_directory` (or `--fom-url-directory`). It reads the files under that directory
-and refuses everything else, `..` and symbolic links that lead out included. Keep the certificate, the
-private key, the password file and the save directory outside it. The details and the exact messages
-are in [Configure the RTI](/docs/guides/configure/#fom-modules-named-by-url).
+* It can have the RTI open any file that the RTI's process may read. The content never comes back in a
+  message, but the answer tells whether the file exists and whether it is XML
+  (`No such file or directory (os error 2)` against
+  `not a well-formed XML document at line 1, column 1`), and a file that happens to be a valid FOM module
+  becomes part of the FDD that the MOM shows to the federation execution.
+* It can have the RTI send an HTTP request to any address the RTI's host reaches, servers inside its own
+  network included. The answer tells whether the connection was refused, got no answer in time, or which
+  HTTP status came back.
+* It can keep the 8 readers of the RTI busy, so that the modules other federates name by URL wait until
+  their time limit.
+
+With authorisation on, the RTI reads nothing for a federate that has not connected with the password:
+the authorisation service is asked before the modules of a Create or Join Federation Execution are read,
+and again when the service is carried out.
+
+Restrict the reading when federates you do not trust can reach the RTI: a listener on a network that
+others share, a port reachable from the internet, or a reverse proxy in front of a loopback listener.
+The RTI warns at start when a listener accepts other hosts (the `WARN` line above), but it cannot see
+the proxy case, where every connection comes from the loopback interface. Two settings restrict it:
+
+* `fom_urls = "none"` (or `--fom-urls none`): no module named by URL is read, and federates send the
+  content. The MicroRTI clients do that unless you ask for a URL with `FomModule::url`, and Pitch
+  FedProClient does it whenever it finds the file where the federate runs.
+* `fom_url_directory` (or `--fom-url-directory`): only the `file:` URLs of the files under one directory
+  are read, and everything else is refused, `..` and symbolic links that lead out included. Keep the
+  certificate, the private key, the password file and the save directory outside it.
+
+The details and the exact messages are in
+[Configure the RTI](/docs/guides/configure/#fom-modules-named-by-url).
 
 ## Limits
 

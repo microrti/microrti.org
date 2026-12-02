@@ -74,8 +74,8 @@ cd microrti
 cargo build -p microrti -p microrti-examples --bins
 ```
 
-The build compiles about 175 crates into `target/debug`. On the eight-core laptop used for this page it
-took 45 seconds, once Cargo had downloaded the dependencies.
+The build compiles about 185 crates into `target/debug`. On the eight-core laptop used for this page it
+took 30 seconds, once Cargo had downloaded the dependencies.
 
 Open four terminals in the `microrti` directory and start the programs in this order.
 

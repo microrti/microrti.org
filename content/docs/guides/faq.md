@@ -137,8 +137,10 @@ whole state of the federation execution in the RTI, the Management Object Model 
 federate saves its own state when the RTI tells it to. By default the `microrti` server keeps saves in
 memory, and they are lost when it stops. Set `save_directory` in the RID (or `--save-directory`) and each
 save becomes a file that a restore can read after a restart of the RTI; see
-[federation saves](/docs/guides/configure/#federation-saves). The interoperability scenarios save and
-restore two federates. See [save and restore](/docs/learn/concepts/#save-and-restore).
+[federation saves](/docs/guides/configure/#federation-saves). Since version 0.5.0 that file ends with a
+checksum, and a damaged file is refused; a file written by a 0.4 server cannot be restored by 0.5. The
+interoperability scenarios save and restore two federates. See
+[save and restore](/docs/learn/concepts/#save-and-restore).
 
 ## Does it implement the Management Object Model?
 
@@ -194,31 +196,40 @@ Unset the variable (`unset MICRORTI_PASSWORD`) or drop `--password`.
 
 ## Why is my FOM module refused with CouldNotOpenFOM?
 
-Because the federate named it by URL or path, and since version 0.4.0 the `microrti` server reads no file
-of its own machine for a federate unless its operator allows it. The federate has to send the content of
-the module instead. The MicroRTI clients do that with `FomModule::file` in Rust and with a path in
-Python: they read the file on the federate's machine. Only `FomModule::url` in Rust and `FomModule.url`
-in Python send a URL, and the server refuses it by default.
+Because the federate did not send the module: it gave a name, and the RTI could not, or would not, read
+what the name designates. The MicroRTI clients send the content with `FomModule::file` in Rust and with a
+path in Python: they read the file on the federate's machine. Only `FomModule::url` in Rust and
+`FomModule.url` in Python send a designator for the RTI to read, and the RTI refuses it in three cases:
+
+* The designator is not a URL. Since version 0.5.0, a file name or a path without a scheme, such as
+  `Chat.xml`, is refused by the server whatever its settings, and by an RTI inside your process too. A
+  module must be named by a `file:`, `http:` or `https:` URL.
+* Its operator restricted the reading, with `fom_urls = "none"` or with `fom_url_directory` and a URL
+  outside that directory. The message then says that the RTI reads a module named by URL only from the
+  files its operator makes available.
+* The URL leads nowhere the RTI can read: a missing file, an HTTP error status, a server that does not
+  answer within `fom_url_timeout`.
 
 Pitch FedProClient, in Java and in C++, reads the file when it finds it where the federate runs and
 sends its content. When it does not find it (nor, in Java, on the class path), it passes the name on to
-the RTI as a URL. The Java federate of [Java federates](/docs/clients/java/), started in a directory
-without `Chat.xml`, stopped with:
+the RTI. The Java federate of [Java federates](/docs/clients/java/), started in a directory without
+`Chat.xml`, stopped with:
 
 ```text
-Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could not open FOM module 'Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead
+Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
 ```
 
 Run the federate where the file is, or give it the full path of the file. If the modules have to live
-on the RTI's machine, the operator can put them in one directory and start the RTI with
-`--fom-url-directory` (or `fom_url_directory` in the RID): see
-[FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url). An RTI inside your process
-(`EmbeddedRti`) reads such paths as before.
+on the RTI's machine, give the federate a URL instead of a name: with the RTI started with
+`--fom-url-directory foms` and `Chat.xml` in `foms`, the Java and the C++ federates of this site created
+their federation execution with the designator `file:Chat.xml`. See
+[FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url).
 
 ## Is there a Python client?
 
-Yes: the package `microrti`, for Python 3.11 and later, built on the Rust client. It is not on PyPI
-yet, so today you build it from source. See the [Python client](/docs/clients/python/).
+Yes: the package `microrti`, for Python 3.11 and later, built on the Rust client. It is not on PyPI:
+install it from its release on GitHub, which has wheels for Linux and a source archive that pip compiles
+elsewhere. See the [Python client](/docs/clients/python/).
 
 ## Where do the logs go?
 

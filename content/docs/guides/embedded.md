@@ -33,11 +33,11 @@ Add the client with the feature:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.4", features = ["embedded"] }
+microrti-client = { version = "0.5", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
-interaction to the other. It was built against `microrti-client` 0.4.1:
+interaction to the other. It was built against `microrti-client` 0.5.0:
 
 ```rust
 use std::sync::mpsc;
@@ -163,20 +163,55 @@ yourself, for example with an authorisation service of your own (`Rti::with_auth
 `with_rti` runs a closure on the engine.
 
 If the program never talks to a server, you can leave the Federate Protocol out of the build. With
-`default-features = false` the client has no network link and does not pull in the networking
-dependencies (tokio, rustls); the first program above builds and runs unchanged with:
+`default-features = false` the client has no network link and does not pull in Tokio; the first program
+above builds and runs unchanged with:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.4", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.5", default-features = false, features = ["embedded"] }
 ```
+
+Since version 0.5.0 such a build still has an HTTP client (ureq, with rustls), which the embedded RTI
+uses to read FOM modules named by `http:` and `https:` URLs.
+
+### FOM modules named by URL
+
+An embedded RTI reads the FOM modules that its federates name by URL as the `microrti` server does by
+default: every `file:` URL of an absolute path, and every `http:` and `https:` URL. A name without a
+scheme is refused, here `FomModule::url("Chat.xml")`:
+
+```text
+CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
+```
+
+Version 0.4 read such a name as a path relative to the working directory of the process. Write
+`FomModule::file("Chat.xml")`, which reads the file in the federate and sends its content, or a `file:`
+URL with an absolute path. To restrict what the RTI reads, for example when the URLs come from a user:
+
+```rust
+use std::time::Duration;
+
+use microrti_client::embedded::{EmbeddedRti, FomUrlPolicy, FomUrlReader, RtiConfig};
+
+let embedded = EmbeddedRti::new(RtiConfig::default());
+// Only the files of the directory "foms", named by file: URLs such as file:Chat.xml.
+embedded.set_fom_url_policy(FomUrlPolicy::directory("foms")?);
+// Or none at all, and 5 seconds for all the modules of one call instead of 30.
+embedded.set_fom_url_reader(FomUrlReader::new(FomUrlPolicy::refused()).with_timeout(Duration::from_secs(5)));
+```
+
+The setting applies to the calls that begin afterwards. With `FomUrlPolicy::refused()`, the answer is the
+one the server gives with `fom_urls = "none"`
+([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). The reading happens
+outside the lock of the RTI, so the other federates of the process go on while one call waits for its
+modules.
 
 ## Python
 
 The Python package has `EmbeddedRti` built in. Its constructor takes two keyword arguments, `password`
 and `tick_period` (in seconds), and it has the same `ambassador()` and `register(scheme)` methods. The
-package is not on PyPI yet; [Python client](/docs/clients/python/) explains how to install it. This
-script ran with version 0.2.1 of the package:
+package is not on PyPI; [Python client](/docs/clients/python/) explains how to install it. This
+script ran with version 0.3.0 of the package:
 
 ```python
 import microrti
@@ -245,6 +280,12 @@ connected: True
 Here the listener passes `heard.append` as its federate ambassador: any function works, and receives each
 callback as a value of `microrti.callbacks`. A subclass of `FederateAmbassador` works as well.
 
+The FOM modules named by URL follow the same rules as in Rust, with the same names:
+`embedded.set_fom_url_policy(FomUrlPolicy.directory("foms"))` or `FomUrlPolicy.refused()`, and
+`embedded.set_fom_url_reader(FomUrlReader(FomUrlPolicy.refused()).with_timeout(5))` for a time limit in
+seconds. A reader carries its own policy, so set the reader first and the policy after it, or give the
+reader the policy you want.
+
 ## What differs from a server
 
 The engine is the same one the `microrti` server runs, so the services behave the same. What surrounds
@@ -255,12 +296,12 @@ the engine differs:
 | How federates reach it | Federate Protocol over TCP, TLS, WebSocket or secure WebSocket | a function call under one lock; no network |
 | Who can join | any federate that can reach a listener, in any language | federates of this process only |
 | Sessions | heartbeats, timeouts, resume after a broken connection | none: there is no connection to break |
-| Settings | RID file and command line | `RtiConfig` (authorisation) and the tick period, in code |
+| Settings | RID file and command line | `RtiConfig` (authorisation), the tick period and the FOM URL policy, in code |
 | TLS, message size limit | yes | not applicable |
 | Log | `info` lines for sessions, joins and resigns | none of its own |
 | MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
 | Federation saves | in memory, or files in `save_directory` | in memory, unless you give the engine a store of your own (`Rti::set_snapshot_store`) |
-| FOM modules named by URL or path | refused, unless `fom_url_directory` offers a directory of them | read, like any file the process can read |
+| FOM modules named by URL | `file:`, `http:` and `https:` URLs read by default; `fom_urls` or `fom_url_directory` restrict them | the same by default; `set_fom_url_policy` restricts them |
 | Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
 
 [Section 7 of the architecture page](/docs/reference/architecture/#7-client-microrti-client) draws the
@@ -288,8 +329,8 @@ real server from Rust instead. The `microrti` crate is the server as a library:
 
 ```toml
 [dependencies]
-microrti = "0.4"
-microrti-client = "0.4"
+microrti = "0.5"
+microrti-client = "0.5"
 ```
 
 ```rust
@@ -313,20 +354,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ```text
-RTI listening on tcp://127.0.0.1:51415
+RTI listening on tcp://127.0.0.1:59111
 connected federates: 1
 ```
 
 Any Federate Protocol client on the same machine, such as a Python script or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
-[Configure the RTI](/docs/guides/configure/), `save_directory` and `fom_url_directory` included. The
-second is new in 0.4.0, in `ServerSettings` and in `Rid`: code that builds either with a struct literal,
-without `..ServerSettings::default()` or `..Rid::default()`, must now set it. `RtiServer::start_with_rti`,
-which takes an engine you built yourself, does not apply `save_directory`; give that engine the store
-behind the setting instead, with `rti.set_snapshot_store(Box::new(FileSnapshotStore::open("saves")?))`.
-It does apply the policy for FOM modules named by URL, whatever the engine had: an engine set to read
-every path with `rti.set_fom_url_policy(FomUrlPolicy::unrestricted())` and started this way still
-answered `CouldNotOpenFOM` to `FomModule::url("Chat.xml")`, as the `microrti` binary does.
+[Configure the RTI](/docs/guides/configure/), `save_directory` and the FOM URL settings included.
+Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the
+default, `None` or `Directory(path)`), and added `fom_url_timeout` and `fom_url_root_certificates` to
+`ServerSettings` and to `Rid`: code that builds either with a struct literal, without
+`..ServerSettings::default()` or `..Rid::default()`, must set them.
+
+```rust
+let settings = ServerSettings {
+    fom_urls: FomUrls::None,
+    fom_url_timeout: Duration::from_secs(10),
+    ..ServerSettings::loopback(&[TransportKind::Tcp])
+};
+```
+
+`RtiServer::start_with_rti`, which takes an engine you built yourself, does not apply `save_directory`;
+give that engine the store behind the setting instead, with
+`rti.set_snapshot_store(Box::new(FileSnapshotStore::open("saves")?))`. The engine reads no URL itself:
+the server reads the modules named by URL, as its `ServerSettings` say, whatever engine it was given.
 
 ## Next steps
 
