@@ -2,7 +2,6 @@
 title: "Clients"
 weight: 30
 description: "Which client library to use for an HLA 4 federate on MicroRTI: Rust, Python, Java or C++ over the standard Federate Protocol, and how to get each today."
-aliases: ["/docs/clients/typescript/"]
 ---
 
 # Clients
