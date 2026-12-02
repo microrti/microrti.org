@@ -2,6 +2,7 @@
 title: "Clients"
 weight: 30
 description: "Which client library to use for an HLA 4 federate on MicroRTI: Rust, Python, Java or C++ over the standard Federate Protocol, and how to get each today."
+aliases: ["/docs/clients/typescript/"]
 ---
 
 # Clients
@@ -21,7 +22,6 @@ and Python, and a third-party one for the standard Java and C++ APIs.
 | Python | `microrti`, part of MicroRTI, built on the Rust client | Linux wheels on the [releases page](https://github.com/microrti/microrti-python/releases); elsewhere build from source (needs Rust and Python 3.11 or later); not on PyPI yet | The same four; an RTI inside the process | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
 | Java | Pitch FedProClient (open source, Apache-2.0), standard HLA 4 Java API `hla.rti1516_2025` | Maven Central (`se.pitch.oss.fedpro:fedpro-client:2.1.0`), or tag v2.1.1 built from GitHub | TCP, TLS, WebSocket, secure WebSocket | Third party; v2.1.1 passes the repository's interoperability scenarios on all four transports | [Java federates](/docs/clients/java/) |
 | C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and every week on Ubuntu 24.04 | [C++ federates](/docs/clients/cpp/) |
-| TypeScript, WebAssembly | Planned | Not available | | Coming soon | [TypeScript and WebAssembly](/docs/clients/typescript/) |
 
 The interoperability scenarios are in the repository:
 [`interop/pitch-fedpro`](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
@@ -85,5 +85,5 @@ If you have Java or C++ code written against the standard HLA 4 APIs, or have to
 FedProClient. Your code stays on the standard API: the only part specific to MicroRTI is the RTI address
 you give to Connect. In C++, plan for plain TCP.
 
-For a web page there is no client yet. The [TypeScript and WebAssembly](/docs/clients/typescript/) page
-says what exists on the RTI side.
+For a web page there is no client yet. The `microrti` server already listens on WebSocket and secure
+WebSocket, the transports a browser can open ([listeners](/docs/guides/configure/#listeners)).

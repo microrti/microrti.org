@@ -37,8 +37,7 @@ MicroRTI has these parts:
 
 The server and the clients speak the standard HLA Federate Protocol (IEEE 1516.1, clause 12.13), which
 the server accepts over TCP, TLS, WebSocket and secure WebSocket. A federate written in Python can
-therefore join the same federation execution as one written in Rust or Java. A
-[TypeScript client compiled to WebAssembly](/docs/clients/typescript/) is planned.
+therefore join the same federation execution as one written in Rust or Java.
 
 MicroRTI implements every service of clauses 4 to 10 of IEEE 1516.1-2025 and the Management Object
 Model of clause 11. It has not been through a formal conformance test and is not certified; the

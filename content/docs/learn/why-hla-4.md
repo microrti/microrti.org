@@ -89,7 +89,7 @@ TLS 1.3 encrypts the link and lets a federate check which RTI it is talking to (
 carries the protocol over the ports and proxies of the web (12.13.5.2), and web browsers can open
 WebSocket connections, so a web page can in principle be a federate. The `microrti` server serves all four
 transports ([listeners](/docs/guides/configure/#listeners), [TLS and authorisation](/docs/guides/security/)).
-It has no browser client yet: see [TypeScript and WebAssembly](/docs/clients/typescript/).
+MicroRTI has no browser client yet.
 
 ### A broken connection does not take the federate out of the federation
 

@@ -13,7 +13,7 @@ grouped by what you are trying to do.
 | --- | --- |
 | [Getting started](/docs/start/) | Install the RTI, then write and run a first federate in [Rust](/docs/start/first-federate-rust/) or [Python](/docs/start/first-federate-python/). |
 | [HLA in plain words](/docs/learn/) | The concepts of HLA for newcomers, logical time, and a glossary. |
-| [Clients](/docs/clients/) | The libraries a federate can use with MicroRTI: Rust, Python, Java and C++, with a TypeScript client planned. |
+| [Clients](/docs/clients/) | The libraries a federate can use with MicroRTI: Rust, Python, Java and C++. |
 | [Guides](/docs/guides/) | Configuring the server, TLS and passwords, watching a running federation, an RTI inside your own process, and questions and answers. |
 | [Reference](/docs/reference/) | Pages taken from the source repository: the README, the architecture, the compliance matrix, the rules for contributors. |
 

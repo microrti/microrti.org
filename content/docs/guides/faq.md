@@ -99,8 +99,8 @@ program, whichever started first. [Several languages in one federation](/docs/cl
 shows a run with a Rust, a Java and a C++ federate.
 
 The federates must load compatible FOM modules and encode values as the FOM's data types say (IEEE
-1516.2-2025, 4.14); each of these client libraries has encoding helpers. A TypeScript client compiled to
-WebAssembly is planned, with no code and no date yet. [Clients](/docs/clients/) compares the options.
+1516.2-2025, 4.14); each of these client libraries has encoding helpers. [Clients](/docs/clients/) compares the
+options.
 
 ## Can MicroRTI federates join another RTI?
 
