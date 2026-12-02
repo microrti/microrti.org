@@ -32,6 +32,21 @@
         edgeLabelBackground: css('--body-background'),
         noteBkgColor: css('--gray-100'),
         noteTextColor: css('--body-font-color'),
+        // Charts (xychart): the first series is MicroRTI in the accent colour, the second a reference in
+        // gray. The pairs were checked for colour-blind separation against each theme's background.
+        xyChart: {
+          backgroundColor: css('--body-background'),
+          titleColor: css('--body-font-color'),
+          xAxisTitleColor: css('--gray-500'),
+          xAxisLabelColor: css('--gray-500'),
+          xAxisTickColor: css('--gray-200'),
+          xAxisLineColor: css('--gray-200'),
+          yAxisTitleColor: css('--gray-500'),
+          yAxisLabelColor: css('--gray-500'),
+          yAxisTickColor: css('--gray-200'),
+          yAxisLineColor: css('--gray-200'),
+          plotColorPalette: darkMode ? '#2b9fc6, #55646d' : '#007fa8, #a3aeb5',
+        },
       },
     }, overrides);
   }

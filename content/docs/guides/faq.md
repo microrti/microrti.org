@@ -81,10 +81,13 @@ Windows is not tested at all.
 
 ## How fast is it?
 
-The one published figure: the load test of the repository, in which 20 federates on the four transports
-each send 1 000 interactions to all the others, reaches about 6 500 interactions per second in a release
-build on a laptop. The engine runs behind one lock, so service calls are processed one at a time. There
-is no other benchmark; if speed matters to you, measure your own federation.
+[Speed and footprint](/docs/guides/performance/) gives measured figures for MicroRTI 0.5.0, with the
+conditions of the tests. On one computer with 8 cores and 16 GB of memory, over loopback: a round trip
+between two federates through the RTI takes about 160 µs over TCP, the RTI delivers up to about 150 000
+interactions per second, 8 time-managed federates that each send one timestamped interaction per step
+make about 900 steps per second, and a fresh server takes 8.6 MB of memory. The engine runs behind one
+lock, so service calls are processed one at a time. Figures from another machine or another load can
+differ a lot: measure your own federation before you size it.
 
 ## Can federates written in different languages share a federation?
 
