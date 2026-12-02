@@ -34,6 +34,7 @@ protocol.
 | Run the RTI on your machine | [Install and run the RTI](/docs/start/install/) |
 | Write a federate in a few minutes | [Your first federate in Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/) |
 | Understand HLA before writing code | [HLA in plain words](/docs/learn/) |
+| Know what HLA 4 changes, and why MicroRTI implements it only | [Why HLA 4](/docs/learn/why-hla-4/) |
 | Use Java, C++ or another language | [Clients](/docs/clients/) |
 | Run a shared RTI for a team | [Configure the RTI](/docs/guides/configure/) and [TLS and authorisation](/docs/guides/security/) |
 

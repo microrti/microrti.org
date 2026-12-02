@@ -33,16 +33,25 @@ by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 HLA 4 only: IEEE 1516-2025, IEEE 1516.1-2025 and IEEE 1516.2-2025. Every service of clauses 4 to 10 of
 1516.1 has an implementation, and so does the Management Object Model of clause 11. The
 [overview](/docs/reference/overview/) lists what is established and what is not.
+[Why HLA 4](/docs/learn/why-hla-4/) explains what this edition changes and why MicroRTI implements no
+earlier one.
 
 ## Can I use a federate written for HLA Evolved (1516-2010) or older?
 
-Not as it is. A federate written for the HLA Evolved APIs, for IEEE 1516-2000 or for HLA 1.3 is linked to
-the library of one RTI product, and that library speaks the product's own protocol to its RTI. MicroRTI
-speaks only the HLA 4 Federate Protocol and provides no library for the older APIs. The federate has to be
-ported to an HLA 4 client: the [Rust](/docs/clients/rust/) or [Python](/docs/clients/python/) client of
-this project, or Pitch FedProClient, which implements the HLA 4 [Java](/docs/clients/java/) API
-(`hla.rti1516_2025`) and [C++](/docs/clients/cpp/) API (namespace `rti1516_2025`) over the Federate
-Protocol.
+It depends on the library the federate is linked to. MicroRTI speaks only the HLA 4 Federate Protocol
+and provides no library for the older APIs, so a federate joins it through a library that speaks that
+protocol.
+
+For HLA Evolved, such a library exists: Pitch FedProClient also comes in an HLA Evolved variant, which
+implements the Java API `hla.rti1516e` and the C++ API of IEEE 1516-2010 over the Federate Protocol. In
+one test, the HLA Evolved chat sample of FedProClient 2.1.1, in Java and unchanged, shared a federation
+on MicroRTI with the Rust `chat` program. Nothing more than that sample has been tried, and the C++
+variant has not been tried at all.
+
+The other way is to port the federate to an HLA 4 client: the [Rust](/docs/clients/rust/) or
+[Python](/docs/clients/python/) client of this project, or Pitch FedProClient for the HLA 4
+[Java](/docs/clients/java/) API (`hla.rti1516_2025`) and [C++](/docs/clients/cpp/) API (namespace
+`rti1516_2025`). Federates written for IEEE 1516-2000 or HLA 1.3 have to be ported.
 
 ## Can I use FOM modules in the 2010 format?
 
