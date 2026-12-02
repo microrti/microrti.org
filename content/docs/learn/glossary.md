@@ -177,7 +177,7 @@ Lookahead
 
 `microrti-cli` (MicroRTI)
 : The operator tool: `list`, `members`, `destroy`, `monitor`, `send` and `ping`. It is in the release
-  archives and in the repository, not on crates.io. See
+  archives and on crates.io (`cargo install microrti-cli`). See
   [watch and operate a federation](/docs/guides/operate/).
 
 `microrti-client` (MicroRTI)

@@ -32,17 +32,14 @@ microrti-0.5.0-x86_64-unknown-linux-musl/NOTICE
 microrti-0.5.0-x86_64-unknown-linux-musl/microrti-cli
 ```
 
-On other systems, run it from a clone of the repository; it is part of the `microrti-examples` crate,
-which is not published on crates.io:
+On any system with Rust 1.88 or later, Cargo installs it from its crate on crates.io:
 
 ```sh
-git clone https://github.com/microrti/microrti
-cd microrti
-cargo run -p microrti-examples --bin microrti-cli -- list
+cargo install microrti-cli
 ```
 
-The commands below are written as `microrti-cli ...`; from a clone, put
-`cargo run -p microrti-examples --bin microrti-cli --` in front instead.
+The commands below are written as `microrti-cli ...`; from a clone of the repository, put
+`cargo run -p microrti-cli --` in front instead.
 [Install and run the RTI](/docs/start/install/) covers the archives in more detail.
 
 Every command takes the same connection options:

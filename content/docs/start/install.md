@@ -16,11 +16,11 @@ configuration file and stop it.
 | Way | What you need | What you get |
 | --- | --- | --- |
 | [Release archive](#download-a-release-binary-linux) | Linux on x86-64 or ARM64 | `microrti` and `microrti-cli`, statically linked |
-| [`cargo install microrti`](#install-with-cargo) | Rust 1.88 or later | `microrti` only |
+| [`cargo install microrti microrti-cli`](#install-with-cargo) | Rust 1.88 or later | `microrti` and `microrti-cli` |
 | [Build from a clone](#build-from-a-clone) | git, Rust 1.88 or later | `microrti`, `microrti-cli` and the examples `chat` and `restaurant` |
 
-`microrti-cli`, the operator tool, is part of the `microrti-examples` crate, which is not published on
-crates.io: take it from a release archive or build it from a clone.
+`microrti-cli`, the operator tool, has a crate of its own on crates.io: `cargo install microrti-cli`. The
+example federates `chat` and `restaurant` are on crates.io too, in `microrti-examples`.
 
 ## Download a release binary (Linux)
 
@@ -100,7 +100,15 @@ microrti --version
 microrti 0.5.0
 ```
 
-This installs the server only. For `microrti-cli`, use a release archive or a clone.
+The operator tool installs the same way, from its own crate:
+
+```sh
+cargo install microrti-cli
+```
+
+```text
+   Installed package `microrti-cli v0.5.0` (executable `microrti-cli`)
+```
 
 ## Build from a clone
 
@@ -229,8 +237,7 @@ microrti-cli ping && echo the RTI is up
 
 `microrti-cli list` goes one step further and lists the federation executions; on a fresh RTI it says
 that there are none. [Watch and operate a federation](/docs/guides/operate/) covers the other commands.
-If you installed only the server with Cargo, you have no `microrti-cli`: the `listening on` lines tell
-you that the listeners are open.
+Without `microrti-cli`, the `listening on` lines tell you that the listeners are open.
 
 ## Check a configuration file
 

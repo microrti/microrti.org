@@ -553,7 +553,8 @@ an address scheme.
 ## Examples in the repository
 
 The examples live in the [`microrti-examples`](https://github.com/microrti/microrti/tree/main/crates/microrti-examples)
-crate, which is not published on crates.io: run them from a clone of the repository.
+crate. `cargo install microrti-examples` installs the programs `chat` and `restaurant`; the examples
+`minimal_federate` and `interop_scenario` run from a clone of the repository.
 
 | Example | What it shows | Command |
 | --- | --- | --- |
