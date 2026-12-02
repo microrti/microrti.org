@@ -18,18 +18,18 @@ log.
 The release archives for Linux (x86-64 and ARM64) hold `microrti-cli` next to the server:
 
 ```sh
-tar tzf microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz
+tar tzf microrti-0.4.0-x86_64-unknown-linux-musl.tar.gz
 ```
 
 ```text
-microrti-0.3.0-x86_64-unknown-linux-musl/
-microrti-0.3.0-x86_64-unknown-linux-musl/LICENSE
-microrti-0.3.0-x86_64-unknown-linux-musl/README.md
-microrti-0.3.0-x86_64-unknown-linux-musl/NOTICE
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti
-microrti-0.3.0-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.4.0-x86_64-unknown-linux-musl/
+microrti-0.4.0-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.4.0-x86_64-unknown-linux-musl/LICENSE
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti-cli
+microrti-0.4.0-x86_64-unknown-linux-musl/README.md
+microrti-0.4.0-x86_64-unknown-linux-musl/NOTICE
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti
 ```
 
 On other systems, run it from a clone of the repository; it is part of the `microrti-examples` crate,
@@ -374,8 +374,9 @@ The `session` field ties the lines of one federate together. These are the messa
 | `session lost` (WARN) | the session is gone: purged after `rti_timeout_purge`, ended by a bad message, or ended by the RTI's shutdown |
 | `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
 | `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
-| `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. Not logged when the peer closes the connection during the handshake, as a port scan does |
+| `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. The same failure from the same address is logged once a minute, its repetitions at `debug` with `repeated=true`. Not logged when the peer closes the connection during the handshake, as a port scan does |
 | `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
+| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why (see [federation saves](/docs/guides/configure/#federation-saves)) |
 | `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/guides/configure/#message-size)) |
 
 Each `microrti-cli` command is a short session of its own, so a busy operator shows up as a run of
@@ -406,8 +407,8 @@ A client that fails the TLS handshake shows up as an `info` line, and a federate
 password as a warning, both with the address they came from. These two are from [TLS and authorisation](/docs/guides/security/):
 
 ```text
-2026-12-01T20:18:20.235273Z  INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55772 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
-2026-12-01T20:18:20.259270Z  WARN microrti::service: authorization refused session=86edc67fbd812b62 peer=127.0.0.1:55777 service="Connect" exception=Unauthorized details=wrong password
+2026-12-02T07:30:11.233056Z  INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55136 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
+2026-12-02T07:30:11.270582Z  WARN microrti::service: authorization refused session=afda5cab0feb83da peer=127.0.0.1:55142 service="Connect" exception=Unauthorized details=wrong password
 ```
 
 Other failed service calls do not appear at `info`; start the RTI with `--log-level debug` to see them.

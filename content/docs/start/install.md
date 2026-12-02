@@ -24,18 +24,18 @@ crates.io: take it from a release archive or build it from a clone.
 
 ## Download a release binary (Linux)
 
-The [v0.3.0 release](https://github.com/microrti/microrti/releases/tag/v0.3.0) on GitHub has two
+The [v0.4.0 release](https://github.com/microrti/microrti/releases/tag/v0.4.0) on GitHub has two
 archives, one per architecture, each with a `.sha256` file:
 
 | Machine | Archive |
 | --- | --- |
-| x86-64 | `microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz` |
-| ARM64 (aarch64) | `microrti-0.3.0-aarch64-unknown-linux-musl.tar.gz` |
+| x86-64 | `microrti-0.4.0-x86_64-unknown-linux-musl.tar.gz` |
+| ARM64 (aarch64) | `microrti-0.4.0-aarch64-unknown-linux-musl.tar.gz` |
 
 Download the archive and its checksum, check it, and extract it:
 
 ```sh
-VERSION=0.3.0
+VERSION=0.4.0
 TARGET=x86_64-unknown-linux-musl     # aarch64-unknown-linux-musl on ARM64
 curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz
 curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz.sha256
@@ -46,20 +46,20 @@ tar xzf microrti-$VERSION-$TARGET.tar.gz
 `sha256sum -c` must print:
 
 ```text
-microrti-0.3.0-x86_64-unknown-linux-musl.tar.gz: OK
+microrti-0.4.0-x86_64-unknown-linux-musl.tar.gz: OK
 ```
 
 The archive holds one directory:
 
 ```text
-microrti-0.3.0-x86_64-unknown-linux-musl/
-microrti-0.3.0-x86_64-unknown-linux-musl/LICENSE
-microrti-0.3.0-x86_64-unknown-linux-musl/README.md
-microrti-0.3.0-x86_64-unknown-linux-musl/NOTICE
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti
-microrti-0.3.0-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.3.0-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.4.0-x86_64-unknown-linux-musl/
+microrti-0.4.0-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.4.0-x86_64-unknown-linux-musl/LICENSE
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti-cli
+microrti-0.4.0-x86_64-unknown-linux-musl/README.md
+microrti-0.4.0-x86_64-unknown-linux-musl/NOTICE
+microrti-0.4.0-x86_64-unknown-linux-musl/microrti
 ```
 
 `microrti` is the server and `microrti-cli` the operator tool. Both are linked statically against musl,
@@ -82,11 +82,11 @@ published on crates.io. It needs Rust 1.88 or later (`rustc --version` tells you
 cargo install microrti
 ```
 
-Cargo compiles about 165 crates in release mode; on an eight-core laptop, with another build running
-at the same time, that took 1 minute 40 seconds. It ends with:
+Cargo compiles about 165 crates in release mode; on an eight-core machine that took a minute. It ends
+with:
 
 ```text
-   Installed package `microrti v0.3.0` (executable `microrti`)
+   Installed package `microrti v0.4.0` (executable `microrti`)
 ```
 
 The binary goes to the `bin` directory of Cargo's install root, `~/.cargo/bin` unless you changed it.
@@ -97,7 +97,7 @@ microrti --version
 ```
 
 ```text
-microrti 0.3.0
+microrti 0.4.0
 ```
 
 This installs the server only. For `microrti-cli`, use a release archive or a clone.
@@ -110,7 +110,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.3.0          # the release; leave this out to build the development branch
+git checkout v0.4.0          # the release; leave this out to build the development branch
 cargo build --release -p microrti -p microrti-examples --bins
 ```
 
@@ -151,33 +151,45 @@ microrti -l tcp://127.0.0.1:0 -l tls://127.0.0.1:0 -l ws://127.0.0.1:0 -l wss://
 ```
 
 ```text
-listening on tcp://127.0.0.1:55625
-listening on tls://127.0.0.1:55626
-listening on ws://127.0.0.1:55627
-listening on wss://127.0.0.1:55628
+listening on tcp://127.0.0.1:55092
+listening on tls://127.0.0.1:55093
+listening on ws://127.0.0.1:55094
+listening on wss://127.0.0.1:55095
 ```
 
 A federate can use any of these addresses as its RTI address. The log goes to the standard error
 stream; at start-up it looks like this:
 
 ```text
-2026-12-01T20:17:02.639740Z  INFO microrti: microrti starting version="0.3.0"
-2026-12-01T20:17:02.639955Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-01T20:17:02.642334Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55625
-2026-12-01T20:17:02.642363Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:55626
-2026-12-01T20:17:02.642367Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:55627
-2026-12-01T20:17:02.642371Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:55628
-2026-12-01T20:17:02.642447Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55628 transport=wss
-2026-12-01T20:17:02.642467Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55627 transport=ws
-2026-12-01T20:17:02.642468Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55626 transport=tls
-2026-12-01T20:17:02.642482Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55625 transport=tcp
+2026-12-02T07:29:35.332889Z  INFO microrti: microrti starting version="0.4.0"
+2026-12-02T07:29:35.335897Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
+2026-12-02T07:29:35.335924Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-02T07:29:35.340309Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55092
+2026-12-02T07:29:35.340337Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:55093
+2026-12-02T07:29:35.340340Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:55094
+2026-12-02T07:29:35.340344Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:55095
+2026-12-02T07:29:35.340455Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55095 transport=wss
+2026-12-02T07:29:35.340484Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55094 transport=ws
+2026-12-02T07:29:35.340485Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55093 transport=tls
+2026-12-02T07:29:35.340493Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55092 transport=tcp
 ```
 
 At the default level, `info`, the log records listeners, sessions opened and closed, federation
-executions created and destroyed, federates joining and resigning, and failed TLS handshakes; a service
-refused for lack of the right password is a warning. `--log-level debug` adds every service call that
-raises an exception. The second line is a reminder that federation saves are kept in memory unless you
-give the RTI a directory for them ([Configure the RTI](/docs/guides/configure/#federation-saves)).
+executions created and destroyed, federates joining and resigning, and failed TLS handshakes (the same
+failure from the same address once a minute); a service refused for lack of the right password is a
+warning. `--log-level debug` adds every service call that raises an exception. Two lines near the top
+describe defaults you may want to change. The RTI takes FOM modules sent with their content, as the
+MicroRTI clients send them, but reads no module that a federate names by URL or path, which it would
+have to read on its own machine
+([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). And federation saves
+are kept in memory unless you give the RTI a directory for them
+([Configure the RTI](/docs/guides/configure/#federation-saves)).
+
+> [!NOTE]
+> Coming from 0.3? Version 0.4.0 changed one default: the server now refuses, with `CouldNotOpenFOM`,
+> the FOM modules that a federate names by URL or path instead of sending them. Federates built on the
+> MicroRTI clients are not affected unless they use `FomModule::url`. For the others, see
+> [questions and answers](/docs/guides/faq/#why-is-my-fom-module-refused-with-couldnotopenfom).
 
 If a port is taken, `microrti` stops at once with `cannot open the listeners: ... Address already in
 use` and exit status 1. On macOS it also refuses a port that another program already serves on an
@@ -189,14 +201,14 @@ overlapping address, such as `0.0.0.0:15164` when `127.0.0.1:15164` is taken.
 took. With the RTI started above:
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:55625 ping
+microrti-cli --rti tcp://127.0.0.1:55092 ping
 ```
 
 ```text
-tcp://127.0.0.1:55625: connected in 13.255 ms, service round trip 0.355 ms, 14.438 ms in all
+tcp://127.0.0.1:55092: connected in 26.055 ms, service round trip 3.61 ms, 32.775 ms in all
 ```
 
-The same works on the other transports, `--rti wss://127.0.0.1:55628` for example. Without `--rti`,
+The same works on the other transports, `--rti wss://127.0.0.1:55095` for example. Without `--rti`,
 `microrti-cli` tries `tcp://localhost:15164`. The exit status is 0 when the RTI answers and 1 when it
 does not, with the reason on the standard error, so it fits in scripts:
 
@@ -226,6 +238,7 @@ log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
 # no save_directory: federation saves are kept in memory, lost when the RTI stops
+# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
 max_message_size = 67108864
 rti_timeout_heart = 180
 rti_timeout_purge = 600
@@ -262,6 +275,7 @@ log_level = "info"
 tick_period_ms = 100
 service_report_directory = "microrti-service-reports"
 # no save_directory: federation saves are kept in memory, lost when the RTI stops
+# no fom_url_directory: FOM modules and MIMs named by URL are refused, federates send their content
 max_message_size = 67108864
 rti_timeout_heart = 180
 rti_timeout_purge = 120
@@ -281,12 +295,12 @@ A key the RTI does not know is an error, so a misspelt setting does not go unnot
 stops `microrti --config` before it opens any port, with exit status 2:
 
 ```text
-microrti: invalid setting `log_levle`: unknown setting (known: authorization, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
+microrti: invalid setting `log_levle`: unknown setting (known: authorization, fom_url_directory, listener, log_level, max_message_size, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed)
 ```
 
 ## All the options
 
-This is `microrti --help` of version 0.3.0:
+This is `microrti --help` of version 0.4.0:
 
 ```text
 microrti: an HLA 4 Run-Time Infrastructure (IEEE Std 1516.1-2025).
@@ -297,8 +311,9 @@ WebSocket and secure WebSocket. Without any option it listens for TCP on 0.0.0.0
 The settings come from a RID file in TOML (see microrti.example.toml for every key) and from the
 options below, which take precedence over the file. The log goes to the standard error stream; when
 nobody reads that stream, log lines are dropped rather than the federates kept waiting, and their number
-is logged at shutdown. The addresses the RTI listens on are also printed to the standard output, one
-`listening on <address>` line per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
+is logged at shutdown (unless the stream is still blocked then: the RTI does not wait for it). The
+addresses the RTI listens on are also printed to the standard output, one `listening on <address>` line
+per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
 
 Usage: microrti [OPTIONS] [COMMAND]
 
@@ -340,6 +355,9 @@ Options:
       --save-directory <DIRECTORY>
           Write federation saves to files in this directory, created if missing, and restore them from there, also after a restart of the RTI; without it they are kept in memory and lost when the RTI stops
 
+      --fom-url-directory <DIRECTORY>
+          Read the FOM modules and MIMs that federates name by URL or path from this directory only (a relative one is relative to it; nothing outside it is read, also through .. or a symbolic link); without it they are all refused, and federates send their modules by content
+
       --authorization <true|false>
           Require authorization (the HLAauthorizer with a global password) or switch it off
           
@@ -368,6 +386,7 @@ Examples:
   microrti -l wss://[::]:8443 --tls-self-signed
   microrti --authorization true --password-env RTI_PASSWORD
   microrti --save-directory saves            federation saves kept in files, across restarts
+  microrti --fom-url-directory /srv/foms     FOM modules named by URL read from this directory only
   microrti check-config microrti.toml        validate a RID and print the effective settings
 
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
@@ -379,9 +398,9 @@ Press Ctrl-C in its terminal, or send it SIGTERM (`kill PID`). The RTI closes it
 summary before it exits with status 0:
 
 ```text
-2026-12-01T20:17:02.737866Z  INFO microrti: shutdown requested signal="SIGTERM"
-2026-12-01T20:17:02.738187Z  INFO microrti::server: RTI stopped
-2026-12-01T20:17:02.738203Z  INFO microrti: microrti stopped sessions=3 calls=9 callbacks=3
+2026-12-02T07:29:36.244825Z  INFO microrti: shutdown requested signal="SIGTERM"
+2026-12-02T07:29:36.245223Z  INFO microrti::server: RTI stopped
+2026-12-02T07:29:36.245246Z  INFO microrti: microrti stopped sessions=3 calls=9 callbacks=3
 ```
 
 Federation executions live in the memory of the RTI process, so they end with it; federation saves too,

@@ -15,11 +15,16 @@ written in Rust, and its federate clients. If yours is not here,
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
 by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
-* about 1 700 tests that drive the engine through its public API and the server over TCP and WebSocket;
+* about 1 800 tests that drive the engine through its public API and the server over TCP and WebSocket;
+* among them, campaigns of generated hostile input: broken Federate Protocol streams, service requests
+  built from the protobuf schema, damaged FOM modules, encoded values and save files, none of which may
+  make MicroRTI panic or wait without end;
 * an audit of each clause against the standard, with tests that were checked by breaking the engine on
   purpose;
-* scripted scenarios that a third-party client, Pitch FedProClient in Java, passes on all four
-  transports ([Java federates](/docs/clients/java/));
+* scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four
+  transports ([Java federates](/docs/clients/java/)) and in C++ over TCP
+  ([C++ federates](/docs/clients/cpp/)). A GitHub workflow runs them every week against a server built
+  from the main branch;
 * the [compliance matrix](/docs/reference/compliance/), which lists every service with the tests that name
   it. It is a text search over the source tree, not a certificate.
 
@@ -58,10 +63,11 @@ IEEE 1516-2000 are refused.
 The [releases](https://github.com/microrti/microrti/releases) on GitHub come with static binaries of
 `microrti` and `microrti-cli` for Linux on x86-64 and on 64-bit ARM, with SHA-256 checksums
 ([install and run the RTI](/docs/start/install/)). Continuous integration builds and tests the whole
-workspace on Ubuntu 24.04, and checks that it still compiles with the oldest supported Rust, 1.88.
+workspace on Ubuntu 24.04, and checks that it still compiles with the oldest supported Rust, 1.88. The
+weekly interoperability workflow runs on Ubuntu 24.04 too.
 
 Elsewhere, build from source with Rust 1.88 or later (`cargo install microrti` installs the server). It
-builds and runs on macOS, where the C++ interoperability runs were made, but CI does not test macOS.
+builds and runs on macOS, where the interoperability runs by hand were made, but CI does not test macOS.
 Windows is not tested at all.
 
 ## How fast is it?
@@ -168,11 +174,34 @@ Because it sent one. An RTI without authorisation refuses any credentials (12.5)
 The tools say so:
 
 ```text
-microrti-cli: cannot connect to the RTI at wss://localhost:55790: Unauthorized: this RTI is not configured for authorization but credentials were supplied
-hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; an RTI that does not require authorization refuses every password (IEEE 1516.1-2025, 12.5), so leave both out for such an RTI
+microrti-cli: cannot connect to the RTI at wss://localhost:55255: Unauthorized: this RTI is not configured for authorization but credentials were supplied
+hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; this RTI does not require authorization and refuses every password (IEEE 1516.1-2025, 12.5), so leave both out
 ```
 
 Unset the variable (`unset MICRORTI_PASSWORD`) or drop `--password`.
+
+## Why is my FOM module refused with CouldNotOpenFOM?
+
+Because the federate named it by URL or path, and since version 0.4.0 the `microrti` server reads no file
+of its own machine for a federate unless its operator allows it. The federate has to send the content of
+the module instead. The MicroRTI clients do that with `FomModule::file` in Rust and with a path in
+Python: they read the file on the federate's machine. Only `FomModule::url` in Rust and `FomModule.url`
+in Python send a URL, and the server refuses it by default.
+
+Pitch FedProClient, in Java and in C++, reads the file when it finds it where the federate runs and
+sends its content. When it does not find it (nor, in Java, on the class path), it passes the name on to
+the RTI as a URL. The Java federate of [Java federates](/docs/clients/java/), started in a directory
+without `Chat.xml`, stopped with:
+
+```text
+Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could not open FOM module 'Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead
+```
+
+Run the federate where the file is, or give it the full path of the file. If the modules have to live
+on the RTI's machine, the operator can put them in one directory and start the RTI with
+`--fom-url-directory` (or `fom_url_directory` in the RID): see
+[FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url). An RTI inside your process
+(`EmbeddedRti`) reads such paths as before.
 
 ## Is there a Python client?
 
@@ -185,9 +214,10 @@ The server writes its log to the standard error, and one `listening on <address>
 the standard output. Set the level with `log_level` in the RID or `--log-level` (`error`, `warn`, `info`,
 `debug`, `trace`; `info` by default); `RUST_LOG`, when set, selects levels per module. At `info` you get
 listeners, sessions opened, closed and lost, federation executions created and destroyed, federates joined,
-resigned and lost (with their federate name and type), and failed TLS handshakes; services refused by
-the authorisation service are warnings. `debug` adds every service call that raised an exception. Two
-lines from runs of the chat:
+resigned and lost (with their federate name and type), and failed TLS handshakes (the same failure
+from the same address once a minute); services refused by the authorisation service and failed
+federation restores are warnings. `debug` adds every service call that raised an exception and the
+messages of the TLS library. Two lines from runs of the chat:
 
 ```text
 2026-12-01T20:14:19.849490Z  INFO microrti::service: federate joined session=2cd328090fc53548 federation=Chat federate=bob federate_type=chat

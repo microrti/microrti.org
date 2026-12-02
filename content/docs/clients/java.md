@@ -197,7 +197,10 @@ implementation is on the class path. A few points that are specific to this clie
 * The RTI address is `host:port`, without the `tcp://` prefix that MicroRTI's own tools use. The transport
   is a separate setting (see [Other transports](#other-transports)).
 * `createFederationExecution` gets the path of the FOM module. The client reads the file and sends its
-  content, so the file only has to exist where the federate runs.
+  content, so the file only has to exist where the federate runs. If the client finds no such file, nor
+  a resource of that name on the class path, it sends the name to the RTI as a URL, and `microrti`
+  refuses it with `CouldNotOpenFOM` (see
+  [questions and answers](/docs/guides/faq/#why-is-my-fom-module-refused-with-couldnotopenfom)).
 * With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
   With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
 

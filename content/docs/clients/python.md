@@ -298,7 +298,7 @@ docstring names the service and its clause: the one of `time_advance_request` be
 | user-supplied tag | `bytes`, which you may leave out when it is the last argument |
 | logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution |
 | enumerations | `enum.Enum` classes such as `ResignAction.DELETE_OBJECTS` or `OrderType.TIMESTAMP` |
-| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file |
+| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. The `microrti` server refuses `.url` by default, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
 | results the RTI may not have | `None`, as from `query_galt` when there is no GALT |
 | small records | named tuples, such as `JoinResult(federate_handle, logical_time_implementation_name, time_kind)` |
 
@@ -517,7 +517,10 @@ and the docstrings describe the same services.
 
 Version 0.2.0 of the package is built on the MicroRTI crates 0.3.0 from crates.io. For the network runs
 on this page, it reached a `microrti` server of version 0.3.0 over the standard Federate Protocol; that
-includes the chat in which a Python and a Rust federate shared a room.
+includes the chat in which a Python and a Rust federate shared a room. It also works with a `microrti`
+server of version 0.4.0: the scripts of [your first federate in Python](/docs/start/first-federate-python/),
+over all four transports, and the TLS connection with a password of
+[TLS and authorisation](/docs/guides/security/) ran against it unchanged.
 
 ## Limits
 

@@ -23,8 +23,9 @@ The repository's [C++ interoperability harness](https://github.com/microrti/micr
 runs scripted scenarios with v2.1.1 against `microrti` over TCP: federation management, objects and
 interactions, time management with both standard time representations, synchronization points,
 ownership and part of the Management Object Model, with both callback models and two federates at most.
-It does not prove conformance. All of it ran on macOS (arm64, Apple clang 21, CMake 4.5.1); Linux and
-Windows have not been tried. The federate on this page was built and run the same way.
+It does not prove conformance. It ran by hand on macOS (arm64, Apple clang 21, CMake 4.5.1), and a
+GitHub workflow of the repository builds it with GCC and runs it every week on Ubuntu 24.04. Windows has
+not been tried. The federate on this page was built and run on macOS.
 
 ## What you need
 
@@ -207,7 +208,9 @@ Strings of the C++ API are `std::wstring`. A few points that are specific to thi
 
 * The RTI address is `host:port`, without the `tcp://` prefix that MicroRTI's own tools use.
 * `createFederationExecution` gets the path of the FOM module. The client reads the file and sends its
-  content, so the file only has to exist where the federate runs.
+  content, so the file only has to exist where the federate runs. If the client cannot open the file, it
+  sends the name to the RTI as a URL, and `microrti` refuses it with `CouldNotOpenFOM` (see
+  [When it does not connect](#when-it-does-not-connect)).
 * With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
   With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
 
@@ -295,6 +298,7 @@ exception:
 | `ConnectionFailed: Failed to start FedPro session: Could not connect: Connection refused` | Nothing listens at that address. |
 | `RTIinternalError: Setting 'connect.port=//127.0.0.1' is invalid: ...` | The address starts with `tcp://`. Give `host:port` only. |
 | `ConnectionFailed: Failed to start FedPro session: Unimplemented transport type 'websocket'` | `FedPro.connect.protocol` is not `tcp`. The C++ client has no other transport. |
+| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': the RTI reads a module named by URL only from the files its operator makes available, and this URL names none of them; send the content of the module instead` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI as a URL, which `microrti` refuses unless `Chat.xml` is in the directory it was given with `--fom-url-directory` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). |
 
 ## Next steps
 

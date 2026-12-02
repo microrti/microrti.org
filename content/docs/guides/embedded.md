@@ -33,11 +33,11 @@ Add the client with the feature:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.3", features = ["embedded"] }
+microrti-client = { version = "0.4", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
-interaction to the other. It was built against `microrti-client` 0.3.0 from crates.io:
+interaction to the other. It was built against `microrti-client` 0.4.0:
 
 ```rust
 use std::sync::mpsc;
@@ -168,15 +168,15 @@ dependencies (tokio, rustls); the first program above builds and runs unchanged 
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.3", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.4", default-features = false, features = ["embedded"] }
 ```
 
 ## Python
 
 The Python package has `EmbeddedRti` built in. Its constructor takes two keyword arguments, `password`
 and `tick_period` (in seconds), and it has the same `ambassador()` and `register(scheme)` methods. The
-package is not on PyPI yet; [Python client](/docs/clients/python/) explains how to build it. This script
-ran with a development build:
+package is not on PyPI yet; [Python client](/docs/clients/python/) explains how to install it. This
+script ran with version 0.2.0 of the package:
 
 ```python
 import microrti
@@ -260,6 +260,7 @@ the engine differs:
 | Log | `info` lines for sessions, joins and resigns | none of its own |
 | MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
 | Federation saves | in memory, or files in `save_directory` | in memory, unless you give the engine a store of your own (`Rti::set_snapshot_store`) |
+| FOM modules named by URL or path | refused, unless `fom_url_directory` offers a directory of them | read, like any file the process can read |
 | Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
 
 [Section 7 of the architecture page](/docs/reference/architecture/#7-client-microrti-client) draws the
@@ -287,8 +288,8 @@ real server from Rust instead. The `microrti` crate is the server as a library:
 
 ```toml
 [dependencies]
-microrti = "0.3"
-microrti-client = "0.3"
+microrti = "0.4"
+microrti-client = "0.4"
 ```
 
 ```rust
@@ -318,11 +319,14 @@ connected federates: 1
 
 Any Federate Protocol client on the same machine, such as a Python script or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
-[Configure the RTI](/docs/guides/configure/), `save_directory` included. That field is new in 0.3.0:
-code that builds `ServerSettings` with a struct literal, without `..ServerSettings::default()`, must now
-set it. `RtiServer::start_with_rti`, which takes an engine you built yourself, does not apply
-`save_directory`; give that engine the store behind the setting instead, with
-`rti.set_snapshot_store(Box::new(FileSnapshotStore::open("saves")?))`.
+[Configure the RTI](/docs/guides/configure/), `save_directory` and `fom_url_directory` included. The
+second is new in 0.4.0, in `ServerSettings` and in `Rid`: code that builds either with a struct literal,
+without `..ServerSettings::default()` or `..Rid::default()`, must now set it. `RtiServer::start_with_rti`,
+which takes an engine you built yourself, does not apply `save_directory`; give that engine the store
+behind the setting instead, with `rti.set_snapshot_store(Box::new(FileSnapshotStore::open("saves")?))`.
+It does apply the policy for FOM modules named by URL, whatever the engine had: an engine set to read
+every path with `rti.set_fom_url_policy(FomUrlPolicy::unrestricted())` and started this way still
+answered `CouldNotOpenFOM` to `FomModule::url("Chat.xml")`, as the `microrti` binary does.
 
 ## Next steps
 

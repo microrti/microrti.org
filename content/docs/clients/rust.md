@@ -17,7 +17,7 @@ first program, follow
 
 ```toml
 [dependencies]
-microrti-client = "0.3"
+microrti-client = "0.4"
 ```
 
 The crate needs Rust 1.88 or later. Its build compiles the protobuf files of the Federate Protocol with a
@@ -36,7 +36,7 @@ A program that only ever uses the RTI in its own process can drop the network pa
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.3", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.4", default-features = false, features = ["embedded"] }
 ```
 
 ## Connect to an RTI
@@ -329,7 +329,11 @@ maps are type aliases of `BTreeSet` and `BTreeMap`, for example `AttributeHandle
 `ParameterHandleValueMap`, whose values are `Bytes`.
 
 A FOM module is designated by `FomModule::file(path)` (read when the service is called),
-`FomModule::content(name, text)`, `FomModule::compressed(zip_bytes)` or `FomModule::url(url)`.
+`FomModule::content(name, text)`, `FomModule::compressed(zip_bytes)` or `FomModule::url(url)`. The
+first three send the module itself. With `url`, the RTI reads the file on its own machine: the
+`microrti` server refuses that with `CouldNotOpenFOM` unless its operator offers a directory of modules
+([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)), while an embedded RTI
+reads any path the process can read.
 
 Logical times are `LogicalTime` and `LogicalTimeInterval` values, in one of the two standard
 representations, `HLAinteger64Time` and `HLAfloat64Time`; MicroRTI supports no other.
@@ -358,7 +362,7 @@ the bytes are truncated or are not valid UTF-16.
 
 ### The microrti-encoding crate
 
-For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.3).
+For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.4).
 Its typed layer has a Rust type for each basic representation (`HLAinteger32BE(i32)`,
 `HLAfloat64BE(f64)`, `HLAoctet(u8)` and the others), the strings, arrays as `Vec<T>` and `[T; N]`, and
 macros for records and enumerations, which apply the padding rules of IEEE 1516.2:
@@ -396,8 +400,8 @@ of a FOM by its name, to and from a self-describing `Value`. It needs the FOM mo
 
 ```toml
 [dependencies]
-microrti-encoding = { version = "0.3", features = ["fom"] }
-microrti-fom = "0.3"
+microrti-encoding = { version = "0.4", features = ["fom"] }
+microrti-fom = "0.4"
 ```
 
 ```rust
@@ -444,7 +448,7 @@ The exceptions you are most likely to meet first, each produced by a test progra
 | `FederateNotExecutionMember` | a service that needs a joined federate is called before Join |
 | `FederationExecutionAlreadyExists` | Create Federation Execution for a name that exists |
 | `FederationExecutionDoesNotExist` | Join or Destroy for a name that does not exist |
-| `CouldNotOpenFOM`, `ErrorReadingFOM`, `InvalidFOM` | a FOM module file is missing, is not XML, or breaks a rule of the FOM |
+| `CouldNotOpenFOM`, `ErrorReadingFOM`, `InvalidFOM` | a FOM module file is missing, is not XML, or breaks a rule of the FOM; `CouldNotOpenFOM` also when the `microrti` server refuses a module named with `FomModule::url` |
 | `FederateNameAlreadyInUse` | Join with a federate name another joined federate has |
 | `NameNotFound` | a class, attribute or parameter name that is not in the FOM |
 | `InteractionClassNotPublished` | Send Interaction without publishing the class first |
