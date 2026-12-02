@@ -34,38 +34,38 @@ MicroRTI, this package included, is not certified and has not been through a for
 
 ## Installation
 
-The current version is 0.2.0, built on the MicroRTI crates 0.3.0. It is not on PyPI: install it from the
-[v0.2.0 release](https://github.com/microrti/microrti-python/releases/tag/v0.2.0) on GitHub, which has
+The current version is 0.2.1, built on the MicroRTI crates 0.4.1. It is not on PyPI: install it from the
+[v0.2.1 release](https://github.com/microrti/microrti-python/releases/tag/v0.2.1) on GitHub, which has
 prebuilt wheels for Linux and the source archive. You need Python 3.11 or later.
 
 | System | File of the release |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | `microrti-0.2.0-cp311-abi3-manylinux_2_28_x86_64.whl` |
-| Linux, glibc 2.28 or later, ARM64 | `microrti-0.2.0-cp311-abi3-manylinux_2_28_aarch64.whl` |
-| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.2.0-cp311-abi3-musllinux_1_2_x86_64.whl` |
-| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.2.0-cp311-abi3-musllinux_1_2_aarch64.whl` |
-| anything else, with Rust 1.88 or later | `microrti-0.2.0.tar.gz`, compiled by pip |
+| Linux, glibc 2.28 or later, x86-64 | `microrti-0.2.1-cp311-abi3-manylinux_2_28_x86_64.whl` |
+| Linux, glibc 2.28 or later, ARM64 | `microrti-0.2.1-cp311-abi3-manylinux_2_28_aarch64.whl` |
+| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.2.1-cp311-abi3-musllinux_1_2_x86_64.whl` |
+| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.2.1-cp311-abi3-musllinux_1_2_aarch64.whl` |
+| anything else, with Rust 1.88 or later | `microrti-0.2.1.tar.gz`, compiled by pip |
 
 pip installs a file of the release from its URL. On Linux with glibc:
 
 ```sh
-pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
+pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1-cp311-abi3-manylinux_2_28_$(uname -m).whl"
 ```
 
 Elsewhere, such as on macOS:
 
 ```sh
-pip install https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0.tar.gz
+pip install https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1.tar.gz
 ```
 
-The compilation took 64 seconds on an ARM Mac. The release also has a `SHA256SUMS` file with the
+The compilation took 58 seconds on an ARM Mac. The release also has a `SHA256SUMS` file with the
 checksum of every file.
 
 The wheels are tagged for the stable ABI of CPython 3.11, so one file serves Python 3.11 and every later
 version; the package built for this page ran the tutorial under Python 3.11 and 3.14. It does not load in
 a free-threaded build of Python. To install on machines without Rust where there is no prebuilt wheel,
 build a wheel once with `pip wheel <archive or URL> -w dist` and copy the file (here
-`microrti-0.2.0-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
+`microrti-0.2.1-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
 continuous integration of the repository builds the package on Linux and runs its tests there with
 Python 3.11 to 3.15.
 
@@ -129,7 +129,7 @@ Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who 
 a server whose certificate does not chain to those anchors is refused:
 
 ```text
-ConnectionFailed: cannot reach the RTI: tls://localhost:49927: transport error: TLS handshake with tls://localhost:49927 failed: invalid peer certificate: UnknownIssuer
+ConnectionFailed: cannot reach the RTI: tls://localhost:51460: transport error: TLS handshake with tls://localhost:51460 failed: invalid peer certificate: UnknownIssuer
 ```
 
 The whole text of the settings also travels to the RTI in the Connect request. Connect returns a
@@ -478,14 +478,14 @@ server (`microrti --listen tcp://127.0.0.1:0`, then use the address it prints) a
 or `evoked`). Ctrl-D leaves.
 
 ```sh
-python examples/chat.py --name alice --rti tcp://127.0.0.1:49978
-python examples/chat.py --name bob --rti tcp://127.0.0.1:49978     # in another terminal
+python examples/chat.py --name alice --rti tcp://127.0.0.1:51469
+python examples/chat.py --name bob --rti tcp://127.0.0.1:51469     # in another terminal
 ```
 
 Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 
 ```text
-* alice joined Chat at tcp://127.0.0.1:49978; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined Chat at tcp://127.0.0.1:51469; type a line to say it, end the input (Ctrl-D) to leave
 * bob joined
 <bob> hello alice, bob here
 * bob left
@@ -495,7 +495,7 @@ Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 Bob's terminal:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:49978; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:51469; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hi bob
 * left Chat
@@ -503,7 +503,7 @@ Bob's terminal:
 
 `chat.py` uses the FOM and the conventions of the Rust `chat` example of the MicroRTI repository, so the
 two share a room. With the Rust program as bob (in a clone of the MicroRTI repository,
-`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:49978`), both
+`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:51469`), both
 transcripts were the same as above. They were the same again with two Python participants started with
 `--callback-model evoked`.
 
@@ -515,12 +515,11 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-Version 0.2.0 of the package is built on the MicroRTI crates 0.3.0 from crates.io. For the network runs
-on this page, it reached a `microrti` server of version 0.3.0 over the standard Federate Protocol; that
-includes the chat in which a Python and a Rust federate shared a room. It also works with a `microrti`
-server of version 0.4.0: the scripts of [your first federate in Python](/docs/start/first-federate-python/),
-over all four transports, and the TLS connection with a password of
-[TLS and authorisation](/docs/guides/security/) ran against it unchanged.
+Version 0.2.1 of the package is built on the MicroRTI crates 0.4.1 from crates.io. For the network runs
+on this page, it reached a `microrti` server of version 0.4.1 over the standard Federate Protocol; that
+includes the chat in which a Python and a Rust federate shared a room, the scripts of
+[your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
+TLS connection with a password of [TLS and authorisation](/docs/guides/security/).
 
 ## Limits
 

@@ -518,7 +518,7 @@ in. The details, and what a refused federate sees, are on [TLS and authorisation
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`, and
 none for the password itself: on the command line you only say where to read it, which keeps it out of
-the process list. This is the full help of `microrti` 0.4.0:
+the process list. This is the full help of `microrti` 0.4.1:
 
 ```sh
 microrti --help

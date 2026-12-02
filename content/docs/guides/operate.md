@@ -18,18 +18,18 @@ log.
 The release archives for Linux (x86-64 and ARM64) hold `microrti-cli` next to the server:
 
 ```sh
-tar tzf microrti-0.4.0-x86_64-unknown-linux-musl.tar.gz
+tar tzf microrti-0.4.1-x86_64-unknown-linux-musl.tar.gz
 ```
 
 ```text
-microrti-0.4.0-x86_64-unknown-linux-musl/
-microrti-0.4.0-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.4.0-x86_64-unknown-linux-musl/LICENSE
-microrti-0.4.0-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.4.0-x86_64-unknown-linux-musl/microrti-cli
-microrti-0.4.0-x86_64-unknown-linux-musl/README.md
-microrti-0.4.0-x86_64-unknown-linux-musl/NOTICE
-microrti-0.4.0-x86_64-unknown-linux-musl/microrti
+microrti-0.4.1-x86_64-unknown-linux-musl/
+microrti-0.4.1-x86_64-unknown-linux-musl/CHANGELOG.md
+microrti-0.4.1-x86_64-unknown-linux-musl/LICENSE
+microrti-0.4.1-x86_64-unknown-linux-musl/microrti.example.toml
+microrti-0.4.1-x86_64-unknown-linux-musl/microrti-cli
+microrti-0.4.1-x86_64-unknown-linux-musl/README.md
+microrti-0.4.1-x86_64-unknown-linux-musl/NOTICE
+microrti-0.4.1-x86_64-unknown-linux-musl/microrti
 ```
 
 On other systems, run it from a clone of the repository; it is part of the `microrti-examples` crate,

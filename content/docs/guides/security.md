@@ -9,7 +9,7 @@ description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with T
 This guide secures a MicroRTI server, the HLA 4 RTI: TLS on the Federate Protocol connections, a
 certificate that federates can check, and a password that every federate must give to connect. It
 covers the server, the `microrti-cli` and `chat` tools, and the Rust and Python clients. Every command
-and output below comes from MicroRTI 0.4.0 with a throw-away certificate.
+and output below comes from MicroRTI 0.4.1 with a throw-away certificate.
 
 ## What each part does
 
@@ -140,16 +140,16 @@ microrti --config microrti.toml
 ```
 
 ```text
-2026-12-02T07:43:11.503435Z  INFO microrti: microrti starting version="0.4.0"
-2026-12-02T07:43:11.503999Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
-2026-12-02T07:43:11.504011Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-02T07:43:11.504992Z  INFO microrti::server: RTI listening endpoint=tls://0.0.0.0:15165
-2026-12-02T07:43:11.505003Z  INFO microrti::server: RTI listening endpoint=wss://0.0.0.0:8443
-2026-12-02T07:43:11.505007Z  INFO microrti::server: authorization is required authorizer=HLAauthorizer
+2026-12-02T13:41:28.012066Z  INFO microrti: microrti starting version="0.4.1"
+2026-12-02T13:41:28.012723Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
+2026-12-02T13:41:28.012735Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-02T13:41:28.014006Z  INFO microrti::server: RTI listening endpoint=tls://0.0.0.0:15165
+2026-12-02T13:41:28.014022Z  INFO microrti::server: RTI listening endpoint=wss://0.0.0.0:8443
+2026-12-02T13:41:28.014028Z  INFO microrti::server: authorization is required authorizer=HLAauthorizer
 listening on tls://0.0.0.0:15165
 listening on wss://0.0.0.0:8443
-2026-12-02T07:43:11.505043Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:8443 transport=wss
-2026-12-02T07:43:11.505044Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:15165 transport=tls
+2026-12-02T13:41:28.014116Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:8443 transport=wss
+2026-12-02T13:41:28.014121Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=0.0.0.0:15165 transport=tls
 ```
 
 The same without a RID file:
@@ -195,7 +195,7 @@ microrti-cli --rti wss://localhost:8443 ping
 ```
 
 ```text
-wss://localhost:8443: connected in 5.766 ms, service round trip 0.355 ms, 6.829 ms in all
+wss://localhost:8443: connected in 9.771 ms, service round trip 0.514 ms, 11.244 ms in all
 ```
 
 A federate that does ask for a check is refused:
@@ -232,7 +232,7 @@ microrti-cli --rti tls://localhost:15165 --tls-trust-anchors ca.pem --password '
 ```
 
 ```text
-tls://localhost:15165: connected in 11.32 ms, service round trip 0.367 ms, 12.186 ms in all
+tls://localhost:15165: connected in 16.793 ms, service round trip 0.492 ms, 18.104 ms in all
 ```
 
 The password can also come from the environment variable `MICRORTI_PASSWORD`. That keeps it off the
@@ -268,9 +268,9 @@ The RTI logs each failed handshake at the `info` level, with the address of the 
 wrong. For the three cases above, in the same order:
 
 ```text
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55136 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55137 transport=tls error=transport error: TLS handshake: received fatal alert: BadCertificate
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55138 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51371 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51372 transport=tls error=transport error: TLS handshake: received fatal alert: BadCertificate
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51373 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
 ```
 
 For the last case the client tried three connections before it gave up, and only the first one is at
@@ -278,9 +278,9 @@ For the last case the client tried three connections before it gave up, and only
 are `debug` lines marked `repeated=true`. With `--log-level debug`, the same `tcp://` ping gave:
 
 ```text
-INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55166 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
-DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55167 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
-DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:55168 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
+INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51397 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType
+DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51398 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
+DEBUG microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:51399 transport=tls error=transport error: TLS handshake: received corrupt message of type InvalidContentType repeated=true
 ```
 
 The address is compared without the port, since each new connection comes from another port. A
@@ -291,7 +291,7 @@ library itself (rustls) are kept out of the default log: they are `debug` lines 
 ### Rust
 
 The TLS settings go in the additional settings of the `RtiConfiguration`, one `KEY=VALUE` per line, and
-the password goes in `Credentials`. This program was built against `microrti-client` 0.4.0:
+the password goes in `Credentials`. This program was built against `microrti-client` 0.4.1:
 
 ```rust
 use microrti_client::{
@@ -340,7 +340,7 @@ that a misspelt trust anchor setting never leaves the RTI unchecked. With `TLS_T
 (the final `S` missing):
 
 ```text
-RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made" }
+cannot connect: ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made
 ```
 
 This departs on purpose from Connect as 4.2 describes it, where a setting that cannot be parsed is
@@ -353,7 +353,7 @@ page lists the other settings.
 ### Python
 
 The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. This ran with
-version 0.2.0 of the package (it is not on PyPI yet, see [Python client](/docs/clients/python/)):
+version 0.2.1 of the package (it is not on PyPI yet, see [Python client](/docs/clients/python/)):
 
 ```python
 import os
@@ -415,11 +415,11 @@ The reverse case is easy to trip over. An RTI without authorisation refuses a fe
 password, as 12.5 asks:
 
 ```sh
-MICRORTI_PASSWORD='correct horse' microrti-cli --rti tcp://127.0.0.1:55254 ping
+MICRORTI_PASSWORD='correct horse' microrti-cli --rti tcp://127.0.0.1:51400 ping
 ```
 
 ```text
-microrti-cli: cannot connect to the RTI at tcp://127.0.0.1:55254: Unauthorized: this RTI is not configured for authorization but credentials were supplied
+microrti-cli: cannot connect to the RTI at tcp://127.0.0.1:51400: Unauthorized: this RTI is not configured for authorization but credentials were supplied
 hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; this RTI does not require authorization and refuses every password (IEEE 1516.1-2025, 12.5), so leave both out
 ```
 
@@ -428,8 +428,8 @@ hint: the password comes from --password or from the environment variable MICROR
 The RTI logs every refusal as a warning, with the address of the peer:
 
 ```text
-WARN microrti::service: authorization refused session=afda5cab0feb83da peer=127.0.0.1:55142 service="Connect" exception=Unauthorized details=wrong password
-WARN microrti::service: authorization refused session=131f38ace53be927 peer=127.0.0.1:55256 service="Connect" exception=Unauthorized details=this RTI is not configured for authorization but credentials were supplied
+WARN microrti::service: authorization refused session=b37cc26bdfe7e453 peer=127.0.0.1:51379 service="Connect" exception=Unauthorized details=wrong password
+WARN microrti::service: authorization refused session=508c660e90ed39ef peer=127.0.0.1:51401 service="Connect" exception=Unauthorized details=this RTI is not configured for authorization but credentials were supplied
 ```
 
 The `HLAauthorizer` also checks Create Federation Execution, Destroy Federation Execution and Join

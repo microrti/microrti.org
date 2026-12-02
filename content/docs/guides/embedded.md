@@ -37,7 +37,7 @@ microrti-client = { version = "0.4", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
-interaction to the other. It was built against `microrti-client` 0.4.0:
+interaction to the other. It was built against `microrti-client` 0.4.1:
 
 ```rust
 use std::sync::mpsc;
@@ -176,7 +176,7 @@ microrti-client = { version = "0.4", default-features = false, features = ["embe
 The Python package has `EmbeddedRti` built in. Its constructor takes two keyword arguments, `password`
 and `tick_period` (in seconds), and it has the same `ambassador()` and `register(scheme)` methods. The
 package is not on PyPI yet; [Python client](/docs/clients/python/) explains how to install it. This
-script ran with version 0.2.0 of the package:
+script ran with version 0.2.1 of the package:
 
 ```python
 import microrti
@@ -313,7 +313,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 ```text
-RTI listening on tcp://127.0.0.1:54343
+RTI listening on tcp://127.0.0.1:51415
 connected federates: 1
 ```
 

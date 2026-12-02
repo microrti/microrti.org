@@ -23,8 +23,8 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 
 ## Install the package
 
-The package is not on PyPI. You install version 0.2.0 from its
-[release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.2.0), into a virtual
+The package is not on PyPI. You install version 0.2.1 from its
+[release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.2.1), into a virtual
 environment in a new directory:
 
 ```sh
@@ -41,7 +41,7 @@ On Linux with glibc 2.28 or later (Debian 10, Ubuntu 20.04, RHEL 8 and later), i
 processor, which `uname -m` names (`x86_64` or `aarch64`):
 
 ```sh
-pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
+pip install "https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1-cp311-abi3-manylinux_2_28_$(uname -m).whl"
 ```
 
 On Alpine and other musl-based systems, write `musllinux_1_2` in place of `manylinux_2_28`. One wheel
@@ -50,17 +50,17 @@ serves every Python version from 3.11 on.
 On macOS and elsewhere, pip builds the package from the source archive of the release:
 
 ```sh
-pip install https://github.com/microrti/microrti-python/releases/download/v0.2.0/microrti-0.2.0.tar.gz
+pip install https://github.com/microrti/microrti-python/releases/download/v0.2.1/microrti-0.2.1.tar.gz
 ```
 
 It fetches the build tool, maturin, and the MicroRTI crates from crates.io, then compiles them. On the ARM
-Mac this page was tested on, that took 64 seconds (five minutes of processor time spread over the
+Mac this page was tested on, that took 58 seconds (five minutes of processor time spread over the
 cores). The output ends with:
 
 ```text
 Successfully built microrti
 Installing collected packages: microrti
-Successfully installed microrti-0.2.0
+Successfully installed microrti-0.2.1
 ```
 
 Check that Python finds it:
@@ -70,7 +70,7 @@ python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.2.0 IEEE 1516-2025
+0.2.1 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
@@ -272,12 +272,12 @@ Port 0 lets the system pick a free port. The server prints the address it got on
 in the `listening on` line, and its log on the standard error:
 
 ```text
-2026-12-02T07:38:56.885009Z  INFO microrti: microrti starting version="0.4.0"
-2026-12-02T07:38:56.887639Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
-2026-12-02T07:38:56.887650Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-02T07:38:56.892525Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55331
-listening on tcp://127.0.0.1:55331
-2026-12-02T07:38:56.893047Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55331 transport=tcp
+2026-12-02T13:43:43.517730Z  INFO microrti: microrti starting version="0.4.1"
+2026-12-02T13:43:43.517836Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
+2026-12-02T13:43:43.517848Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+listening on tcp://127.0.0.1:51420
+2026-12-02T13:43:43.518301Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:51420
+2026-12-02T13:43:43.518360Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:51420 transport=tcp
 ```
 
 Your port number will be different; use yours below. Without `--listen`, the server listens on port
@@ -410,17 +410,17 @@ The services are the ones of `hello.py`. Three things changed:
 In a second terminal, start bob with the address the server printed:
 
 ```sh
-python listener.py tcp://127.0.0.1:55331
+python listener.py tcp://127.0.0.1:51420
 ```
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:55331, waiting
+bob: joined Greetings at tcp://127.0.0.1:51420, waiting
 ```
 
 In a third terminal, alice says three lines:
 
 ```sh
-python talker.py tcp://127.0.0.1:55331 "Hello, bob" "Nice weather on the bus today" bye
+python talker.py tcp://127.0.0.1:51420 "Hello, bob" "Nice weather on the bus today" bye
 ```
 
 ```text
@@ -433,7 +433,7 @@ alice: left
 Bob's terminal now reads:
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:55331, waiting
+bob: joined Greetings at tcp://127.0.0.1:51420, waiting
 bob: alice says 'Hello, bob'
 bob: alice says 'Nice weather on the bus today'
 bob: alice says 'bye'
@@ -443,12 +443,12 @@ bob: left
 And the server logged the life of the federation execution (an extract):
 
 ```text
-2026-12-02T07:38:57.862650Z  INFO microrti::service: federation execution created session=d60441b4505a2b84 federation=Greetings
-2026-12-02T07:38:57.878502Z  INFO microrti::service: federate joined session=d60441b4505a2b84 federation=Greetings federate=bob federate_type=greeter
-2026-12-02T07:38:59.969959Z  INFO microrti::service: federate joined session=bd94ba5ec8106040 federation=Greetings federate=alice federate_type=greeter
-2026-12-02T07:38:59.980611Z  INFO microrti::service: federate resigned session=bd94ba5ec8106040 federation=Greetings federate=alice federate_type=greeter
-2026-12-02T07:38:59.984216Z  INFO microrti::service: federate resigned session=d60441b4505a2b84 federation=Greetings federate=bob federate_type=greeter
-2026-12-02T07:38:59.984582Z  INFO microrti::service: federation execution destroyed session=d60441b4505a2b84 federation=Greetings
+2026-12-02T13:43:43.925738Z  INFO microrti::service: federation execution created session=310f7169d7a3c3ac federation=Greetings
+2026-12-02T13:43:43.938841Z  INFO microrti::service: federate joined session=310f7169d7a3c3ac federation=Greetings federate=bob federate_type=greeter
+2026-12-02T13:43:46.007069Z  INFO microrti::service: federate joined session=7959a359a8250fae federation=Greetings federate=alice federate_type=greeter
+2026-12-02T13:43:46.012092Z  INFO microrti::service: federate resigned session=7959a359a8250fae federation=Greetings federate=alice federate_type=greeter
+2026-12-02T13:43:46.016291Z  INFO microrti::service: federate resigned session=310f7169d7a3c3ac federation=Greetings federate=bob federate_type=greeter
+2026-12-02T13:43:46.016633Z  INFO microrti::service: federation execution destroyed session=310f7169d7a3c3ac federation=Greetings
 ```
 
 Bob has to start first. An interaction reaches the federates that are subscribed when it is sent, and
@@ -464,7 +464,7 @@ the address differs.
 | What you see | What it means |
 | --- | --- |
 | `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The virtual environment was made with a Python older than 3.11. Delete `.venv` and make it again with a newer interpreter. |
-| `ERROR: microrti-0.2.0-cp311-abi3-manylinux_2_28_x86_64.whl is not a supported wheel on this platform.` | The Python of the virtual environment is older than 3.11, or the wheel does not match the machine: another processor, musl in place of glibc or the reverse, or a system that is not Linux. |
+| `ERROR: microrti-0.2.1-cp311-abi3-manylinux_2_28_x86_64.whl is not a supported wheel on this platform.` | The Python of the virtual environment is older than 3.11, or the wheel does not match the machine: another processor, musl in place of glibc or the reverse, or a system that is not Linux. |
 | `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |
 | `microrti.FederateNameAlreadyInUse: the federate name 'bob' is in use by federate 1` | Another `bob` is still joined, for example a listener from an earlier run. Stop it first. |
 | Bob prints nothing after `waiting` | Alice ran before bob had subscribed, or the two scripts were given different addresses. |

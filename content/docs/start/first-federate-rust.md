@@ -354,31 +354,31 @@ The server prints the address it listens on (`listening on ...`) among its log l
 look like this:
 
 ```text
-2026-12-02T07:35:44.841155Z  INFO microrti: microrti starting version="0.4.0"
-2026-12-02T07:35:44.841219Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
-2026-12-02T07:35:44.841226Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-listening on tcp://127.0.0.1:55292
-2026-12-02T07:35:44.841539Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:55292
-2026-12-02T07:35:44.841589Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:55292 transport=tcp
+2026-12-02T13:37:25.949590Z  INFO microrti: microrti starting version="0.4.1"
+2026-12-02T13:37:25.951661Z  INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content: set fom_url_directory to offer the files of a directory
+2026-12-02T13:37:25.951687Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+listening on tcp://127.0.0.1:51335
+2026-12-02T13:37:25.955439Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:51335
+2026-12-02T13:37:25.955669Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:51335 transport=tcp
 ```
 
 In the second terminal, from the `hello-federate` directory, start `alice` with the address your server
 printed:
 
 ```sh
-cargo run --quiet -- alice tcp://127.0.0.1:55292
+cargo run --quiet -- alice tcp://127.0.0.1:51335
 ```
 
 In the third terminal, within a few seconds, start `bob`:
 
 ```sh
-cargo run --quiet -- bob tcp://127.0.0.1:55292
+cargo run --quiet -- bob tcp://127.0.0.1:51335
 ```
 
 This is what `alice` printed, with `bob` started three seconds after her:
 
 ```text
-[alice] connected to tcp://127.0.0.1:55292
+[alice] connected to tcp://127.0.0.1:51335
 [alice] created the federation execution Greetings
 [alice] joined Greetings
 [alice] sent: Hello from alice (1 of 5)
@@ -398,7 +398,7 @@ This is what `alice` printed, with `bob` started three seconds after her:
 And `bob`:
 
 ```text
-[bob] connected to tcp://127.0.0.1:55292
+[bob] connected to tcp://127.0.0.1:51335
 [bob] the federation execution Greetings already exists
 [bob] joined Greetings
 [bob] sent: Hello from bob (1 of 5)
