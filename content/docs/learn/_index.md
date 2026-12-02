@@ -72,6 +72,7 @@ what this edition changes and why. MicroRTI has not been certified; its
 | [Why HLA 4](/docs/learn/why-hla-4/) | What HLA 4 adds to the earlier editions (the Federate Protocol, TLS and WebSocket, session resume, authorisation, new services, FOM modules that can grow) and why MicroRTI implements HLA 4 only. |
 | [The concepts of HLA, one by one](/docs/learn/concepts/) | Federation execution, federates, the RTI, callbacks, FOM modules, publish and subscribe, objects and interactions, ownership, regions, synchronization points, save and restore, the Management Object Model and the Federate Protocol, each with the services involved and where it lives in MicroRTI. |
 | [Logical time, explained](/docs/learn/time/) | Why simulated time needs coordinating, lookahead, timestamp order, the advance services, GALT, and a two-federate example run on MicroRTI. |
+| [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/) | Running a federation many times, as fast as possible and with the same results each run: when it is worth it, what has been published, what it asks of the RTI and what MicroRTI offers. |
 | [Glossary](/docs/learn/glossary/) | Short definitions of the HLA terms and of the names used by MicroRTI, from "advisory" to "user-supplied tag". |
 
 If you would rather try something first, [install the RTI](/docs/start/install/) and come back. Common

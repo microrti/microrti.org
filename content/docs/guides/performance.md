@@ -188,3 +188,4 @@ federates wait longer for the answer to each call and messages queue up, but non
 * [Configure the RTI](/docs/guides/configure/), including the Federate Protocol timeouts
 * [An RTI inside your process](/docs/guides/embedded/)
 * [Logical time, explained](/docs/learn/time/)
+* [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/)

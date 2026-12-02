@@ -161,6 +161,12 @@ Last, what this page describes exists only in HLA 4, the current edition of IEEE
 protocol between federate and RTI, TLS and WebSocket, session resume, authorisation, directed
 interactions.
 
+Logical time is older than HLA 4, and MicroRTI keeps its cost low
+([speed and footprint](/docs/guides/performance/#logical-time)). A federation that runs as fast as
+possible, with the same results every run, can be run hundreds or thousands of times for a Monte-Carlo
+campaign or a design of experiments, a use that version 3 of the RPR FOM and the HLA 4 tutorial of
+I/ITSEC 2024 point to: see [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/).
+
 ## Next steps
 
 * [The Federate Protocol](/docs/learn/concepts/#the-federate-protocol), among the concepts of HLA
