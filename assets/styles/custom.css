@@ -45,7 +45,29 @@
   }
 }
 
-/* Home page: a readable column, and the logo beside the name. */
+/* Wide layout, so that the tables (the conformance matrix above all) need no horizontal scroll bar on a
+   large screen. The theme's own way is --layout-max-width: 100%; the text column has a cap of its own,
+   --content-max-width, lifted as well. Tables are set a little smaller and tighter than the text. */
+:root {
+  --layout-max-width: 100%;
+  --content-max-width: none;
+}
+
+.markdown table {
+  font-size: var(--font-size-smaller);
+}
+
+.markdown table tr th,
+.markdown table tr td {
+  padding: var(--space-8) 0.625rem;
+}
+
+/* Home page: the theme's widths (a centred frame, a readable column), and the logo beside the name. */
+.book-layout-landing {
+  --layout-max-width: 90rem;
+  --content-max-width: 50rem;
+}
+
 .book-layout-landing .book-article {
   max-width: var(--content-max-width);
   margin: 0 auto;
