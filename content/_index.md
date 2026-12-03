@@ -59,7 +59,7 @@ protocol.
 
 | What | Where |
 | --- | --- |
-| The RTI, as a binary | Static Linux binaries for x86-64 and ARM64 on the [releases page](https://github.com/microrti/microrti/releases). |
+| The RTI and operator tool, as binaries | [Installers and archives for macOS, Windows and Linux](/docs/start/install/). |
 | The RTI, from source | `cargo install microrti` |
 | Rust client | The crate [`microrti-client`](https://crates.io/crates/microrti-client), documented on [docs.rs](https://docs.rs/microrti-client). |
 | Python client | The package `microrti`, built on the Rust client: Linux wheels and the source archive on the [releases page of microrti-python](https://github.com/microrti/microrti-python/releases), see [Python client](/docs/clients/python/). It is not on PyPI yet. |

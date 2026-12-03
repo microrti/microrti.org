@@ -1,114 +1,82 @@
 ---
 title: "Install and run the RTI"
 weight: 20
-description: "Get the MicroRTI server from a static Linux binary, cargo install or a clone, then start, check and stop the HLA 4 RTI and find its default ports."
+description: "Install the MicroRTI server and microrti-cli on macOS, Windows or Linux, then start and check the HLA 4 RTI."
 ---
 
 # Install and run the RTI
 
-`microrti` is the RTI server of MicroRTI, an HLA 4 Run-Time Infrastructure (IEEE Std 1516.1-2025).
-Federates, the programs that make up a simulation, reach it over the standard Federate Protocol. This
-page shows the three ways to install it, then how to start it, check that it answers, validate a
-configuration file and stop it.
+`microrti` runs the HLA 4 RTI server. Use `microrti-cli` to check that it answers, list federation
+executions and [watch their traffic](/docs/guides/operate/). You can install either program on its own.
 
-## Choose a way to install
+## Run the installers
 
-| Way | What you need | What you get |
-| --- | --- | --- |
-| [Release archive](#download-a-release-binary-linux) | Linux on x86-64 or ARM64 | `microrti` and `microrti-cli`, statically linked |
-| [`cargo install microrti microrti-cli`](#install-with-cargo) | Rust 1.88 or later | `microrti` and `microrti-cli` |
-| [Build from a clone](#build-from-a-clone) | git, Rust 1.88 or later | `microrti`, `microrti-cli` and the examples `chat` and `restaurant` |
+The installers choose the archive for your system and put the executable in the `bin` directory under
+`CARGO_HOME`, or under `$HOME/.cargo` by default. Rust is only needed if you build from source.
+To choose an archive yourself, see [Download the archives](#download-the-archives).
 
-`microrti-cli`, the operator tool, has a crate of its own on crates.io: `cargo install microrti-cli`. The
-example federates `chat` and `restaurant` are on crates.io too, in `microrti-examples`.
-
-## Download a release binary (Linux)
-
-The [v0.5.0 release](https://github.com/microrti/microrti/releases/tag/v0.5.0) on GitHub has two
-archives, one per architecture, each with a `.sha256` file:
-
-| Machine | Archive |
-| --- | --- |
-| x86-64 | `microrti-0.5.0-x86_64-unknown-linux-musl.tar.gz` |
-| ARM64 (aarch64) | `microrti-0.5.0-aarch64-unknown-linux-musl.tar.gz` |
-
-Download the archive and its checksum, check it, and extract it:
+### macOS and Linux
 
 ```sh
-VERSION=0.5.0
-TARGET=x86_64-unknown-linux-musl     # aarch64-unknown-linux-musl on ARM64
-curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz
-curl -fLO https://github.com/microrti/microrti/releases/download/v$VERSION/microrti-$VERSION-$TARGET.tar.gz.sha256
-sha256sum -c microrti-$VERSION-$TARGET.tar.gz.sha256
-tar xzf microrti-$VERSION-$TARGET.tar.gz
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/microrti/microrti/releases/latest/download/microrti-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/microrti/microrti/releases/latest/download/microrti-cli-installer.sh | sh
 ```
 
-`sha256sum -c` must print:
+### Windows
 
-```text
-microrti-0.5.0-x86_64-unknown-linux-musl.tar.gz: OK
+Run both installers in PowerShell.
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "irm https://github.com/microrti/microrti/releases/latest/download/microrti-installer.ps1 | iex"
+powershell -ExecutionPolicy Bypass -Command "irm https://github.com/microrti/microrti/releases/latest/download/microrti-cli-installer.ps1 | iex"
 ```
 
-The archive holds one directory:
-
-```text
-microrti-0.5.0-x86_64-unknown-linux-musl/
-microrti-0.5.0-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.5.0-x86_64-unknown-linux-musl/LICENSE
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti
-microrti-0.5.0-x86_64-unknown-linux-musl/README.md
-microrti-0.5.0-x86_64-unknown-linux-musl/NOTICE
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti-cli
-```
-
-`microrti` is the server and `microrti-cli` the operator tool. Both are linked statically against musl,
-so they need no shared library from the system. `microrti.example.toml` is a configuration file that
-lists every setting with its default.
-
-Run them from the directory, or copy them to a directory on your `PATH`:
-
-```sh
-cd microrti-$VERSION-$TARGET
-sudo install -m 755 microrti microrti-cli /usr/local/bin/
-```
-
-## Install with Cargo
-
-On macOS, or on Linux if you would rather build it yourself, Cargo builds the server from the crate
-published on crates.io. It needs Rust 1.88 or later (`rustc --version` tells you which one you have).
-
-```sh
-cargo install microrti
-```
-
-Cargo compiles about 175 crates in release mode; on an eight-core machine that took a minute. It ends
-with:
-
-```text
-   Installed package `microrti v0.5.0` (executable `microrti`)
-```
-
-The binary goes to the `bin` directory of Cargo's install root, `~/.cargo/bin` unless you changed it.
-Check it:
+Open a new terminal if you just added the install directory to your `PATH`. Then check the installed versions.
 
 ```sh
 microrti --version
+microrti-cli --version
 ```
 
-```text
-microrti 0.5.0
-```
+## Download the archives
 
-The operator tool installs the same way, from its own crate:
+On the [latest release page](https://github.com/microrti/microrti/releases/latest), choose an archive
+named `microrti-<target>.tar.gz` for the server or `microrti-cli-<target>.tar.gz` for the operator tool.
+Windows archives end in `.zip`.
+
+| System | x86-64 / Intel | ARM64 | Format |
+| --- | --- | --- | --- |
+| macOS | `x86_64-apple-darwin` | `aarch64-apple-darwin` (Apple Silicon) | `.tar.gz` |
+| Windows | `x86_64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | `.zip` |
+| Linux with glibc | `x86_64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | `.tar.gz` |
+| Linux, statically linked with musl | `x86_64-unknown-linux-musl` | `aarch64-unknown-linux-musl` | `.tar.gz` |
+
+Use the musl archive on Alpine Linux or when you need a Linux binary that does not depend on the
+system's shared libraries.
+
+Download the archive and the file with the same name ending in `.sha256`. On Apple Silicon, verify and
+extract the server archive with these commands.
 
 ```sh
-cargo install microrti-cli
+shasum -a 256 -c microrti-aarch64-apple-darwin.tar.gz.sha256
+tar -xzf microrti-aarch64-apple-darwin.tar.gz
 ```
 
-```text
-   Installed package `microrti-cli v0.5.0` (executable `microrti-cli`)
+On Linux, use `sha256sum -c` with the checksum file. On Windows, run
+`Get-FileHash -Algorithm SHA256` with the ZIP file, compare the hash with the one in its `.sha256` file,
+then extract the ZIP. From the extracted directory, start the server with `./microrti` on macOS and
+Linux or `.\microrti.exe` in PowerShell. You can also copy the executable to a directory on your
+`PATH`. The server archive includes `microrti.example.toml` with the settings and their defaults.
+
+## Install with Cargo
+
+Cargo builds both programs from crates.io with Rust 1.88 or later.
+
+```sh
+cargo install --locked microrti microrti-cli
 ```
+
+For the example federates `chat` and `restaurant`, run `cargo install --locked microrti-examples`.
 
 ## Build from a clone
 
@@ -118,13 +86,13 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.5.0          # the release; leave this out to build the development branch
-cargo build --release -p microrti -p microrti-examples --bins
+git checkout v0.5.1
+cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 
-The binaries are in `target/release`: `microrti`, `microrti-cli`, `chat` and `restaurant`. For a quick
-try, a debug build (`cargo build` without `--release`) is faster to compile; the
-[five-minute tour](/docs/start/#see-it-work-in-five-minutes) uses one.
+Look in `target/release` for `microrti`, `microrti-cli`, `chat` and `restaurant`. On Windows, the
+executables end in `.exe`. The [five-minute tour](/docs/start/#see-it-work-in-five-minutes) uses a debug
+build, which is quicker to compile.
 
 ## Start the RTI
 
@@ -428,8 +396,8 @@ A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws:
 
 ## Stop the RTI
 
-Press Ctrl-C in its terminal, or send it SIGTERM (`kill PID`). The RTI closes its listeners and logs a
-summary before it exits with status 0:
+Press Ctrl-C in its terminal. On macOS and Linux, you can also send SIGTERM with `kill PID`. The RTI
+closes its listeners and logs a summary before it exits with status 0.
 
 ```text
 2026-12-02T20:45:15.851966Z  INFO microrti: shutdown requested signal="SIGTERM"

@@ -45,8 +45,8 @@ Model of clause 11. It has not been through a formal conformance test and is not
 
 ## What you need
 
-* To run the RTI: a Linux machine on x86-64 or ARM64 for the prebuilt binaries, or Rust 1.88 or later
-  to build it with Cargo.
+* To run the RTI, use a prebuilt binary for macOS, Windows or Linux on x86-64 or ARM64, or build it
+  with Rust 1.88 or later.
 * To write a federate in Rust: Rust 1.88 or later.
 * To write a federate in Python: Python 3.11 or later, and a Rust toolchain while the package is built
   from source.
@@ -54,8 +54,7 @@ Model of clause 11. It has not been through a formal conformance test and is not
 
 ## The path
 
-1. [Install and run the RTI](/docs/start/install/): a release binary, `cargo install microrti`, or a
-   build from a clone.
+1. [Install and run the RTI](/docs/start/install/) with an installer, a release archive or Cargo.
 2. Write a first federate, [in Rust](/docs/start/first-federate-rust/) or
    [in Python](/docs/start/first-federate-python/).
 3. Read [HLA in plain words](/docs/learn/) for the ideas behind what you ran: federation executions,
@@ -70,7 +69,7 @@ Everything comes from a clone of the repository:
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-cargo build -p microrti -p microrti-examples --bins
+cargo build -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 
 The build compiles about 185 crates into `target/debug`. On the eight-core laptop used for this page it

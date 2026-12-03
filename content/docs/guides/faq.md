@@ -69,15 +69,14 @@ IEEE 1516-2000 are refused.
 
 ## Which operating systems are supported?
 
-The [releases](https://github.com/microrti/microrti/releases) on GitHub come with static binaries of
-`microrti` and `microrti-cli` for Linux on x86-64 and on 64-bit ARM, with SHA-256 checksums
-([install and run the RTI](/docs/start/install/)). Continuous integration builds and tests the whole
-workspace on Ubuntu 24.04, and checks that it still compiles with the oldest supported Rust, 1.88. The
-weekly interoperability workflow runs on Ubuntu 24.04 too.
+GitHub releases provide `microrti` and `microrti-cli` for macOS (Intel and Apple Silicon), Windows
+(x86-64 and ARM64), and Linux (x86-64 and ARM64, with glibc or statically linked with musl).
+[Install and run the RTI](/docs/start/install/) lists the installers and archives.
 
-Elsewhere, build from source with Rust 1.88 or later (`cargo install microrti` installs the server). It
-builds and runs on macOS, where the interoperability runs by hand were made, but CI does not test macOS.
-Windows is not tested at all.
+Continuous integration runs the full workspace tests on Ubuntu 24.04 and checks that it still
+compiles with Rust 1.88. It also starts the server and checks that `microrti-cli` can reach it on
+Intel and ARM Macs, x86-64 and ARM64 Windows, and ARM64 Linux. The weekly interoperability workflow
+runs on Ubuntu 24.04.
 
 ## How fast is it?
 

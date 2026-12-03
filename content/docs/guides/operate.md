@@ -15,32 +15,15 @@ log.
 
 ## Get microrti-cli
 
-The release archives for Linux (x86-64 and ARM64) hold `microrti-cli` next to the server:
+`microrti-cli` has its own installers and archives for macOS, Windows and Linux. You can also build it
+with `cargo install --locked microrti-cli` or run it from a clone with `cargo run -p microrti-cli --`
+followed by the arguments. See [Install and run the RTI](/docs/start/install/) for the commands and
+downloads.
 
-```sh
-tar tzf microrti-0.5.0-x86_64-unknown-linux-musl.tar.gz
-```
-
-```text
-microrti-0.5.0-x86_64-unknown-linux-musl/
-microrti-0.5.0-x86_64-unknown-linux-musl/CHANGELOG.md
-microrti-0.5.0-x86_64-unknown-linux-musl/LICENSE
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti.example.toml
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti
-microrti-0.5.0-x86_64-unknown-linux-musl/README.md
-microrti-0.5.0-x86_64-unknown-linux-musl/NOTICE
-microrti-0.5.0-x86_64-unknown-linux-musl/microrti-cli
-```
-
-On any system with Rust 1.88 or later, Cargo installs it from its crate on crates.io:
-
-```sh
-cargo install microrti-cli
-```
-
-The commands below are written as `microrti-cli ...`; from a clone of the repository, put
-`cargo run -p microrti-cli --` in front instead.
-[Install and run the RTI](/docs/start/install/) covers the archives in more detail.
+At a terminal, `microrti-cli` checks GitHub at most once a day and prints an update command on
+standard error when a newer release is available. The check is skipped when standard output or
+standard error is redirected, with `--json`, or when `CI` is set. Set `MICRORTI_NO_UPDATE_CHECK=1`
+to turn it off.
 
 Every command takes the same connection options:
 
