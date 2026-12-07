@@ -1,0 +1,21 @@
+# MicroRTI
+
+> MicroRTI provides an open-source HLA 4 Run-Time Infrastructure and federate clients for
+> distributed simulation. The microrti-cli operator tool supports JSON Lines for scripts and agents.
+
+## Getting started
+
+- [Install the RTI and operator CLI](https://microrti.org/docs/start/install/)
+- [Run an example federation in five minutes](https://microrti.org/docs/start/#see-it-work-in-five-minutes)
+
+## Operations
+
+- [Use microrti-cli with an AI agent](https://microrti.org/docs/guides/agents/)
+- [CLI commands and JSON output examples](https://microrti.org/docs/guides/operate/)
+- [Configure the RTI and validate a configuration file](https://microrti.org/docs/guides/configure/)
+
+## Federate clients
+
+- [Rust client](https://microrti.org/docs/clients/rust/)
+- [Python client and embedded RTI](https://microrti.org/docs/clients/python/)
+- [Java and C++ clients](https://microrti.org/docs/clients/)

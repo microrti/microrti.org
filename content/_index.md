@@ -55,6 +55,13 @@ protocol.
 > the two representations the standard requires (integer and floating point); a federation cannot supply
 > its own.
 
+## Agent-first operations {anchor=false}
+
+AI agents and scripts can use `microrti-cli` to check that an RTI responds, list federation
+executions and their members, and observe traffic for a set time. With `--json`, the CLI writes one
+JSON object per line, so an agent can parse the results directly.
+[Try the example prompts](/docs/guides/agents/).
+
 ## Get it {anchor=false}
 
 | What | Where |
