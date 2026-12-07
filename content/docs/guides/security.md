@@ -357,8 +357,8 @@ page lists the other settings.
 
 ### Python
 
-The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. This ran with
-version 0.3.0 of the package (it is not on PyPI, see [Python client](/docs/clients/python/)):
+The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. The
+following example ran with version 0.3.0. See [Python client installation](/docs/clients/python/#installation).
 
 ```python
 import os

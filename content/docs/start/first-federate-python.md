@@ -14,63 +14,41 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 
 ## What you need
 
-* Python 3.11 or later. Check with `python3 --version`: some systems still ship an older `python3`.
-* On Linux, x86-64 or ARM64, nothing else: you install a prebuilt wheel. On macOS and other systems, a
-  Rust toolchain, version 1.88 or later (`rustc --version`), installed from [rustup.rs](https://rustup.rs):
-  part of the package is written in Rust, and there pip compiles it.
+* CPython 3.11 or later. Check with `python3 --version`.
+* A matching Linux wheel (x86-64 or ARM64, with glibc 2.28 or later or musl 1.2 or later), or
+  [Rust](https://rustup.rs/) 1.88 or later to build the package from source. The source build has
+  been tested on Apple Silicon.
 * For the second half, the `microrti` server. [Install and run the RTI](/docs/start/install/) explains
-  the options: a static binary from the MicroRTI release on Linux, `cargo install microrti` elsewhere.
+  how to get it on macOS, Windows or Linux.
 
 ## Install the package
 
-The package is not on PyPI. You install version 0.3.0 from its
-[release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.3.0), into a virtual
-environment in a new directory:
+Create a virtual environment and install [`microrti` 0.3.1 from PyPI](https://pypi.org/project/microrti/0.3.1/).
 
 ```sh
 mkdir greetings
 cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
+python -m pip install microrti==0.3.1
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
 `python3` if it is recent enough).
 
-On Linux with glibc 2.28 or later (Debian 10, Ubuntu 20.04, RHEL 8 and later), install the wheel for your
-processor, which `uname -m` names (`x86_64` or `aarch64`):
+On supported Linux systems, pip selects the wheel for your architecture and C library. The wheel
+already contains `EmbeddedRti`, so the first half of this tutorial runs without a separate server.
+On Apple Silicon, pip compiles the Rust extension during installation for both network and embedded
+use. See [platform support and downloads](/docs/clients/python/#installation).
 
-```sh
-pip install "https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
-```
-
-On Alpine and other musl-based systems, write `musllinux_1_2` in place of `manylinux_2_28`. One wheel
-serves every Python version from 3.11 on.
-
-On macOS and elsewhere, pip builds the package from the source archive of the release:
-
-```sh
-pip install https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0.tar.gz
-```
-
-It fetches the build tool, maturin, and the MicroRTI crates from crates.io, then compiles them. On the ARM
-Mac this page was tested on, that took about a minute (five minutes of processor time spread over the
-cores). The output ends with:
-
-```text
-Successfully built microrti
-Installing collected packages: microrti
-Successfully installed microrti-0.3.0
-```
-
-Check that Python finds it:
+Check that Python finds it.
 
 ```sh
 python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.3.0 IEEE 1516-2025
+0.3.1 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
@@ -470,7 +448,7 @@ the address differs.
 | What you see | What it means |
 | --- | --- |
 | `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The virtual environment was made with a Python older than 3.11. Delete `.venv` and make it again with a newer interpreter. |
-| `ERROR: microrti-0.3.0-cp311-abi3-manylinux_2_28_x86_64.whl is not a supported wheel on this platform.` | The Python of the virtual environment is older than 3.11, or the wheel does not match the machine: another processor, musl in place of glibc or the reverse, or a system that is not Linux. |
+| `is not a supported wheel on this platform` | Check the CPython version, the architecture and the C library against the [installation table](/docs/clients/python/#installation). |
 | `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |
 | `microrti.FederateNameAlreadyInUse: the federate name 'bob' is in use by federate 1` | Another `bob` is still joined, for example a listener from an earlier run. Stop it first. |
 | Bob prints nothing after `waiting` | Alice ran before bob had subscribed, or the two scripts were given different addresses. |

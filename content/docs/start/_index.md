@@ -31,7 +31,7 @@ MicroRTI has these parts:
 | --- | --- |
 | `microrti` | The RTI server, one binary. |
 | [Rust client](/docs/clients/rust/) | The crate `microrti-client` on crates.io. |
-| [Python client](/docs/clients/python/) | The package `microrti`: Linux wheels on its releases page, or built from source elsewhere. |
+| [Python client](/docs/clients/python/) | [`microrti` on PyPI](https://pypi.org/project/microrti/), with Linux wheels and a source distribution. |
 | [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) federates | They use the open-source Pitch FedProClient library, which works with MicroRTI. |
 | `microrti-cli` | An operator tool: list federation executions and their members, watch the traffic, send an interaction, ping the RTI. |
 
@@ -48,8 +48,8 @@ Model of clause 11. It has not been through a formal conformance test and is not
 * To run the RTI, use a prebuilt binary for macOS, Windows or Linux on x86-64 or ARM64, or build it
   with Rust 1.88 or later.
 * To write a federate in Rust: Rust 1.88 or later.
-* To write a federate in Python: Python 3.11 or later, and a Rust toolchain while the package is built
-  from source.
+* To write a federate in Python, use CPython 3.11 or later. A source build of the package requires
+  Rust 1.88 or later.
 * For the five-minute tour below: Git and Rust 1.88 or later.
 
 ## The path

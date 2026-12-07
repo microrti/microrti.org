@@ -34,40 +34,37 @@ MicroRTI, this package included, is not certified and has not been through a for
 
 ## Installation
 
-The current version is 0.3.0, built on the MicroRTI crates 0.5.0. It is not on PyPI: install it from the
-[v0.3.0 release](https://github.com/microrti/microrti-python/releases/tag/v0.3.0) on GitHub, which has
-prebuilt wheels for Linux and the source archive. You need Python 3.11 or later.
+Install [`microrti` from PyPI](https://pypi.org/project/microrti/).
 
-| System | File of the release |
+```sh
+python -m pip install microrti
+```
+
+The package requires CPython 3.11 or later, and continuous integration tests CPython 3.11 through 3.15.
+On Linux x86-64 and ARM64, pip selects a wheel for glibc 2.28 or later or musl 1.2 or later.
+The wheels use the stable ABI of CPython 3.11 and include the network client and `EmbeddedRti`.
+Installing a wheel requires no Rust toolchain, and `EmbeddedRti` runs without a separate RTI server.
+
+On Apple Silicon, pip builds the native extension from the source distribution and requires
+[Rust](https://rustup.rs/) 1.88 or later. This happens at installation for both network and embedded
+use. Intel Macs and Windows have yet to be validated for this package.
+
+The [v0.3.1 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.3.1)
+provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.3.1/SHA256SUMS).
+Version 0.3.1 updates the distribution metadata. It uses the same client code and MicroRTI 0.5.0 crates
+as 0.3.0.
+
+| System | GitHub download |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | `microrti-0.3.0-cp311-abi3-manylinux_2_28_x86_64.whl` |
-| Linux, glibc 2.28 or later, ARM64 | `microrti-0.3.0-cp311-abi3-manylinux_2_28_aarch64.whl` |
-| Linux, musl 1.2 or later (Alpine), x86-64 | `microrti-0.3.0-cp311-abi3-musllinux_1_2_x86_64.whl` |
-| Linux, musl 1.2 or later (Alpine), ARM64 | `microrti-0.3.0-cp311-abi3-musllinux_1_2_aarch64.whl` |
-| anything else, with Rust 1.88 or later | `microrti-0.3.0.tar.gz`, compiled by pip |
+| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.3.1-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-manylinux_2_28_x86_64.whl) |
+| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.3.1-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-manylinux_2_28_aarch64.whl) |
+| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.3.1-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-musllinux_1_2_x86_64.whl) |
+| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.3.1-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-musllinux_1_2_aarch64.whl) |
+| Source distribution, with Rust 1.88 or later | [`microrti-0.3.1.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1.tar.gz) |
 
-pip installs a file of the release from its URL. On Linux with glibc:
-
-```sh
-pip install "https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0-cp311-abi3-manylinux_2_28_$(uname -m).whl"
-```
-
-Elsewhere, such as on macOS:
-
-```sh
-pip install https://github.com/microrti/microrti-python/releases/download/v0.3.0/microrti-0.3.0.tar.gz
-```
-
-The compilation took about a minute on an ARM Mac. The release also has a `SHA256SUMS` file with the
-checksum of every file.
-
-The wheels are tagged for the stable ABI of CPython 3.11, so one file serves Python 3.11 and every later
-version; the package built for this page ran the tutorial under Python 3.11 and 3.14. It does not load in
-a free-threaded build of Python. To install on machines without Rust where there is no prebuilt wheel,
-build a wheel once with `pip wheel <archive or URL> -w dist` and copy the file (here
-`microrti-0.3.0-cp311-abi3-macosx_11_0_arm64.whl`) to the other machines of the same platform. The
-continuous integration of the repository builds the package on Linux and runs its tests there with
-Python 3.11 to 3.15.
+Pass a downloaded file to `python -m pip install` to install it directly. To reuse a source build,
+run `python -m pip wheel <archive or URL> -w dist` and install the resulting wheel on compatible
+machines.
 
 ## Connect to an RTI
 
@@ -567,9 +564,9 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-Version 0.3.0 of the package is built on the MicroRTI crates 0.5.0 from crates.io. For the network runs
-on this page, it reached a `microrti` server of version 0.5.0 over the standard Federate Protocol; that
-includes the chat in which a Python and a Rust federate shared a room, the scripts of
+The network demonstrations on this page used version 0.3.0 of the package with a `microrti` server of
+version 0.5.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
+federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
 TLS connection with a password of [TLS and authorisation](/docs/guides/security/).
 

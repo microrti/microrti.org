@@ -208,10 +208,10 @@ modules.
 
 ## Python
 
-The Python package has `EmbeddedRti` built in. Its constructor takes two keyword arguments, `password`
-and `tick_period` (in seconds), and it has the same `ambassador()` and `register(scheme)` methods. The
-package is not on PyPI; [Python client](/docs/clients/python/) explains how to install it. This
-script ran with version 0.3.0 of the package:
+The Python package has `EmbeddedRti` built in, including in the Linux wheels. Its constructor takes
+two keyword arguments, `password` and `tick_period` (in seconds), and it has the same `ambassador()`
+and `register(scheme)` methods. See [Python client installation](/docs/clients/python/#installation).
+The following script ran with version 0.3.0 of the package.
 
 ```python
 import microrti

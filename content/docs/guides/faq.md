@@ -226,9 +226,10 @@ their federation execution with the designator `file:Chat.xml`. See
 
 ## Is there a Python client?
 
-Yes: the package `microrti`, for Python 3.11 and later, built on the Rust client. It is not on PyPI:
-install it from its release on GitHub, which has wheels for Linux and a source archive that pip compiles
-elsewhere. See the [Python client](/docs/clients/python/).
+Yes. The [`microrti` package on PyPI](https://pypi.org/project/microrti/) supports CPython 3.11 or later.
+The Linux wheels include both the network client and `EmbeddedRti`. On Apple Silicon, pip builds the
+native extension from the source distribution with Rust 1.88 or later. See
+[Python client installation](/docs/clients/python/#installation).
 
 ## Where do the logs go?
 

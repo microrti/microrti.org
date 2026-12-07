@@ -62,7 +62,7 @@ protocol.
 | The RTI and operator tool, as binaries | [Installers and archives for macOS, Windows and Linux](/docs/start/install/). |
 | The RTI, from source | `cargo install microrti` |
 | Rust client | The crate [`microrti-client`](https://crates.io/crates/microrti-client), documented on [docs.rs](https://docs.rs/microrti-client). |
-| Python client | The package `microrti`, built on the Rust client: Linux wheels and the source archive on the [releases page of microrti-python](https://github.com/microrti/microrti-python/releases), see [Python client](/docs/clients/python/). It is not on PyPI yet. |
+| Python client | [`microrti` on PyPI](https://pypi.org/project/microrti/). See [installation and platform support](/docs/clients/python/#installation). |
 | Java and C++ federates | The standard HLA 4 Java and C++ APIs, through the open-source Pitch FedProClient library: see [Java federates](/docs/clients/java/) and [C++ federates](/docs/clients/cpp/). |
 
 Once it is installed, this starts an RTI for the federates of your own machine:
@@ -77,7 +77,7 @@ microrti --listen tcp://127.0.0.1:15164
 | --- | --- |
 | Source code | [github.com/microrti](https://github.com/microrti), the GitHub organisation of the project. The main repository is [microrti/microrti](https://github.com/microrti/microrti); the Python client is in [microrti/microrti-python](https://github.com/microrti/microrti-python). |
 | Rust crates | [crates.io/crates/microrti](https://crates.io/crates/microrti) and the `microrti-*` crates. |
-| Python packages | The PyPI organisation [`microrti`](https://pypi.org/org/microrti/) belongs to the MicroRTI project and will hold its Python packages. |
+| Python package | [`microrti` on PyPI](https://pypi.org/project/microrti/). |
 | Questions and bugs | The [issue tracker](https://github.com/microrti/microrti/issues) of the main repository. |
 
 ## Licence {anchor=false}
