@@ -71,7 +71,8 @@ IEEE 1516-2000 are refused.
 
 GitHub releases provide `microrti` and `microrti-cli` for macOS (Intel and Apple Silicon), Windows
 (x86-64 and ARM64), and Linux (x86-64 and ARM64, with glibc or statically linked with musl).
-[Install and run the RTI](/docs/start/install/) lists the installers and archives.
+[Install and run the RTI](/docs/start/install/) lists the installers and archives. The Python client
+has wheels for the same systems ([Is there a Python client?](#is-there-a-python-client)).
 
 Continuous integration runs the full workspace tests on Ubuntu 24.04 and checks that it still
 compiles with Rust 1.88. It also starts the server and checks that `microrti-cli` can reach it on
@@ -227,9 +228,9 @@ their federation execution with the designator `file:Chat.xml`. See
 ## Is there a Python client?
 
 Yes. The [`microrti` package on PyPI](https://pypi.org/project/microrti/) supports CPython 3.11 or later.
-The Linux wheels include both the network client and `EmbeddedRti`. On Apple Silicon, pip builds the
-native extension from the source distribution with Rust 1.88 or later. See
-[Python client installation](/docs/clients/python/#installation).
+It has wheels for Linux, macOS and Windows, which include both the network client and `EmbeddedRti`
+and need no Rust. On other systems, pip builds the native extension from the source distribution with
+Rust 1.88 or later. See [Python client installation](/docs/clients/python/#installation).
 
 ## Where do the logs go?
 

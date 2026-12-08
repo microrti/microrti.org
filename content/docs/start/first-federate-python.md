@@ -15,31 +15,33 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 ## What you need
 
 * CPython 3.11 or later. Check with `python3 --version`.
-* A matching Linux wheel (x86-64 or ARM64, with glibc 2.28 or later or musl 1.2 or later), or
-  [Rust](https://rustup.rs/) 1.88 or later to build the package from source. The source build has
-  been tested on Apple Silicon.
+* Linux (x86-64 or ARM64, with glibc 2.28 or later or musl 1.2 or later), macOS or Windows, where pip
+  installs a ready-made wheel. On another system, [Rust](https://rustup.rs/) 1.88 or later to build
+  the package from source.
 * For the second half, the `microrti` server. [Install and run the RTI](/docs/start/install/) explains
   how to get it on macOS, Windows or Linux.
 
 ## Install the package
 
-Create a virtual environment and install [`microrti` 0.3.1 from PyPI](https://pypi.org/project/microrti/0.3.1/).
+Create a virtual environment and install [`microrti` 0.3.2 from PyPI](https://pypi.org/project/microrti/0.3.2/).
 
 ```sh
 mkdir greetings
 cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install microrti==0.3.1
+python -m pip install microrti==0.3.2
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
 `python3` if it is recent enough).
 
-On supported Linux systems, pip selects the wheel for your architecture and C library. The wheel
-already contains `EmbeddedRti`, so the first half of this tutorial runs without a separate server.
-On Apple Silicon, pip compiles the Rust extension during installation for both network and embedded
-use. See [platform support and downloads](/docs/clients/python/#installation).
+On Windows, in PowerShell, the third and fourth lines are `py -3.11 -m venv .venv` and
+`.venv\Scripts\Activate.ps1`.
+
+pip selects the wheel for your system. The wheel already contains `EmbeddedRti`, so the first half of
+this tutorial runs without a separate server. See
+[platform support and downloads](/docs/clients/python/#installation).
 
 Check that Python finds it.
 
@@ -48,11 +50,11 @@ python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.3.1 IEEE 1516-2025
+0.3.2 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
-`. .venv/bin/activate` from the `greetings` directory first. Put the files below in that directory too.
+`. .venv/bin/activate` (`.venv\Scripts\Activate.ps1` on Windows) from the `greetings` directory first. Put the files below in that directory too.
 
 ## Describe what the federates exchange
 

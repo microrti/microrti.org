@@ -42,26 +42,31 @@ python -m pip install microrti
 ```
 
 The package requires CPython 3.11 or later, and continuous integration tests CPython 3.11 through 3.15.
-On Linux x86-64 and ARM64, pip selects a wheel for glibc 2.28 or later or musl 1.2 or later.
-The wheels use the stable ABI of CPython 3.11 and include the network client and `EmbeddedRti`.
-Installing a wheel requires no Rust toolchain, and `EmbeddedRti` runs without a separate RTI server.
+pip selects a wheel on Linux (x86-64 and ARM64, glibc 2.28 or later or musl 1.2 or later), macOS
+(Apple Silicon and Intel) and Windows (x86-64 and ARM64). The wheels use the stable ABI of CPython 3.11
+and include the network client and `EmbeddedRti`. Installing a wheel requires no Rust toolchain, and
+`EmbeddedRti` runs without a separate RTI server. Each wheel is built on a machine of its platform,
+which then runs the examples and the tests with it on the oldest and the newest CPython it has.
 
-On Apple Silicon, pip builds the native extension from the source distribution and requires
-[Rust](https://rustup.rs/) 1.88 or later. This happens at installation for both network and embedded
-use. Intel Macs and Windows have yet to be validated for this package.
+On other systems, pip builds the native extension from the source distribution and requires
+[Rust](https://rustup.rs/) 1.88 or later.
 
-The [v0.3.1 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.3.1)
-provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.3.1/SHA256SUMS).
-Version 0.3.1 updates the distribution metadata. It uses the same client code and MicroRTI 0.5.0 crates
-as 0.3.0.
+The [v0.3.2 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.3.2)
+provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.3.2/SHA256SUMS).
+Version 0.3.2 adds the macOS and Windows wheels, and on Windows gives the directory of
+`FomUrlPolicy.directory_path()` without the `\\?\` prefix. It uses the same MicroRTI 0.5.0 crates as 0.3.1.
 
 | System | GitHub download |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.3.1-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-manylinux_2_28_x86_64.whl) |
-| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.3.1-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-manylinux_2_28_aarch64.whl) |
-| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.3.1-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-musllinux_1_2_x86_64.whl) |
-| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.3.1-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1-cp311-abi3-musllinux_1_2_aarch64.whl) |
-| Source distribution, with Rust 1.88 or later | [`microrti-0.3.1.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.3.1/microrti-0.3.1.tar.gz) |
+| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.3.2-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-manylinux_2_28_x86_64.whl) |
+| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.3.2-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-manylinux_2_28_aarch64.whl) |
+| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.3.2-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-musllinux_1_2_x86_64.whl) |
+| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.3.2-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-musllinux_1_2_aarch64.whl) |
+| macOS 11 or later, Apple Silicon | [`microrti-0.3.2-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-macosx_11_0_arm64.whl) |
+| macOS 10.12 or later, Intel | [`microrti-0.3.2-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-macosx_10_12_x86_64.whl) |
+| Windows, x86-64 | [`microrti-0.3.2-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-win_amd64.whl) |
+| Windows, ARM64 | [`microrti-0.3.2-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2-cp311-abi3-win_arm64.whl) |
+| Source distribution, with Rust 1.88 or later | [`microrti-0.3.2.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.3.2/microrti-0.3.2.tar.gz) |
 
 Pass a downloaded file to `python -m pip install` to install it directly. To reuse a source build,
 run `python -m pip wheel <archive or URL> -w dist` and install the resulting wheel on compatible
