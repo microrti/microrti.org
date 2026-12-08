@@ -224,9 +224,9 @@ A federate needs three things for the RTI above: a `tls://` or `wss://` RTI addr
 | Name to check, when it is not the host of the address | `--setting TLS_SERVER_NAME=rti.example.org` | `TLS_SERVER_NAME=rti.example.org` in the additional settings |
 | Password | `--password 'correct horse'` or the environment variable `MICRORTI_PASSWORD` | `Credentials` of type `HLAplainTextPassword` given to Connect |
 
-Without trust anchors the MicroRTI clients still encrypt, but they accept any certificate. For federates
-written in Java or C++ with Pitch FedProClient, see [Java federates](/docs/clients/java/) and
-[C++ federates](/docs/clients/cpp/).
+Without trust anchors the Rust and Python clients still encrypt, but they accept any certificate. For the
+Java and C++ clients, both Pitch FedProClient, see [Java client](/docs/clients/java/) and
+[C++ client](/docs/clients/cpp/).
 
 ### microrti-cli and chat
 

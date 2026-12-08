@@ -22,8 +22,8 @@ by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 * an audit of each clause against the standard, with tests that were checked by breaking the engine on
   purpose;
 * scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four
-  transports ([Java federates](/docs/clients/java/)) and in C++ over TCP
-  ([C++ federates](/docs/clients/cpp/)). A GitHub workflow runs them every week against a server built
+  transports ([Java client](/docs/clients/java/)) and in C++ over TCP
+  ([C++ client](/docs/clients/cpp/)). A GitHub workflow runs them every week against a server built
   from the main branch;
 * the [compliance matrix](/docs/reference/compliance/), which lists every service with the tests that name
   it. It is a text search over the source tree, not a certificate.
@@ -92,9 +92,9 @@ differ a lot: measure your own federation before you size it.
 
 Yes. They all speak the Federate Protocol, and the RTI does not know in which language a federate is
 written. MicroRTI has clients in Rust and in Python (the Python client is a layer over the Rust one), and
-Java and C++ federates can use the open-source Pitch FedProClient library. A mixed federation has been
+the Java and C++ clients are the open-source Pitch FedProClient library. A mixed federation has been
 checked: a C++ federate built on Pitch FedProClient took part in the chat room of the Rust `chat`
-program, whichever started first. [Several languages in one federation](/docs/clients/#several-languages-in-one-federation)
+federate, whichever started first. [Several languages in one federation](/docs/clients/#several-languages-in-one-federation)
 shows a run with a Rust, a Java and a C++ federate.
 
 The federates must load compatible FOM modules and encode values as the FOM's data types say (IEEE
@@ -211,7 +211,7 @@ path in Python: they read the file on the federate's machine. Only `FomModule::u
 
 Pitch FedProClient, in Java and in C++, reads the file when it finds it where the federate runs and
 sends its content. When it does not find it (nor, in Java, on the class path), it passes the name on to
-the RTI. The Java federate of [Java federates](/docs/clients/java/), started in a directory without
+the RTI. The Java federate of the [Java client](/docs/clients/java/) page, started in a directory without
 `Chat.xml`, stopped with:
 
 ```text

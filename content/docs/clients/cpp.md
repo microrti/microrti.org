@@ -1,15 +1,16 @@
 ---
-title: "C++ federates"
+title: "C++ client"
+linkTitle: "C++"
 weight: 40
 description: "Build the open-source FedProClient C++ library and write an HLA 4 federate with the standard rti1516_2025 API that joins MicroRTI over plain TCP."
 ---
 
-# C++ federates
+# C++ client
 
-MicroRTI has no C++ client of its own. C++ federates use the C++ half of the open-source
-[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), which
-implements the standard HLA 4 C++ API, headers `RTI/...` and namespace `rti1516_2025`, on top of the
-Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
+The C++ client is the C++ half of the open-source
+[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
+that MicroRTI did not write. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
+`rti1516_2025`, on top of the Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
 CMake and runs it against a local `microrti`.
 
 > [!WARNING]
@@ -270,7 +271,7 @@ left; others are still in the room
 
 `alice` heard `bob`; `bob` came after `alice`'s hello and heard nothing. The `chat` example of the
 repository uses the same FOM module and federation execution name, so `hello` can talk to it, and to
-the Java federate of [Java federates](/docs/clients/java/):
+the Java federate of the [Java client](/docs/clients/java/) page:
 [Clients](/docs/clients/#several-languages-in-one-federation) shows the three in one room.
 
 ## Settings and logging
@@ -303,6 +304,6 @@ exception:
 ## Next steps
 
 * [Clients](/docs/clients/): how the other clients compare.
-* [Java federates](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
+* [Java client](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
 * [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.

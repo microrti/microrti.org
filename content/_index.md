@@ -5,7 +5,7 @@ seoTitle: "MicroRTI: open-source HLA 4 RTI (IEEE 1516-2025) and federate clients
 layout: landing
 description: >-
   MicroRTI is an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025) in Rust, with federate
-  clients for Rust and Python; Java and C++ federates also work.
+  clients for Rust and Python; Java and C++ clients also work.
 ---
 
 <div class="mrti-hero">
@@ -71,7 +71,8 @@ and their members, and monitor traffic with a time or event limit.
 | The RTI, from source | `cargo install microrti` |
 | Rust client | The crate [`microrti-client`](https://crates.io/crates/microrti-client), documented on [docs.rs](https://docs.rs/microrti-client). |
 | Python client | [`microrti` on PyPI](https://pypi.org/project/microrti/). See [installation and platform support](/docs/clients/python/#installation). |
-| Java and C++ federates | The standard HLA 4 Java and C++ APIs, through the open-source Pitch FedProClient library: see [Java federates](/docs/clients/java/) and [C++ federates](/docs/clients/cpp/). |
+| Java client | The open-source Pitch FedProClient library, for the standard HLA 4 Java API. See [Java client](/docs/clients/java/). |
+| C++ client | The open-source Pitch FedProClient library, for the standard HLA 4 C++ API. See [C++ client](/docs/clients/cpp/). |
 
 Once it is installed, this starts an RTI for the federates of your own machine:
 

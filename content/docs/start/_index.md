@@ -32,7 +32,8 @@ MicroRTI has these parts:
 | `microrti` | The RTI server, one binary. |
 | [Rust client](/docs/clients/rust/) | The crate `microrti-client` on crates.io. |
 | [Python client](/docs/clients/python/) | [`microrti` on PyPI](https://pypi.org/project/microrti/), with Linux wheels and a source distribution. |
-| [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) federates | They use the open-source Pitch FedProClient library, which works with MicroRTI. |
+| [Java client](/docs/clients/java/) | The open-source Pitch FedProClient library, which works with MicroRTI. |
+| [C++ client](/docs/clients/cpp/) | The C++ half of the same library. |
 | `microrti-cli` | An operator tool: list federation executions and their members, watch the traffic, send an interaction, ping the RTI. |
 
 The server and the clients speak the standard HLA Federate Protocol (IEEE 1516.1, clause 12.13), which

@@ -1,15 +1,16 @@
 ---
-title: "Java federates"
+title: "Java client"
+linkTitle: "Java"
 weight: 30
 description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025 API and the open-source FedProClient, and run it on MicroRTI over TCP, TLS or WebSocket."
 ---
 
-# Java federates
+# Java client
 
-MicroRTI has no Java client of its own. Java federates use the open-source
-[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), which
-implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on top of the Federate Protocol of
-IEEE 1516.1-2025. This page gets the library, writes a small federate against the standard API and runs
+The Java client is the open-source
+[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
+that MicroRTI did not write. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
+top of the Federate Protocol of IEEE 1516.1-2025. This page gets the library, writes a small federate against the standard API and runs
 it against a local `microrti`.
 
 ## What has been tested
@@ -341,6 +342,6 @@ Each of these was provoked against a local `microrti`. The exception comes out o
 ## Next steps
 
 * [Clients](/docs/clients/): how the other clients compare.
-* [C++ federates](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
+* [C++ client](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
 * [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.

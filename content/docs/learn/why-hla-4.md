@@ -69,9 +69,9 @@ into callbacks. The rules of HLA, such as who receives what, when time may advan
 attribute, are applied by the RTI alone. So a client library works with any RTI that speaks the
 protocol, and the federates of one federation can use different libraries.
 
-With MicroRTI, Java and C++ federates use Pitch FedProClient, an open-source library that MicroRTI did
-not write, against the `microrti` server ([Java federates](/docs/clients/java/),
-[C++ federates](/docs/clients/cpp/)). In the other direction, the Rust and Python clients of MicroRTI
+With MicroRTI, the Java and C++ clients are Pitch FedProClient, an open-source library that MicroRTI did
+not write, used against the `microrti` server ([Java client](/docs/clients/java/),
+[C++ client](/docs/clients/cpp/)). In the other direction, the Rust and Python clients of MicroRTI
 can join another RTI that serves the protocol
 ([questions and answers](/docs/guides/faq/#can-microrti-federates-join-another-rti)).
 
@@ -148,7 +148,7 @@ into every federate, and for C++ one for each platform and compiler. Only federa
 libraries can use it.
 
 An RTI for HLA 4 is a server that speaks a published protocol. The client libraries that exist already
-work with it, so MicroRTI serves Java and C++ federates through a library it did not write, and spends
+work with it, so MicroRTI takes its Java and C++ clients from a library it did not write, and spends
 its effort on the RTI itself.
 
 One edition also means one set of rules. The engine of MicroRTI is one deterministic state machine,

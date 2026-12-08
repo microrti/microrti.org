@@ -414,9 +414,9 @@ different sources.
 Between processes, MicroRTI's server and its Rust and Python clients speak only this protocol. The
 protocol layer is
 [`microrti-fedpro`](https://github.com/microrti/microrti/tree/main/crates/microrti-fedpro); the default
-ports are 15164 for TCP and 15165 for TLS. Federates built on the open-source Pitch FedProClient library,
-in Java and in C++, run against the `microrti` server, and a C++ federate of that library has shared the
-chat room with the Rust `chat` program ([C++ federates](/docs/clients/cpp/)).
+ports are 15164 for TCP and 15165 for TLS. The Java and C++ clients, both from the open-source Pitch FedProClient
+library, run against the `microrti` server, and a C++ federate built on it has shared the chat room with
+the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
 
 ## Next steps
 

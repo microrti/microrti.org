@@ -18,4 +18,5 @@
 
 - [Rust client](https://microrti.org/docs/clients/rust/)
 - [Python client and embedded RTI](https://microrti.org/docs/clients/python/)
-- [Java and C++ clients](https://microrti.org/docs/clients/)
+- [Java client](https://microrti.org/docs/clients/java/)
+- [C++ client](https://microrti.org/docs/clients/cpp/)

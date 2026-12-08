@@ -358,7 +358,7 @@ RTI listening on tcp://127.0.0.1:59111
 connected federates: 1
 ```
 
-Any Federate Protocol client on the same machine, such as a Python script or a Java federate, can
+Any Federate Protocol client on the same machine, such as a Python federate or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
 [Configure the RTI](/docs/guides/configure/), `save_directory` and the FOM URL settings included.
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the

@@ -19,8 +19,8 @@ and Python, and a third-party one for the standard Java and C++ APIs.
 | --- | --- | --- | --- | --- | --- |
 | Rust | `microrti-client`, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside the process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
 | Python | `microrti`, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with Linux wheels and a source distribution for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket and an embedded RTI | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
-| Java | Pitch FedProClient (open source, Apache-2.0), standard HLA 4 Java API `hla.rti1516_2025` | Maven Central (`se.pitch.oss.fedpro:fedpro-client:2.1.0`), or tag v2.1.1 built from GitHub | TCP, TLS, WebSocket, secure WebSocket | Third party; v2.1.1 passes the repository's interoperability scenarios on all four transports | [Java federates](/docs/clients/java/) |
-| C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and every week on Ubuntu 24.04 | [C++ federates](/docs/clients/cpp/) |
+| Java | Pitch FedProClient (open source, Apache-2.0), standard HLA 4 Java API `hla.rti1516_2025` | Maven Central (`se.pitch.oss.fedpro:fedpro-client:2.1.0`), or tag v2.1.1 built from GitHub | TCP, TLS, WebSocket, secure WebSocket | Third party; v2.1.1 passes the repository's interoperability scenarios on all four transports | [Java client](/docs/clients/java/) |
+| C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and every week on Ubuntu 24.04 | [C++ client](/docs/clients/cpp/) |
 
 The interoperability scenarios are in the repository:
 [`interop/pitch-fedpro`](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
@@ -34,8 +34,8 @@ repository runs both every week on Ubuntu 24.04, against a server built from the
 The RTI only sees Federate Protocol sessions and cannot tell which language a federate is written in,
 so federates written in different languages can share one federation execution. In this run, three
 federates sat in the same chat room on one `microrti`: the `chat` example of the repository (Rust,
-named `rust`), the federate of the [Java federates](/docs/clients/java/) page (named `java`) and the
-federate of the [C++ federates](/docs/clients/cpp/) page (named `cpp`). The Java and C++ federates say hello when they join;
+named `rust`), the federate of the [Java client](/docs/clients/java/) page (named `java`) and the
+federate of the [C++ client](/docs/clients/cpp/) page (named `cpp`). The Java and C++ federates say hello when they join;
 `hello from Rust` was typed into the `chat` example after both had spoken.
 
 What the Rust federate printed:

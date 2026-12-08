@@ -1,5 +1,6 @@
 ---
 title: "Python client"
+linkTitle: "Python"
 weight: 20
 description: "The microrti Python package for HLA 4 federates: services, RTI addresses and transports, callback models, data encoding, exceptions, type stubs and examples."
 ---
