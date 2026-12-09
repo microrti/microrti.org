@@ -39,17 +39,17 @@ said in the room).
 With MicroRTI, the RTI is the `microrti` server program, or an RTI that runs inside your own process.
 Federates reach it through a client library: the Rust and Python clients of this project, or any other
 client of the HLA 4 Federate Protocol, such as Pitch FedProClient for Java and C++. The diagram shows the
-chat room that the next pages use as their running example: two `chat` federates, alice and bob, and the
-monitor of `microrti-cli`.
+chat room that the next pages use as their running example: two `chat` federates, alice and bob, and
+`microrti-cli`, which is not a federate: it watches the RTI through the server's administration API.
 
 ```text
-  alice (chat, Rust)       bob (chat, Rust)       microrti-cli monitor
-          |                       |                         |
-          +------------ HLA Federate Protocol --------------+
-                                  |
-                       microrti, the RTI, running
-                       the federation execution "Chat"
-                       with the FOM module Chat.xml
+  alice (chat, Rust)       bob (chat, Rust)
+          |                       |
+          +-- HLA Federate Protocol --+
+                      |
+           microrti, the RTI, running           microrti-cli
+           the federation execution "Chat"  <-- (HTTP administration API)
+           with the FOM module Chat.xml
 ```
 
 ## A short history

@@ -483,8 +483,9 @@ let bytes = codec.encode("HLAunicodeString", &Value::string("Hello"))?;
 println!("{}", codec.decode("HLAunicodeString", &bytes)?);
 ```
 
-This prints `"Hello"`. The `monitor` and `send` commands of `microrti-cli` use the same codec to decode
-and encode values (see [Watch and operate a federation](/docs/guides/operate/)).
+This prints `"Hello"`. The administration API of the `microrti` server uses the same codec to decode the
+values that `microrti-cli federation watch` and `federation object` show (see
+[Watch and operate a federation](/docs/guides/operate/)).
 
 ## Errors
 

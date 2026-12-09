@@ -117,7 +117,7 @@ password is not sent in clear: see [TLS and authorisation](/docs/guides/security
 | Service | Clause | What it gives |
 | --- | --- | --- |
 | Send Directed Interaction, Receive Directed Interaction † | 6.14, 6.15 | An interaction addressed to one object instance, such as an order to one vehicle. It reaches only the federates that own an attribute of that instance, or that subscribed universally and know the instance (6.1.8); the others no longer receive it only to throw it away. The FOM says which interactions may be directed at which object classes (IEEE 1516.2-2025, 4.4), and federates publish and subscribe them per object class (5.6, 5.7, 5.12, 5.13). |
-| List Federation Execution Members, Report Federation Execution Members † | 4.9, 4.10 | The federates joined to a federation execution, for any connected federate, joined or not. `microrti-cli members` uses it ([operate a federation](/docs/guides/operate/)). |
+| List Federation Execution Members, Report Federation Execution Members † | 4.9, 4.10 | The federates joined to a federation execution, for any connected federate, joined or not. |
 | Federate Resigned † | 4.13 | Tells a federate that something other than its own call resigned it, for example a request of the Management Object Model, while it stays connected. |
 | Flush Queue Grant † | 8.13 | A grant of its own for Flush Queue Request. Besides the time reached, it gives an optimistic time: the one the federate would have been granted if no earlier message could still arrive. |
 | Get and Set services for the switches | 10.34 to 10.56 | A federate reads each of its switches through the federate interface, and sets its advisory switches and its service and exception reporting there too. |

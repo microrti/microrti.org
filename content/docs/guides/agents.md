@@ -1,40 +1,67 @@
 ---
 title: "Operate MicroRTI with an AI agent"
 weight: 35
-description: "Example prompts for checking a MicroRTI HLA 4 server, listing federates, and observing traffic with microrti-cli and JSON Lines."
+description: "Example prompts for an AI agent that checks a MicroRTI HLA 4 server, lists federates and observes traffic with microrti-cli and its JSON output."
 ---
 
 # Operate MicroRTI with an AI agent
 
 An agent that can run shell commands can use `microrti-cli` to inspect a running RTI. Install
-[the CLI](/docs/start/install/) in the agent's environment and give it the RTI address. The prompts
-below use the `Chat` federation execution from the [five-minute tour](/docs/start/#see-it-work-in-five-minutes).
-They assume the agent runs on the same machine as the RTI, which listens at `tcp://127.0.0.1:15164`.
+[the CLI](/docs/start/install/) in the agent's environment and give it the URL of the server's
+administration API. The prompts below use the `Chat` federation execution from the
+[five-minute tour](/docs/start/#see-it-work-in-five-minutes). They assume the agent runs on the same
+machine as the RTI, started with `--admin-listen 127.0.0.1:15170`, which is the address `microrti-cli`
+uses by default. `microrti-cli` is not a federate: whatever the agent reads, it cannot slow the
+federation down.
 
-With `--json`, commands write one JSON object per line to standard output. Check the exit status
-before interpreting the output. Status 0 means success, 1 means the command failed, and 2 means
-the command line was invalid. Diagnostics go to standard error. A successful `list` or `members`
-can have empty output when there are no results.
+With `--json`, commands print the data of the API unchanged on standard output: one JSON document, or one
+object per line for streams. Integers of 64 bits, such as sequence numbers and object instance handles,
+are strings; attribute and parameter values are objects with the bytes in `raw` and the decoded value in
+`decoded`, for example `{"text": "alice"}`. Errors go to standard error as `{"error": {"code", "message",
+"hint"}}`. The exit status says what happened: 0 success, 1 failure, 2 bad command line, 3 not found, 4
+refused (token missing or without the right role), 5 server unreachable, 6 conflict.
+
+An API that requires a token reads it from the file given with `--token-file` or from the environment
+variable `MICRORTI_TOKEN`. Give the agent the reader token unless it must act: the reader token cannot
+resign a federate or destroy anything.
+
+## Discover the tool
+
+> Run `microrti-cli describe --offline` and read the JSON it prints. It lists every command with its
+> arguments, options and help, the exit statuses and the environment variables. Use it to choose the
+> commands for the next tasks instead of guessing their options.
 
 ## Check that the RTI answers
 
-> Run `microrti-cli --rti tcp://127.0.0.1:15164 --json ping`. Report whether the RTI answered and,
-> on success, give the service round trip from `round_trip_ms`. On failure, include the exit status
-> and summarize the diagnostic.
+> Run `microrti-cli --json ping`. Report whether the API answered and, on success, the server's `name`,
+> `version` and the time in `server_ms`. On failure, include the exit status and the `hint` of the
+> error object.
 
-## List federations and their members
+## List federations and their federates
 
-> Run `microrti-cli --rti tcp://127.0.0.1:15164 --json list` and report each federation execution
-> with its logical time representation. If `Chat` is listed, run
-> `microrti-cli --rti tcp://127.0.0.1:15164 --json members Chat` and report the federate names and
-> types. Treat an empty result from a successful command as an empty list.
+> Run `microrti-cli --json federations list` and report each federation execution with its
+> `time_representation` and number of `federates`. If `Chat` is listed, run
+> `microrti-cli --json federates list Chat` and report the `name`, `type` and `host` of each federate.
+> An empty `items` list means there are none.
 
 ## Observe chat traffic for ten seconds
 
-> Run `microrti-cli --rti tcp://127.0.0.1:15164 --json monitor Chat --class Communication --seconds 10`.
-> Let the observer finish and resign. For each record whose `event` is `interaction`, report
-> `parameters.Sender` and `parameters.Message`. If the command succeeds with no interaction records,
-> report that no chat messages arrived during the observation window.
+> Run `microrti-cli --json federation watch Chat --class Communication --seconds 10`. Each line is one
+> record. For each record whose `kind` is `interaction`, report `parameters.Sender.decoded.text` and
+> `parameters.Message.decoded.text`. If the command succeeds with no interaction records, report that no
+> chat messages arrived during the observation window.
 
-`monitor` joins the federation as an observer. For more command options, output examples, and
-connection settings, see [Watch and operate a federation](/docs/guides/operate/).
+## Look for trouble
+
+> Run `microrti-cli --json events --level warn --limit 20` and group the events by `kind`. For each
+> `service_exception`, give `details.service_exception.service`, `details.service_exception.exception`
+> and the `hint` when there is one. Then, for each federate of `Chat`, run
+> `microrti-cli --json federate perf Chat <handle>` and report any federate whose `status.performance` is
+> not `ok`, with its `status.reason`.
+
+`chat` raises `FederationExecutionAlreadyExists` and `FederatesCurrentlyJoined` in normal use, when it
+tries to create a room that exists or to destroy one that others still use: an agent that reports them
+is right, but they are not faults. Actions such as `federate resign` and `federation destroy` need
+`--yes` and the admin token; leave them out of a prompt unless you want the agent to take them. For more
+commands, output examples and the format of the API, see
+[Watch and operate a federation](/docs/guides/operate/).

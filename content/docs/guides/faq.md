@@ -183,12 +183,12 @@ and can require one global password through the predefined authorizer `HLAauthor
 
 ## Why is a tool refused with Unauthorized by an RTI that has no password?
 
-Because it sent one. An RTI without authorisation refuses any credentials (12.5), and `microrti-cli`,
-`chat` and `restaurant` send a password whenever the environment variable `MICRORTI_PASSWORD` is set.
-The tools say so:
+Because it sent one. An RTI without authorisation refuses any credentials (12.5), and `chat`,
+`restaurant` and `microrti-cli ping --fedpro` send a password whenever the environment variable
+`MICRORTI_PASSWORD` is set. The tools say so:
 
 ```text
-microrti-cli: cannot connect to the RTI at wss://localhost:55255: Unauthorized: this RTI is not configured for authorization but credentials were supplied
+microrti-cli: cannot connect to the RTI at wss://localhost:62372: Unauthorized: this RTI is not configured for authorization but credentials were supplied
 hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; this RTI does not require authorization and refuses every password (IEEE 1516.1-2025, 12.5), so leave both out
 ```
 

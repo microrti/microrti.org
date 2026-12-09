@@ -57,10 +57,13 @@ protocol.
 
 ## Agent-first design {anchor=false}
 
-`microrti-cli` is designed for AI agents, scripts and people. With `--json`, it writes one JSON object
-per line to standard output and sends diagnostics to standard error. Exit codes distinguish success,
-command failure and invalid usage. Agents can check that an RTI responds, list federation executions
-and their members, and monitor traffic with a time or event limit.
+`microrti-cli` is designed for AI agents, scripts and people. It reads the server's administration API
+and never joins a federation, so it cannot slow one down. With `--json`, it prints the JSON of the API
+unchanged on standard output, with exact 64-bit integers and the attribute and parameter values decoded
+by the FOM, and sends errors to standard error. Exit codes tell success, failure, bad usage, not found,
+refused, unreachable and conflict apart, and `describe` prints every command as JSON. Agents can check
+that an RTI responds, list federation executions and their federates, read object instances and the
+event log, and follow the traffic with a time or record limit.
 [Try the example prompts](/docs/guides/agents/).
 
 ## Get it {anchor=false}

@@ -42,7 +42,7 @@ Constrained Enabled † (8.6), and off with Disable Time Constrained (8.7).
 
 | | Not constrained | Constrained |
 | --- | --- | --- |
-| Not regulating | The default. Receives everything as it arrives: the chat, the monitor of `microrti-cli`. | Follows the others without holding them back: a recorder or a display that must see events in order. |
+| Not regulating | The default. Receives everything as it arrives: the chat, the guest of the restaurant example. | Follows the others without holding them back: a recorder or a display that must see events in order. |
 | Regulating | Drives the others and waits for nobody: a scenario player or a recorded data feed. | Takes part fully, waits and is waited for: the usual case for a simulator. |
 
 A federate that is not time-constrained is granted every advance at once.
@@ -202,8 +202,8 @@ the standard defines for every RTI (12.4):
 * `HLAinteger64Time`, a 64-bit signed integer, whose smallest step is 1.
 
 A federation cannot bring a representation of its own to MicroRTI. A joining federate learns the
-representation from Join Federation Execution (in Rust, `rti.time_kind()`), and `microrti-cli list` shows
-it for every federation execution.
+representation from Join Federation Execution (in Rust, `rti.time_kind()`), and
+`microrti-cli federations list` shows it for every federation execution.
 
 Choose `HLAinteger64Time` when your model advances in fixed steps (ticks, milliseconds): comparisons are
 exact. With `HLAfloat64Time`, remember that floating-point sums round: ten steps of 0.1 do not add up to

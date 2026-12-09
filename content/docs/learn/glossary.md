@@ -1,7 +1,7 @@
 ---
 title: "Glossary"
 weight: 30
-description: "Short definitions of the HLA 4 terms (federate, FOM, GALT, lookahead, MOM...) and of the names used by MicroRTI (RID, EmbeddedRti, FedProLink, microrti-cli)."
+description: "Short definitions of the HLA 4 terms (federate, FOM, GALT, lookahead, MOM...) and of MicroRTI's own names (RID, EmbeddedRti, microrti-cli, administration API)."
 ---
 
 # Glossary
@@ -9,6 +9,13 @@ description: "Short definitions of the HLA 4 terms (federate, FOM, GALT, lookahe
 Short definitions of the terms of HLA 4 (IEEE 1516-2025) and of the names MicroRTI, an HLA 4 RTI, gives
 to its own parts, in alphabetical order. Entries marked "MicroRTI" are specific to this project; the
 others come from the standard. Most entries link to the page that explains more.
+
+Administration API (MicroRTI)
+: The HTTP interface of the `microrti` server for operators and their tools, off unless the RID or
+  `--admin-listen` turns it on. It shows the federation executions, federates, object instances with
+  their last values, logical time, sessions and an event log, streams the traffic decoded, and resigns
+  federates or destroys federation executions on request. It is not a federate. See
+  [watch and operate a federation](/docs/guides/operate/).
 
 Advisory
 : A callback with which the RTI tells a federate whether what it produces is wanted, so that it can stop
@@ -173,10 +180,13 @@ Lookahead
 
 `microrti` (MicroRTI)
 : The server program: the engine behind Federate Protocol listeners, configured by a RID file and command
-  line options. See [install and run the RTI](/docs/start/install/).
+  line options, with an administration API when you turn it on. See
+  [install and run the RTI](/docs/start/install/).
 
 `microrti-cli` (MicroRTI)
-: The operator tool: `list`, `members`, `destroy`, `monitor`, `send` and `ping`. It is in the release
+: The operator tool, a client of the administration API for people and AI agents: `server`, `health`,
+  `events`, `sessions`, `federations`, `federation` (with `watch` for the live traffic), `federates`,
+  `federate`, `ping`, `api` and `describe`. It never joins a federation execution. It is in the release
   archives and on crates.io (`cargo install microrti-cli`). See
   [watch and operate a federation](/docs/guides/operate/).
 

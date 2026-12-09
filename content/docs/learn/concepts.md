@@ -29,7 +29,7 @@ Start an RTI and two `chat` programs named `alice` and `bob` (the
 while alice joins, says one line and leaves:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:58062; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:62323; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hello bob
 * alice left
@@ -51,11 +51,12 @@ federates are joined, and List Federation Executions (4.7), answered by Report F
 (4.8).
 
 In MicroRTI, the chat creates `Chat` when it does not exist, and its last participant destroys it, hence
-"the room is closed" above. `microrti-cli list` prints the federation executions of an RTI with their
-time representation:
+"the room is closed" above. `microrti-cli federations list` prints the federation executions of an RTI
+with their time representation, read from the server's administration API:
 
 ```text
-Chat	HLAfloat64Time
+NAME  TIME            FEDERATES  CREATED_AT
+Chat  HLAfloat64Time  1          2026-12-09T23:41:33.278Z
 ```
 
 The handlers are in
@@ -81,16 +82,17 @@ If it has not done so after `rti_timeout_purge` seconds (600 by default), it is 
 others still see it in the room.
 
 One process may hold several federates: `restaurant demo` runs a waiter and a guest in the same program.
-`microrti-cli members Chat` lists who is joined, with the federate type:
+`microrti-cli federates list Chat` lists who is joined, with the federate handle the RTI gave each one
+and the federate type:
 
 ```text
-HLAfederate-2	microrti-cli
-bob	chat
+HANDLE  NAME  TYPE  HOST       SESSION           REGULATING  CONSTRAINED  JOINED_AT
+1       bob   chat  127.0.0.1  9512b0507d0a1c1d  false       false        2026-12-09T23:41:33.291Z
 ```
 
-`HLAfederate-2` is the name MicroRTI gives a federate that joins without one (here the monitor of
-`microrti-cli`, federate handle 2). The server's log uses that name too, with the federate type:
-`federate joined ... federation=Chat federate=HLAfederate-2 federate_type=microrti-cli`.
+A federate that joins without a name gets one from MicroRTI: `HLAfederate-` followed by its federate
+handle. The server's log uses the name too, with the federate type:
+`federate joined ... federation=Chat federate=bob federate_type=chat`.
 
 ## The RTI
 
@@ -248,25 +250,32 @@ name reserved first with Reserve Object Instance Name (6.2); the chat names each
 after the participant that way. Every update and interaction may carry a user-supplied tag, bytes the RTI
 passes along without reading them.
 
-`microrti-cli monitor` joins as an observer, subscribes to every class of the federation execution's FOM,
-which it reads from the RTI, and prints each callback, decoded. Started after bob and before alice, in
-the same conversation, it printed:
+`microrti-cli federation watch` shows the calls on the sending side, as the RTI accepts them, with the
+values decoded by the FOM. It reads the server's administration API and is not a federate. Started after
+bob and before alice, in the same conversation, it printed (`federate=2` is alice's federate handle):
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:58062 monitor Chat
+microrti-cli federation watch Chat
 ```
 
 ```text
-monitoring Chat: 1 object class, 1 interaction class
-discover    bob class=HLAobjectRoot.Participant federate=bob
-discover    alice class=HLAobjectRoot.Participant federate=alice
-reflect     alice class=HLAobjectRoot.Participant federate=alice Name="alice"
-interaction HLAinteractionRoot.Communication federate=alice Sender="alice" Message="hello bob"
-remove      alice class=HLAobjectRoot.Participant federate=alice
+register    object=2 name=alice class=HLAobjectRoot.Participant federate=2
+update      object=2 class=HLAobjectRoot.Participant federate=2 Name="alice"
+interaction class=HLAinteractionRoot.Communication federate=2 Message="hello bob" Sender="alice"
+delete      object=2 federate=2
 ```
 
-bob was in the room before the monitor subscribed, and the monitor still discovered him: discovery
-covers the instances that already exist. In MicroRTI the handlers are in
+bob's registration is not there: he registered before the command started, and the RTI does not keep
+the traffic. It keeps the instances, though, which is why alice discovered bob when she arrived, and why
+`microrti-cli federation objects Chat --class Participant`, run while both were in the room, listed both:
+
+```text
+HANDLE  NAME   CLASS                          REGISTERED_BY
+1       bob    HLAobjectRoot.Participant (4)  bob (1)
+2       alice  HLAobjectRoot.Participant (4)  alice (2)
+```
+
+In MicroRTI the handlers are in
 [`services/object.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/src/services/object.rs).
 
 ## Ownership
@@ -374,26 +383,26 @@ with HLA's own objects and interactions. The MIM defines its object classes unde
 RTI keeps one `HLAfederation` instance for the federation execution and one `HLAfederate` instance per
 joined federate, whose attributes give its name, type, logical time, counters and more. It also defines interactions to ask for reports, to change
 switches of a federate, and to invoke services on a federate's behalf. Any federate can subscribe to
-them, so monitoring and control tools are ordinary federates. The `HLAfederation` object also carries the
-current FDD as an XML document (attribute `HLAcurrentFDD`, 4.1.4.2): that is how `microrti-cli` learns
-the FOM of a federation execution it joins.
+them, so a monitoring or control tool can be an ordinary federate, written against the standard
+services. The `HLAfederation` object also carries the current FDD as an XML document (attribute
+`HLAcurrentFDD`, 4.1.4.2).
 
-`microrti-cli monitor --mom` subscribes to the MOM classes too. On the chat room, with bob alone in it:
+`microrti-cli` does not use the MOM: it reads the server's administration API, which is not a federate
+and does not appear in the MOM. It does list the MOM instances, which the RTI registers itself. On the
+chat room, with bob alone in it:
 
 ```sh
-microrti-cli --rti tcp://127.0.0.1:58062 monitor Chat --mom --seconds 2
+microrti-cli federation objects Chat --registered-by rti
 ```
 
 ```text
-monitoring Chat: 5 object classes, 94 interaction classes
-discover    HLAmanager-federate-1 class=HLAobjectRoot.HLAmanager.HLAfederate federate=federate 00000000
-discover    HLAmanager-federate-2 class=HLAobjectRoot.HLAmanager.HLAfederate federate=federate 00000000
-discover    HLAmanager-federation class=HLAobjectRoot.HLAmanager.HLAfederation federate=federate 00000000
-discover    bob class=HLAobjectRoot.Participant federate=bob
+HANDLE               NAME                   CLASS                                       REGISTERED_BY
+9223372036854775808  HLAmanager-federation  HLAobjectRoot.HLAmanager.HLAfederation (3)  rti
+9223372036854775809  HLAmanager-federate-1  HLAobjectRoot.HLAmanager.HLAfederate (2)    rti
 ```
 
-There is one `HLAfederate` instance for bob and one for the monitor itself. The producing federate
-`00000000` is how MicroRTI marks what the RTI sends. The MOM lives in
+There is one `HLAfederation` instance and one `HLAfederate` instance, for bob. MicroRTI numbers the
+instances of the MOM from 2^63 up, apart from those of the federates. The MOM lives in
 [`src/mom`](https://github.com/microrti/microrti/tree/main/crates/microrti-engine/src/mom) of the engine;
 the choices made where clause 11 leaves room are listed in the
 [engine README](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/README.md).
@@ -422,5 +431,5 @@ the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
 
 * [Logical time, explained](/docs/learn/time/), with a worked example
 * [Your first federate in Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/)
-* [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli`
+* [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli` and the administration API
 * [Glossary](/docs/learn/glossary/)

@@ -360,7 +360,10 @@ connected federates: 1
 
 Any Federate Protocol client on the same machine, such as a Python federate or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
-[Configure the RTI](/docs/guides/configure/), `save_directory` and the FOM URL settings included.
+[Configure the RTI](/docs/guides/configure/), `save_directory` and the FOM URL settings included. Its
+field `admin` is the `[admin]` table: with a `listen` address, the server also serves the administration
+API, and `RunningServer::admin_endpoint` gives its URL for `microrti-cli`. An `EmbeddedRti` has no
+administration API.
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the
 default, `None` or `Directory(path)`), and added `fom_url_timeout` and `fom_url_root_certificates` to
 `ServerSettings` and to `Rid`: code that builds either with a struct literal, without
