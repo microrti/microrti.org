@@ -162,6 +162,13 @@
   margin-bottom: var(--space-8);
 }
 
+/* On a small screen the button is in the header; the right-hand column becomes a panel below it. */
+@media screen and (max-width: 56rem) {
+  .mrti-toc-tools {
+    display: none;
+  }
+}
+
 /* Home page header: the button on the line of the links. The theme puts a margin under the list of links,
    which would centre the button lower; the margin goes under the whole bar instead. */
 .mrti-landing-nav {

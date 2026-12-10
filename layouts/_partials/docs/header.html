@@ -1,4 +1,5 @@
-{{- /* The theme's mobile header (themes/hugo-book/layouts/_partials/docs/header.html) with the colour theme button beside the table of contents. */ -}}
+{{- /* The theme's mobile header (themes/hugo-book/layouts/_partials/docs/header.html) with the colour
+  theme button beside the table of contents, whose icon is left out of a page that has no entry in it. */ -}}
 <div class="flex align-center justify-between gap">
   <input type="checkbox" class="toggle" id="menu-control" />
   <label for="menu-control" aria-label="{{ partial "docs/text/i18n" "Menu" }}">
@@ -9,7 +10,7 @@
 
   <div class="flex align-center gap">
   {{ partial "theme-toggle" . }}
-  {{ if .Param "BookToC" | default true }}
+  {{ if and (.Param "BookToC" | default true) (strings.Contains .TableOfContents "<li") }}
   <input type="checkbox" class="toggle" id="toc-control" />
   <label for="toc-control" aria-label="{{ partial "docs/text/i18n" "Table of Contents" }}">
     <svg class="book-icon">{{ partial "docs/icon" "toc" }}</svg>
