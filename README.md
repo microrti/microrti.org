@@ -21,6 +21,10 @@ to get the OpenAPI document of its administration API (`/docs/reference/admin-ap
 local build does not have); it also runs once a day, to pick up
 a new release, and can be started by hand (Actions, "Site", "Run workflow") with another tag or branch.
 
+Before it deploys, `.github/check-site.py` checks the pages that were built, and stops on one that Hugo
+declares an article or gives a date, or that has no title of its own or no description. The dates of the
+pages are in `sitemap.xml` only.
+
 ## Working on the site
 
 ```sh
