@@ -71,6 +71,29 @@ jobs:
           sparse-checkout: docs
           persist-credentials: false
 
+      # The OpenAPI document of the administration API, as the server of that release gives it. A branch has
+      # no release: it gets the document of the latest one.
+      - name: Get the OpenAPI document from the server
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ steps.upstream.outputs.ref }}
+        run: |
+          name=microrti-x86_64-unknown-linux-gnu
+          out="$PWD/microrti.org/static/docs/reference/admin-api"
+          mkdir -p "$out" "$RUNNER_TEMP/server"
+          cd "$RUNNER_TEMP/server"
+          gh release view "$REF" --repo microrti/microrti > /dev/null 2>&1 || REF=
+          gh release download ${REF:+"$REF"} --repo microrti/microrti --pattern "$name.tar.gz*"
+          sha256sum -c "$name.tar.gz.sha256"
+          tar -xzf "$name.tar.gz"
+          "./$name/microrti" --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 &
+          server=$!
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 \
+            -o "$out/openapi.json" http://127.0.0.1:15170/v1/openapi.json
+          kill "$server"
+          jq -e '.openapi and (.paths | length > 0)' "$out/openapi.json"
+          jq -r '"OpenAPI document of MicroRTI \(.info["x-server-version"])"' "$out/openapi.json" >> "$GITHUB_STEP_SUMMARY"
+
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

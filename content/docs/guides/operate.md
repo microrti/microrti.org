@@ -605,9 +605,38 @@ microrti-cli api GET /v1/federations
 }
 ```
 
-Any HTTP client can do the same; `GET /v1/openapi.json` describes every operation, and the repository has
-the [reference of the API](/docs/reference/admin-api/).
-[Operate MicroRTI with an AI agent](/docs/guides/agents/) has prompts that use these commands.
+Any HTTP client can do the same: the [reference of the API](/docs/reference/admin-api/) describes every
+operation. [Operate MicroRTI with an AI agent](/docs/guides/agents/) has prompts that use these commands.
+
+### The OpenAPI document
+
+An OpenAPI 3.1 document describes the whole API for programs, with the role each operation needs
+(`x-role`) and the JSON Schema of every body. This site has
+[the one of the latest release](https://microrti.org/docs/reference/admin-api/openapi.json). Every server
+gives its own:
+
+```sh
+curl -fsS http://127.0.0.1:15170/v1/openapi.json -o openapi.json
+```
+
+If the API has tokens, the reader token is enough. Add `-H "Authorization: Bearer $MICRORTI_TOKEN"`, or
+let `microrti-cli` send it:
+
+```sh
+microrti-cli api GET /v1/openapi.json > openapi.json
+```
+
+Client generators read this document. For example,
+[openapi-python-client](https://github.com/openapi-generators/openapi-python-client) writes a typed
+Python client of the API:
+
+```sh
+pipx run openapi-python-client generate --path openapi.json
+```
+
+This client reads the JSON resources. The generator warns that it leaves out the answer of the operation
+that returns a FOM module as XML. For the live streams, use `microrti-cli` or a library that reads
+Server-Sent Events.
 
 ## The server's log
 

@@ -12,6 +12,8 @@
 
 - [Use microrti-cli with an AI agent](https://microrti.org/docs/guides/agents/)
 - [CLI commands and JSON output examples](https://microrti.org/docs/guides/operate/)
+- [Administration API reference](https://microrti.org/docs/reference/admin-api/)
+- [OpenAPI document of the administration API](https://microrti.org/docs/reference/admin-api/openapi.json)
 - [Configure the RTI and validate a configuration file](https://microrti.org/docs/guides/configure/)
 
 ## Federate clients

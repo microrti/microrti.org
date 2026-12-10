@@ -16,7 +16,9 @@ published on GitHub Pages.
 ## Publishing
 
 `.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages on every push to `main`. It
-takes the documentation from the latest release of microrti/microrti; it also runs once a day, to pick up
+takes the documentation from the latest release of microrti/microrti, and starts the server of that release
+to get the OpenAPI document of its administration API (`/docs/reference/admin-api/openapi.json`, which a
+local build does not have); it also runs once a day, to pick up
 a new release, and can be started by hand (Actions, "Site", "Run workflow") with another tag or branch.
 
 ## Working on the site

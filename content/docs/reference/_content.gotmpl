@@ -1,7 +1,8 @@
 {{- /*
   The documentation pages, taken from a checkout of microrti/microrti next to this repository: the module
   mounts of hugo.toml expose its README.md and docs/ as assets/upstream/. Each page records the file it
-  comes from in the parameter `upstream`, used by the link render hook and the source note.
+  comes from in the parameter `upstream`, used by the link render hook and the source note. A `note` goes
+  below the title; its links are HTML, which the link render hook leaves alone.
 */ -}}
 {{- $pages := slice
   (dict "file" "README.md" "path" "overview" "title" "Overview" "weight" 10
@@ -9,6 +10,7 @@
   (dict "file" "docs/ARCHITECTURE.md" "path" "architecture" "title" "Architecture" "weight" 20
     "description" "How the crates of MicroRTI fit together: the protobuf service contract, the deterministic engine, the Federate Protocol, the client, the server, with diagrams.")
   (dict "file" "docs/ADMIN-API.md" "path" "admin-api" "title" "Administration API" "weight" 25
+    "note" "For programs, the same API is described by its <a href=\"openapi.json\">OpenAPI document</a>; see <a href=\"/docs/guides/operate/#the-openapi-document\">how to use it</a>."
     "description" "The HTTP administration API of the MicroRTI server, which microrti-cli reads: ProtoJSON conventions, tokens and roles, errors, every resource, stream and action, with examples.")
   (dict "file" "docs/COMPLIANCE.md" "path" "compliance" "title" "Compliance matrix" "weight" 30
     "description" "Every service of IEEE 1516.1-2025 in MicroRTI, with its implementation status and the tests that name it: a text search over the source tree, not a certificate.")
@@ -20,6 +22,9 @@
   {{- with resources.Get (printf "upstream/%s" .file) -}}
     {{- /* The README opens with the logo in HTML, at a path that only exists on GitHub. */ -}}
     {{- $markdown := replaceRE `(?s)\A<p align="center">.*?</p>\s*` "" .Content -}}
+    {{- with $page.note -}}
+      {{- $markdown = replaceRE `\A(# [^\n]+\n)` (printf "$1\n> [!NOTE]\n> %s\n" .) $markdown -}}
+    {{- end -}}
     {{- $.AddPage (dict
       "path" $page.path
       "title" $page.title

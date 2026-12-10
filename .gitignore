@@ -2,3 +2,4 @@
 /public/
 /resources/_gen/
 .hugo_build.lock
+/static/docs/reference/admin-api/openapi.json
