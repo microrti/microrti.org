@@ -1,7 +1,8 @@
 ---
 title: "The concepts of HLA, one by one"
+seoTitle: "HLA concepts: federate, federation, RTI, FOM | MicroRTI"
 weight: 10
-description: "Each HLA concept in plain words: what it is, why you would use it, the IEEE 1516.1-2025 services involved and where MicroRTI implements it, on one chat example."
+description: "Each concept of HLA in plain words, on one chat example: federation, federate, RTI, callbacks, FOM modules, objects, interactions, ownership, DDM, MOM."
 ---
 
 # The concepts of HLA, one by one
@@ -418,7 +419,8 @@ HLA 4 defines a standard protocol for that link, the Federate Protocol (12.13). 
 callbacks are protobuf messages (Annex D), carried by a session layer with heartbeats and resume after a
 network fault, over TCP, TLS, WebSocket or secure WebSocket. Any program that speaks it can be a
 federate, in any language that has a client library, and the RTI and the client library can come from
-different sources.
+different sources. [Why HLA 4](/docs/learn/why-hla-4/) describes the layers of the protocol and what else
+the 2025 edition changes.
 
 Between processes, MicroRTI's server and its Rust and Python clients speak only this protocol. The
 protocol layer is

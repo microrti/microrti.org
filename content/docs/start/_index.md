@@ -1,14 +1,16 @@
 ---
 title: "Getting started"
+seoTitle: "HLA RTI tutorial: run your first federation | MicroRTI"
 weight: 10
-description: "Start with MicroRTI, an open-source HLA 4 RTI in Rust: what it gives you, what you need, and two chat federates talking on your machine in five minutes."
+description: "A first HLA 4 federation on your own machine: start the open-source MicroRTI server, join it with two chat federates and watch their traffic."
 ---
 
 # Getting started
 
 MicroRTI is an open-source implementation of HLA 4, the High Level Architecture for distributed
 simulation (IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025), written in Rust. This section takes you
-from nothing to a running federation. It assumes no previous HLA experience.
+from nothing to a running federation. It assumes no previous HLA experience. If you come from HLA
+Evolved, [Why HLA 4](/docs/learn/why-hla-4/) says what the 2025 edition changes.
 
 ## HLA in brief
 
@@ -16,7 +18,7 @@ In HLA, a simulation is split into separate programs called **federates**: a veh
 scenario controller, a data logger. Federates do not talk to each other directly. Each one connects to
 the **Run-Time Infrastructure** (RTI) and joins a **federation execution**, one named run of the
 simulation. It then declares what it publishes and what it wants to receive. The RTI routes the data
-and, when the federates ask for it, keeps their logical clocks in step.
+and, when the federates ask for it, keeps their [logical clocks](/docs/learn/time/) in step.
 
 The kinds of data the federates exchange are described in a **FOM** (Federation Object Model), an XML
 file shared by the federation; a FOM can be split into several files, the FOM modules.
@@ -241,3 +243,4 @@ check.
 * [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli` and the administration
   API.
 * [An RTI inside your process](/docs/guides/embedded/): how the restaurant demo runs without a server.
+* [Questions and answers](/docs/guides/faq/): HLA versions, platforms, speed, licence.

@@ -1,5 +1,6 @@
 ---
 title: "Speed and footprint"
+seoTitle: "HLA RTI performance: latency, throughput, memory | MicroRTI"
 weight: 45
 description: "Measured figures for the MicroRTI 0.5.0 HLA 4 RTI: memory, start time, latency, throughput, logical time steps per second, and the conditions of the tests."
 ---

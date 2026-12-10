@@ -1,5 +1,6 @@
 ---
 title: "Questions and answers"
+seoTitle: "MicroRTI FAQ: HLA versions, licence, platforms, speed"
 weight: 50
 description: "Short answers about MicroRTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, save and restore, MOM, logs."
 ---
@@ -15,7 +16,7 @@ written in Rust, and its federate clients. If yours is not here,
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
 by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
-* about 1 800 tests that drive the engine through its public API and the server over TCP and WebSocket;
+* more than 2 000 tests that drive the engine through its public API and the server over TCP and WebSocket;
 * among them, campaigns of generated hostile input: broken Federate Protocol streams, service requests
   built from the protobuf schema, damaged FOM modules, encoded values and save files, none of which may
   make MicroRTI panic or wait without end;
@@ -264,4 +265,5 @@ Open an issue in the [issue tracker on GitHub](https://github.com/microrti/micro
 questions too: the repository has no discussion board. Give the version (`microrti --version`), the
 effective settings (`microrti check-config` with your RID file), the log at `debug` level around the
 problem, the FOM modules, and the smallest federate that shows it, with the client library and its
-version. A bug in Pitch FedProClient belongs to its own repository.
+version. A bug in Pitch FedProClient belongs to its own repository. To change the code yourself, read
+[the rules for contributors](/docs/reference/contributing/).

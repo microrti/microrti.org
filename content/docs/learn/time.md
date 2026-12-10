@@ -1,5 +1,6 @@
 ---
 title: "Logical time, explained"
+seoTitle: "HLA time management: lookahead, GALT, time advance | MicroRTI"
 weight: 20
 description: "HLA time management in plain words: regulating and constrained federates, lookahead, timestamp order, time advance, GALT, and a two-federate run on MicroRTI."
 ---
@@ -245,9 +246,12 @@ ask to advance first.
 
 The full reasoning, with clause references, is section 10 of the
 [architecture page](/docs/reference/architecture/#10-reproducibility).
+[Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/) shows what repeatable runs are
+good for.
 
 ## Next steps
 
 * [The concepts of HLA, one by one](/docs/learn/concepts/)
 * [Your first federate in Rust](/docs/start/first-federate-rust/)
+* [A time-managed federate in Python](/docs/clients/python/#time_managementpy)
 * [Glossary](/docs/learn/glossary/)

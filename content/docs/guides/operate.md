@@ -1,7 +1,8 @@
 ---
 title: "Watch and operate a federation"
+seoTitle: "Monitor an HLA federation with microrti-cli | MicroRTI"
 weight: 30
-description: "Turn on the administration API of the MicroRTI HLA 4 RTI and use microrti-cli to list federates, watch decoded traffic, read events and act."
+description: "Watch a running HLA federation with microrti-cli and the MicroRTI administration API: list federates, read decoded traffic and events, resign a federate."
 ---
 
 # Watch and operate a federation

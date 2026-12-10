@@ -1,7 +1,8 @@
 ---
 title: "Monte-Carlo runs and designs of experiments"
+seoTitle: "Monte-Carlo simulation with an HLA federation | MicroRTI"
 weight: 25
-description: "Running an HLA federation many times, as fast as possible and with the same results each run: what has been published, what it asks of an RTI, and what MicroRTI offers."
+description: "Running an HLA federation many times, as fast as possible and with the same results: what has been published, what it asks of an RTI, what MicroRTI offers."
 ---
 
 # Monte-Carlo runs and designs of experiments

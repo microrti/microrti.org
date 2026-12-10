@@ -1,5 +1,6 @@
 ---
 title: "Configure the RTI"
+seoTitle: "HLA RTI configuration: RID file and options | MicroRTI"
 weight: 10
 description: "Every setting of the MicroRTI HLA 4 RTI: the TOML RID file, command line options, listeners, timeouts, saves, logs, the administration API and check-config."
 ---
@@ -696,8 +697,9 @@ one, as `# federation_passwords: set for Lunch (not shown)`.
 ### Administration API
 
 The `[admin]` table configures the HTTP administration API that `microrti-cli` reads
-([watch and operate a federation](/docs/guides/operate/)). It is off until `listen` is set: no port is
-opened and nothing is recorded. The plain key `name`, `"microrti"` by default, is the name the API shows
+([watch and operate a federation](/docs/guides/operate/); every operation is in the
+[reference of the API](/docs/reference/admin-api/)). It is off until `listen` is set: no port is opened
+and nothing is recorded. The plain key `name`, `"microrti"` by default, is the name the API shows
 for this RTI, to tell several apart.
 
 | Key | Default | Meaning |

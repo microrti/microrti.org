@@ -1,7 +1,8 @@
 ---
 title: Reference
+seoTitle: "MicroRTI reference: API, architecture, compliance"
 weight: 90
-description: "Reference pages from the MicroRTI repository: the README, the architecture of the crates, the administration API, the IEEE 1516.1-2025 compliance matrix and the rules for contributors."
+description: "Reference pages of MicroRTI, the HLA 4 RTI: README, architecture, administration API, IEEE 1516.1-2025 compliance matrix and rules for contributors."
 ---
 
 # Reference

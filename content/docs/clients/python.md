@@ -1,8 +1,9 @@
 ---
 title: "Python client"
 linkTitle: "Python"
+seoTitle: "HLA 4 Python client: the microrti package | MicroRTI"
 weight: 20
-description: "The microrti Python package for HLA 4 federates: services, RTI addresses and transports, callback models, data encoding, exceptions, type stubs and examples."
+description: "Reference for microrti, the Python package for HLA 4 federates (pip install microrti): connecting to an RTI, callbacks, data encoding, exceptions, examples."
 ---
 
 # Python client
@@ -15,7 +16,8 @@ inside your process. The source, the issue tracker and the examples are at
 License 2.0.
 
 If you have not used it yet, [Your first federate in Python](/docs/start/first-federate-python/) walks
-through installation and two working federates. This page is the reference that follows it.
+through installation and two working federates. This page is the reference that follows it;
+[The concepts of HLA, one by one](/docs/learn/concepts/) explains the terms it uses.
 
 ## What the package covers
 

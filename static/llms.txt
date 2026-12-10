@@ -1,24 +1,56 @@
 # MicroRTI
 
-> MicroRTI provides an open-source HLA 4 Run-Time Infrastructure and federate clients for
-> distributed simulation. The microrti-cli operator tool supports JSON Lines for scripts and agents.
+> MicroRTI is an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025) for distributed simulation,
+> written in Rust, with federate clients for Rust and Python; Java and C++ clients also work. The
+> microrti-cli operator tool prints JSON for scripts and AI agents.
+
+MicroRTI implements HLA 4 only, not HLA Evolved (IEEE 1516-2010) or older. It has not been through a formal
+conformance test and is not certified. The server and the clients speak the standard HLA Federate Protocol
+over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Licence: Apache 2.0.
 
 ## Getting started
 
-- [Install the RTI and operator CLI](https://microrti.org/docs/start/install/)
-- [Run an example federation in five minutes](https://microrti.org/docs/start/#see-it-work-in-five-minutes)
+- [Getting started](https://microrti.org/docs/start/): what MicroRTI has, and a federation of two chat federates in five minutes
+- [Install and run the RTI](https://microrti.org/docs/start/install/): installers, archives and Cargo on macOS, Windows and Linux
+- [Your first federate in Rust](https://microrti.org/docs/start/first-federate-rust/): tutorial with the crate microrti-client
+- [Your first federate in Python](https://microrti.org/docs/start/first-federate-python/): tutorial with the package microrti from PyPI
 
-## Operations
+## Learn HLA
 
-- [Use microrti-cli with an AI agent](https://microrti.org/docs/guides/agents/)
-- [CLI commands and JSON output examples](https://microrti.org/docs/guides/operate/)
-- [Administration API reference](https://microrti.org/docs/reference/admin-api/)
-- [OpenAPI document of the administration API](https://microrti.org/docs/reference/admin-api/openapi.json)
-- [Configure the RTI and validate a configuration file](https://microrti.org/docs/guides/configure/)
+- [HLA in plain words](https://microrti.org/docs/learn/): what the High Level Architecture is for, with a short history
+- [Why HLA 4](https://microrti.org/docs/learn/why-hla-4/): what IEEE 1516-2025 changes from HLA Evolved
+- [The concepts of HLA, one by one](https://microrti.org/docs/learn/concepts/): federates, FOM modules, objects, interactions, ownership, regions, the Management Object Model
+- [Logical time, explained](https://microrti.org/docs/learn/time/): time management, lookahead, GALT, and the rules for repeatable runs
+- [Monte-Carlo runs and designs of experiments](https://microrti.org/docs/learn/monte-carlo/): running a federation many times
+- [Glossary](https://microrti.org/docs/learn/glossary/): HLA terms and the names MicroRTI uses
 
 ## Federate clients
 
-- [Rust client](https://microrti.org/docs/clients/rust/)
-- [Python client and embedded RTI](https://microrti.org/docs/clients/python/)
-- [Java client](https://microrti.org/docs/clients/java/)
-- [C++ client](https://microrti.org/docs/clients/cpp/)
+- [Clients](https://microrti.org/docs/clients/): the four clients compared, and several languages in one federation
+- [Rust client](https://microrti.org/docs/clients/rust/): reference of microrti-client
+- [Python client](https://microrti.org/docs/clients/python/): reference of the package microrti
+- [Java client](https://microrti.org/docs/clients/java/): the standard API hla.rti1516_2025, with the open-source FedProClient
+- [C++ client](https://microrti.org/docs/clients/cpp/): the standard API rti1516_2025, with the open-source FedProClient
+
+## Operations
+
+- [Configure the RTI](https://microrti.org/docs/guides/configure/): every setting of the RID file and the command line, and check-config
+- [TLS and authorisation](https://microrti.org/docs/guides/security/): certificates, passwords, tokens
+- [Watch and operate a federation](https://microrti.org/docs/guides/operate/): microrti-cli commands and JSON output examples
+- [Operate MicroRTI with an AI agent](https://microrti.org/docs/guides/agents/): example prompts
+- [An RTI inside your process](https://microrti.org/docs/guides/embedded/): EmbeddedRti in Rust and Python, without a server
+- [Speed and footprint](https://microrti.org/docs/guides/performance/): measured figures and the conditions of the tests
+- [Questions and answers](https://microrti.org/docs/guides/faq/): certification, HLA versions, platforms, licence, limits
+
+## Reference
+
+- [Administration API](https://microrti.org/docs/reference/admin-api/): the HTTP API that microrti-cli reads
+- [OpenAPI document of the administration API](https://microrti.org/docs/reference/admin-api/openapi.json)
+- [Compliance matrix](https://microrti.org/docs/reference/compliance/): every service of IEEE 1516.1-2025 and the tests that name it
+- [Architecture](https://microrti.org/docs/reference/architecture/): the crates and how they fit together
+- [Rust API of microrti-client on docs.rs](https://docs.rs/microrti-client)
+
+## Optional
+
+- [Overview](https://microrti.org/docs/reference/overview/): the README of the repository
+- [Contributing](https://microrti.org/docs/reference/contributing/): the rules of the repository

@@ -1,13 +1,14 @@
 ---
 title: "Java client"
 linkTitle: "Java"
+seoTitle: "HLA 4 Java client: hla.rti1516_2025 example | MicroRTI"
 weight: 30
 description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025 API and the open-source FedProClient, and run it on MicroRTI over TCP, TLS or WebSocket."
 ---
 
 # Java client
 
-The Java client is the open-source
+The Java client for HLA 4 federates on MicroRTI is the open-source
 [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
 that MicroRTI did not write. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
 top of the Federate Protocol of IEEE 1516.1-2025. This page gets the library, writes a small federate against the standard API and runs
@@ -345,3 +346,4 @@ Each of these was provoked against a local `microrti`. The exception comes out o
 * [C++ client](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
 * [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
+* [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.

@@ -1,5 +1,6 @@
 ---
 title: "TLS and authorisation"
+seoTitle: "HLA RTI security: TLS, passwords and tokens | MicroRTI"
 weight: 20
 description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with TLS, require a password to connect, and protect the administration API with tokens."
 ---
@@ -497,7 +498,7 @@ With `MICRORTI_PASSWORD='lunch password'`, `chat --federation Lunch` joins.
 
 ## Protect the administration API
 
-The administration API, which `microrti-cli` reads, is off unless the RID has `listen` in its `[admin]`
+The [administration API](/docs/reference/admin-api/), which `microrti-cli` reads, is off unless the RID has `listen` in its `[admin]`
 table, or the RTI gets `--admin-listen`. It shows everything that goes through the RTI, values included,
 and lets whoever holds the right token resign federates, destroy federation executions and stop the
 server. Without a token, the RTI accepts it only on a loopback address, where every caller may do all of
