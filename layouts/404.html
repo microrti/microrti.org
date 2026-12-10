@@ -1,0 +1,76 @@
+{{- /*
+  The theme's page for an address that does not exist (themes/hugo-book/layouts/404.html), with a head of
+  its own: search engines are asked not to index it, and it has no canonical address and no card.
+*/ -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ partial "docs/html-head-title" . }}</title>
+  {{ partial "docs/html-head-favicon" . }}
+  {{ partial "docs/html-head-styles" . }}
+  {{ partial "docs/inject/head" . }}
+  <style>
+    .not-found {
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .not-found h1 {
+      font-size: 10vmin;
+      font-weight: lighter;
+      cursor: default;
+    }
+
+    .not-found h1 span {
+      display: inline-block;
+      transition: transform .2s ease-out, opacity .2s ease-out;
+    }
+
+    .not-found h1:hover span {
+      transition-duration: 1s;
+      transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--rotate-end));
+      opacity: 0;
+    }
+
+    .not-found h1:hover span:nth-child(1) {
+      --drift-x: -1em;
+      --drift-y: 1em;
+      --rotate-end: -90deg;
+    }
+
+    .not-found h1:hover span:nth-child(2) {
+      --drift-x: -1em;
+      --drift-y: -2em;
+      --rotate-end: 45deg;
+    }
+
+    .not-found h1:hover span:nth-child(3) {
+      --drift-x: 3em;
+      --drift-y: 1em;
+      --rotate-end: 120deg;
+    }
+  </style>
+</head>
+
+<body class="not-found flex justify-center align-center">
+  <main class="text-center">
+    <h1>
+      <span>Page</span>
+      <span>Not</span>
+      <span>Found</span>
+    </h1>
+    <h3>
+      <a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    </h3>
+  </main>
+
+  {{ partial "docs/inject/body" . }}
+</body>
+
+</html>
