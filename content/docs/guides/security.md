@@ -571,8 +571,10 @@ machine included. With authorisation off, the default, such a page could create 
 executions, read and send data, and have the RTI read FOM modules by URL. So the `ws` and `wss` listeners
 look at the `Origin` header that a browser puts in the WebSocket handshake, and refuse the handshake with
 `403 Forbidden` when the origin is not in `websocket_allowed_origins`. A handshake without `Origin` is
-accepted as before: the Rust and Python clients of MicroRTI send none. A client library that does send
-one needs its origin listed like a browser page.
+accepted as before: the Rust and Python clients of MicroRTI send none, and neither does the Java
+FedProClient, which passes the interoperability scenarios over `ws` and `wss` with the list empty (its
+C++ half has no WebSocket transport). A client library that does send one needs its origin listed like a
+browser page.
 
 The list is empty by default, so no web page can connect. A federate that runs in a browser page needs
 its origin listed, `scheme://host[:port]` as the browser sends it:

@@ -219,7 +219,7 @@ One line per federation execution: its name, its logical time representation, th
 federates and when it was created. With `--json`:
 
 ```text
-{"items":[{"name":"Chat","time_representation":"HLAfloat64Time","federates":2,"created_at":"2026-12-09T23:38:19.916Z","created_by":{"session":"358acdad28abec8f","host":"127.0.0.1"}}],"next_cursor":null,"total":1}
+{"items":[{"name":"Chat","time_representation":"HLAfloat64Time","federates":2,"created_at":"2026-12-09T23:38:19.916Z","created_by":{"session":"358acdad28abec8f","host":"127.0.0.1"}}],"total":1}
 ```
 
 An RTI with none prints `no federation executions` and exits with 0.
@@ -241,7 +241,7 @@ session and whether it is time-regulating or time-constrained. `microrti-cli` it
 since it never joins. With `--json`:
 
 ```text
-{"items":[{"handle":1,"name":"alice","type":"chat","host":"127.0.0.1","session":"358acdad28abec8f","joined_at":"2026-12-09T23:38:19.928Z","regulating":false,"constrained":false},{"handle":2,"name":"bob","type":"chat","host":"127.0.0.1","session":"6156d681003db5d7","joined_at":"2026-12-09T23:38:21.577Z","regulating":false,"constrained":false}],"next_cursor":null,"total":2}
+{"items":[{"handle":1,"name":"alice","type":"chat","host":"127.0.0.1","session":"358acdad28abec8f","joined_at":"2026-12-09T23:38:19.928Z","regulating":false,"constrained":false},{"handle":2,"name":"bob","type":"chat","host":"127.0.0.1","session":"6156d681003db5d7","joined_at":"2026-12-09T23:38:21.577Z","regulating":false,"constrained":false}],"total":2}
 ```
 
 A name that does not exist is an error, with exit status 3:
@@ -575,8 +575,9 @@ for any reader:
   `{"text": "alice"}`, `{"boolean": true}`, `{"int32": 7}`, `{"int64": "7"}`, `{"enumerator": ...}`,
   `{"record": ...}`. The FOM data type decides the member, never the number: an `HLAinteger64BE` that
   holds 7 is `{"int64": "7"}`;
-* in the answers of the API, a field without a value is left out rather than written as `null`. The
-  lists that `microrti-cli` assembles from several pages end with `"next_cursor":null`.
+* in the answers of the API, a field without a value is left out rather than written as `null`. A list
+  that `microrti-cli` assembles from several pages has no `next_cursor` either, like the last page of the
+  API.
 
 Errors go to the standard error as the error object of the API, with the same exit statuses:
 

@@ -252,7 +252,7 @@ Port 0 lets the system pick a free port. The server prints the address it got on
 in the `listening on` line, and its log on the standard error:
 
 ```text
-2026-12-02T21:05:32.215971Z  INFO microrti: microrti starting version="0.5.0"
+2026-12-02T21:05:32.215971Z  INFO microrti: microrti starting version="0.6.0"
 2026-12-02T21:05:32.218977Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
 2026-12-02T21:05:32.219182Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
 2026-12-02T21:05:32.221680Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:59144 transport=tcp

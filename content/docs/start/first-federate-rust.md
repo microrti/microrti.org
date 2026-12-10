@@ -36,14 +36,14 @@ greetings, two seconds apart, and prints the greetings it receives from the othe
 ```sh
 cargo new hello-federate
 cd hello-federate
-cargo add microrti-client@0.5
+cargo add microrti-client@0.6
 ```
 
 `Cargo.toml` now has the dependency:
 
 ```toml
 [dependencies]
-microrti-client = "0.5"
+microrti-client = "0.6"
 ```
 
 The crate's default feature, `fedpro`, is the client side of the HLA Federate Protocol: it reaches an RTI
@@ -354,7 +354,7 @@ The server prints the address it listens on (`listening on ...`) among its log l
 look like this:
 
 ```text
-2026-12-02T20:48:11.250781Z  INFO microrti: microrti starting version="0.5.0"
+2026-12-02T20:48:11.250781Z  INFO microrti: microrti starting version="0.6.0"
 2026-12-02T20:48:11.250854Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
 2026-12-02T20:48:11.250866Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
 2026-12-02T20:48:11.251135Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:58387
@@ -557,12 +557,12 @@ reached by function calls instead of the network. It is handy for tests and for 
 one process.
 
 ```sh
-cargo add microrti-client@0.5 --features embedded
+cargo add microrti-client@0.6 --features embedded
 ```
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.5", features = ["embedded"] }
+microrti-client = { version = "0.6", features = ["embedded"] }
 ```
 
 In `src/main.rs`, replace the line `use microrti_client::fedpro::DEFAULT_RTI_ADDRESS;` with

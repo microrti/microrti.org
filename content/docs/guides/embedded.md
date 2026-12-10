@@ -33,11 +33,11 @@ Add the client with the feature:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.5", features = ["embedded"] }
+microrti-client = { version = "0.6", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
-interaction to the other. It was built against `microrti-client` 0.5.0:
+interaction to the other. It was built against `microrti-client` 0.6.0:
 
 ```rust
 use std::sync::mpsc;
@@ -168,7 +168,7 @@ above builds and runs unchanged with:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.5", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.6", default-features = false, features = ["embedded"] }
 ```
 
 Since version 0.5.0 such a build still has an HTTP client (ureq, with rustls), which the embedded RTI
@@ -329,8 +329,8 @@ real server from Rust instead. The `microrti` crate is the server as a library:
 
 ```toml
 [dependencies]
-microrti = "0.5"
-microrti-client = "0.5"
+microrti = "0.6"
+microrti-client = "0.6"
 ```
 
 ```rust
