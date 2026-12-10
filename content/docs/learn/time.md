@@ -246,9 +246,12 @@ ask to advance first.
 
 The full reasoning, with clause references, is section 10 of the
 [architecture page](/docs/reference/architecture/#10-reproducibility).
+[Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/) shows what repeatable runs are
+good for.
 
 ## Next steps
 
 * [The concepts of HLA, one by one](/docs/learn/concepts/)
 * [Your first federate in Rust](/docs/start/first-federate-rust/)
+* [A time-managed federate in Python](/docs/clients/python/#time_managementpy)
 * [Glossary](/docs/learn/glossary/)

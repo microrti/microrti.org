@@ -265,4 +265,5 @@ Open an issue in the [issue tracker on GitHub](https://github.com/microrti/micro
 questions too: the repository has no discussion board. Give the version (`microrti --version`), the
 effective settings (`microrti check-config` with your RID file), the log at `debug` level around the
 problem, the FOM modules, and the smallest federate that shows it, with the client library and its
-version. A bug in Pitch FedProClient belongs to its own repository.
+version. A bug in Pitch FedProClient belongs to its own repository. To change the code yourself, read
+[the rules for contributors](/docs/reference/contributing/).

@@ -7,9 +7,10 @@ description: "Install the MicroRTI server and microrti-cli on macOS, Windows or 
 
 # Install and run the RTI
 
-`microrti` runs the HLA 4 RTI server. `microrti-cli` reads its administration API to check that it
-answers, list federation executions and [watch their traffic](/docs/guides/operate/). You can install
-either program on its own.
+This page installs MicroRTI, an open-source HLA 4 RTI (IEEE 1516-2025), on macOS, Windows or Linux.
+It has two programs: `microrti` runs the RTI server, and `microrti-cli` reads its administration API to
+check that it answers, list federation executions and [watch their traffic](/docs/guides/operate/). You
+can install either one on its own.
 
 ## Run the installers
 

@@ -12,8 +12,8 @@ description: "Reference for microrti-client, the Rust HLA 4 federate library: ca
 `RtiAmbassador` has every federate-initiated service of IEEE 1516.1-2025 (clauses 4 to 10) as a
 blocking method, and its `FederateAmbassador` trait receives the callbacks. It speaks the standard HLA
 Federate Protocol (12.13), so it is not tied to the MicroRTI server. This page is a reference; for a
-first program, follow
-[Your first federate in Rust](/docs/start/first-federate-rust/).
+first program, follow [Your first federate in Rust](/docs/start/first-federate-rust/), and for the terms
+used here, [The concepts of HLA, one by one](/docs/learn/concepts/).
 
 ## Add the crate
 

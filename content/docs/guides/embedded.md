@@ -20,7 +20,8 @@ An embedded RTI fits when every federate runs in one process:
 * tests, where each test can have an RTI of its own, with nothing to start or stop around it and no
   port to pick;
 * notebooks and short Python scripts;
-* simulations whose federates are threads or objects of one program;
+* simulations whose federates are threads or objects of one program, for instance run many times in a
+  [Monte-Carlo campaign](/docs/learn/monte-carlo/);
 * demos that must run from one binary. The repository's `restaurant demo` does this: it runs a waiter
   and a guest federate on an RTI inside its process unless you give it an RTI address with `--rti`.
 

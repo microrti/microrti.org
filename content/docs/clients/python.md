@@ -16,7 +16,8 @@ inside your process. The source, the issue tracker and the examples are at
 License 2.0.
 
 If you have not used it yet, [Your first federate in Python](/docs/start/first-federate-python/) walks
-through installation and two working federates. This page is the reference that follows it.
+through installation and two working federates. This page is the reference that follows it;
+[The concepts of HLA, one by one](/docs/learn/concepts/) explains the terms it uses.
 
 ## What the package covers
 

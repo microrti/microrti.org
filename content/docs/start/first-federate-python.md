@@ -11,7 +11,8 @@ This tutorial takes you from an empty directory to two Python programs that talk
 an HLA 4 RTI (IEEE 1516-2025). You install the `microrti` package, run two federates in one script on an
 RTI inside the process, then run them as two processes connected to a `microrti` server over the
 Federate Protocol. You do not need to know HLA: each idea is explained where it first appears, and
-[The concepts of HLA, one by one](/docs/learn/concepts/) has the longer version.
+[The concepts of HLA, one by one](/docs/learn/concepts/) has the longer version. The
+[glossary](/docs/learn/glossary/) has short definitions.
 
 ## What you need
 

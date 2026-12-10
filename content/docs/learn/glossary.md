@@ -16,7 +16,8 @@ Administration API (MicroRTI)
   `--admin-listen` turns it on. It shows the federation executions, federates, object instances with
   their last values, logical time, sessions and an event log, streams the traffic decoded, and resigns
   federates or destroys federation executions on request. It is not a federate. See
-  [watch and operate a federation](/docs/guides/operate/).
+  [watch and operate a federation](/docs/guides/operate/) and the
+  [reference of the API](/docs/reference/admin-api/).
 
 Advisory
 : A callback with which the RTI tells a federate whether what it produces is wanted, so that it can stop
@@ -145,7 +146,8 @@ Handle
 
 HLA, HLA Evolved, HLA 4
 : The High Level Architecture, IEEE Std 1516. HLA Evolved is the 2010 edition; HLA 4 is the 2025 edition,
-  the one MicroRTI implements. See [HLA in plain words](/docs/learn/).
+  the one MicroRTI implements. See [HLA in plain words](/docs/learn/) and
+  [what HLA 4 changes](/docs/learn/why-hla-4/).
 
 `HLAfloat64Time`, `HLAinteger64Time`
 : The two standard representations of logical time: a 64-bit floating-point number (the default) and a

@@ -8,7 +8,7 @@ description: "Build the open-source FedProClient C++ library and write an HLA 4 
 
 # C++ client
 
-The C++ client is the C++ half of the open-source
+The C++ client for HLA 4 federates on MicroRTI is the C++ half of the open-source
 [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
 that MicroRTI did not write. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
 `rti1516_2025`, on top of the Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
@@ -308,3 +308,4 @@ exception:
 * [Java client](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
 * [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
+* [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
