@@ -1,7 +1,8 @@
 ---
 title: "Why HLA 4"
+seoTitle: "HLA 4 vs HLA Evolved: what IEEE 1516-2025 changes | MicroRTI"
 weight: 5
-description: "What HLA 4 (IEEE 1516-2025) adds: the Federate Protocol, TLS and WebSocket, session resume, authorisation, new services, and why MicroRTI implements it only."
+description: "What changes from HLA Evolved (IEEE 1516-2010) to HLA 4 (IEEE 1516-2025): the Federate Protocol, TLS, WebSocket, session resume, authorisation, new services."
 ---
 
 # Why HLA 4

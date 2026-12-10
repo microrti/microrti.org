@@ -1,7 +1,8 @@
 ---
 title: "HLA in plain words"
+seoTitle: "What is HLA simulation? HLA in plain words | MicroRTI"
 weight: 20
-description: "What HLA (IEEE 1516) is for, explained for newcomers: federates, the RTI, the FOM and the federation execution, how HLA 4 came about, and what to read next."
+description: "What the High Level Architecture (HLA, IEEE 1516) is for, explained to newcomers: federates, the RTI, the FOM, the federation execution and a short history."
 ---
 
 # HLA in plain words

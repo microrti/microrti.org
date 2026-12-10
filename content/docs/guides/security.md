@@ -1,5 +1,6 @@
 ---
 title: "TLS and authorisation"
+seoTitle: "HLA RTI security: TLS, passwords and tokens | MicroRTI"
 weight: 20
 description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with TLS, require a password to connect, and protect the administration API with tokens."
 ---

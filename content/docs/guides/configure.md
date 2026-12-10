@@ -1,5 +1,6 @@
 ---
 title: "Configure the RTI"
+seoTitle: "HLA RTI configuration: RID file and options | MicroRTI"
 weight: 10
 description: "Every setting of the MicroRTI HLA 4 RTI: the TOML RID file, command line options, listeners, timeouts, saves, logs, the administration API and check-config."
 ---

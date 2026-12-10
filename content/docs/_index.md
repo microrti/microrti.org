@@ -1,5 +1,6 @@
 ---
 title: Documentation
+seoTitle: "MicroRTI documentation: HLA 4 RTI and federate clients"
 description: "The MicroRTI documentation: install the HLA 4 RTI, write a first federate in Rust or Python, learn HLA, pick a client, then configure and operate the server."
 ---
 

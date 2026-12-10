@@ -1,7 +1,8 @@
 ---
 title: "Your first federate in Python"
+seoTitle: "HLA tutorial in Python: your first federate | MicroRTI"
 weight: 40
-description: "Install the MicroRTI Python client and write two HLA 4 federates that exchange messages, first in one process, then through an RTI server."
+description: "Python tutorial for HLA 4 (IEEE 1516-2025): pip install microrti, write two federates that exchange messages in one process, then through an RTI server."
 ---
 
 # Your first federate in Python

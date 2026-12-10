@@ -1,7 +1,8 @@
 ---
 title: "The concepts of HLA, one by one"
+seoTitle: "HLA concepts: federate, federation, RTI, FOM | MicroRTI"
 weight: 10
-description: "Each HLA concept in plain words: what it is, why you would use it, the IEEE 1516.1-2025 services involved and where MicroRTI implements it, on one chat example."
+description: "Each concept of HLA in plain words, on one chat example: federation, federate, RTI, callbacks, FOM modules, objects, interactions, ownership, DDM, MOM."
 ---
 
 # The concepts of HLA, one by one

@@ -1,5 +1,6 @@
 ---
 title: "Guides"
+seoTitle: "HLA RTI how-to guides: configure, secure, watch | MicroRTI"
 weight: 40
 description: "Task guides for the MicroRTI HLA 4 RTI: configuration, TLS and passwords, watching a federation through the administration API, and an RTI inside your process."
 ---

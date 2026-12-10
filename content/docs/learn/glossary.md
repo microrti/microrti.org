@@ -1,5 +1,6 @@
 ---
 title: "Glossary"
+seoTitle: "HLA simulation glossary: federate, FOM, RTI, GALT | MicroRTI"
 weight: 30
 description: "Short definitions of the HLA 4 terms (federate, FOM, GALT, lookahead, MOM...) and of MicroRTI's own names (RID, EmbeddedRti, microrti-cli, administration API)."
 ---

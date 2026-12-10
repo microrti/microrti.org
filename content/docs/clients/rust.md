@@ -1,6 +1,7 @@
 ---
 title: "Rust client"
 linkTitle: "Rust"
+seoTitle: "HLA 4 Rust client: the microrti-client crate | MicroRTI"
 weight: 10
 description: "Reference for microrti-client, the Rust HLA 4 federate library: cargo features, RTI addresses, TLS settings, callback models, value encoding and errors."
 ---

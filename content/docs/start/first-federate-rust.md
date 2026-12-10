@@ -1,7 +1,8 @@
 ---
 title: "Your first federate in Rust"
+seoTitle: "HLA tutorial in Rust: your first federate | MicroRTI"
 weight: 30
-description: "Write an HLA 4 federate in Rust with microrti-client, run two copies against the MicroRTI server and watch them exchange interactions."
+description: "Rust tutorial for HLA 4 (IEEE 1516-2025): write a federate with microrti-client, run two copies on a MicroRTI server and watch them exchange interactions."
 ---
 
 # Your first federate in Rust

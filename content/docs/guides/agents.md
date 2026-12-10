@@ -1,5 +1,6 @@
 ---
 title: "Operate MicroRTI with an AI agent"
+seoTitle: "Operate an HLA RTI with an AI agent | MicroRTI"
 weight: 35
 description: "Example prompts for an AI agent that checks a MicroRTI HLA 4 server, lists federates and observes traffic with microrti-cli and its JSON output."
 ---

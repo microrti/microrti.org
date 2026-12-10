@@ -1,7 +1,8 @@
 ---
 title: "Getting started"
+seoTitle: "HLA RTI tutorial: run your first federation | MicroRTI"
 weight: 10
-description: "Start with MicroRTI, an open-source HLA 4 RTI in Rust: what it gives you, what you need, and two chat federates talking on your machine in five minutes."
+description: "A first HLA 4 federation on your own machine: start the open-source MicroRTI server, join it with two chat federates and watch their traffic."
 ---
 
 # Getting started

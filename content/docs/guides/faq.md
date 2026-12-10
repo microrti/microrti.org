@@ -1,5 +1,6 @@
 ---
 title: "Questions and answers"
+seoTitle: "MicroRTI FAQ: HLA versions, licence, platforms, speed"
 weight: 50
 description: "Short answers about MicroRTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, save and restore, MOM, logs."
 ---

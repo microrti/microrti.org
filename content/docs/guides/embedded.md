@@ -1,5 +1,6 @@
 ---
 title: "An RTI inside your process"
+seoTitle: "Embedded HLA RTI for Rust and Python programs | MicroRTI"
 weight: 40
 description: "Run the MicroRTI HLA 4 RTI inside a Rust or Python program, with no server and no network: for tests, notebooks, single-process simulations and demos."
 ---

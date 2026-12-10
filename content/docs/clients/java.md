@@ -1,6 +1,7 @@
 ---
 title: "Java client"
 linkTitle: "Java"
+seoTitle: "HLA 4 Java client: hla.rti1516_2025 example | MicroRTI"
 weight: 30
 description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025 API and the open-source FedProClient, and run it on MicroRTI over TCP, TLS or WebSocket."
 ---

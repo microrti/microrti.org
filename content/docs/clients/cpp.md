@@ -1,6 +1,7 @@
 ---
 title: "C++ client"
 linkTitle: "C++"
+seoTitle: "HLA 4 C++ client: rti1516_2025 example | MicroRTI"
 weight: 40
 description: "Build the open-source FedProClient C++ library and write an HLA 4 federate with the standard rti1516_2025 API that joins MicroRTI over plain TCP."
 ---

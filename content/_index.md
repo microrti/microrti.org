@@ -1,11 +1,9 @@
 ---
 title: An open-source HLA 4 Run-Time Infrastructure
 linkTitle: Home
-seoTitle: "MicroRTI: open-source HLA 4 RTI (IEEE 1516-2025) and federate clients"
+seoTitle: "MicroRTI: open-source HLA 4 RTI for distributed simulation"
 layout: landing
-description: >-
-  MicroRTI is an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025) in Rust, with federate
-  clients for Rust and Python; Java and C++ clients also work.
+description: "MicroRTI is an open-source HLA 4 RTI (IEEE 1516-2025) for distributed simulation: a server written in Rust, and federates in Rust, Python, Java or C++."
 ---
 
 <div class="mrti-hero">

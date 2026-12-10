@@ -1,5 +1,6 @@
 ---
 title: "Install and run the RTI"
+seoTitle: "Install an HLA 4 RTI on Linux, macOS or Windows | MicroRTI"
 weight: 20
 description: "Install the MicroRTI server and microrti-cli on macOS, Windows or Linux, then start the HLA 4 RTI and check it with its administration API."
 ---
