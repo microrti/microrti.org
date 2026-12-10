@@ -69,7 +69,18 @@ jobs:
           ref: ${{ steps.upstream.outputs.ref }}
           path: microrti
           sparse-checkout: docs
+          fetch-depth: 0 # the whole history, for the dates of its pages
           persist-credentials: false
+
+      # For the sitemap (layouts/sitemap.xml): when each documentation file last changed.
+      - name: Get the dates of the documentation
+        working-directory: microrti
+        run: |
+          mkdir -p ../microrti.org/data
+          git ls-files README.md docs | while read -r file; do
+            jq -n --arg file "$file" --arg date "$(git log -1 --format=%cI -- "$file")" '{($file): $date}'
+          done | jq -s add > ../microrti.org/data/upstream.json
+          cat ../microrti.org/data/upstream.json
 
       # The OpenAPI document of the administration API, as the server of that release gives it. A branch has
       # no release: it gets the document of the latest one.
