@@ -27,8 +27,6 @@
   });
 })();
 </script>
-{{- /* Cards for social networks (the theme already writes the Open Graph tags). */}}
-{{ partial "twitter_cards.html" . }}
 {{- /* Structured data for search engines, on the home page. */}}
 {{- if .IsHome }}
 {{- $data := dict

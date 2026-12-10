@@ -9,9 +9,9 @@ enableGitInfo = true
 copyright = 'An independent open-source project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Not affiliated with or endorsed by the IEEE.'
 
 [params]
-  # Default description and image for search engines and social cards (pages give their own description).
-  description = 'MicroRTI is an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025) with federate clients for Rust, Python, Java and C++ over the standard Federate Protocol.'
-  images = ['og-image.png']
+  # The image of the cards on social networks (layouts/_partials/opengraph.html).
+  cardImage = 'og-image.png'
+  cardImageAlt = 'The MicroRTI logo and name, with the words: Open-source HLA 4 Run-Time Infrastructure and federate clients (IEEE 1516-2025)'
   BookTheme = 'auto'
   BookLogo = 'microrti.svg'
   BookSection = 'docs'
