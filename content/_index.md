@@ -51,7 +51,7 @@ paired with any other HLA 4 product that speaks the protocol.
   for tests and single-process simulations.
 
 > [!NOTE]
-> MicroRTI is tested against third-party Federate Protocol clients and by about 1 700 tests of its own.
+> MicroRTI is tested against third-party Federate Protocol clients and by more than 2 000 tests of its own.
 > It has not been through a formal HLA conformance test and is not certified. For logical time it has
 > the two representations the standard requires (integer and floating point); a federation cannot supply
 > its own.

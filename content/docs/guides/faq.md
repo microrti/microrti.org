@@ -16,7 +16,7 @@ written in Rust, and its federate clients. If yours is not here,
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
 by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
-* about 1 800 tests that drive the engine through its public API and the server over TCP and WebSocket;
+* more than 2 000 tests that drive the engine through its public API and the server over TCP and WebSocket;
 * among them, campaigns of generated hostile input: broken Federate Protocol streams, service requests
   built from the protobuf schema, damaged FOM modules, encoded values and save files, none of which may
   make MicroRTI panic or wait without end;
