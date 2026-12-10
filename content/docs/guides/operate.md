@@ -606,7 +606,7 @@ microrti-cli api GET /v1/federations
 ```
 
 Any HTTP client can do the same; `GET /v1/openapi.json` describes every operation, and the repository has
-the [reference of the API](https://github.com/microrti/microrti/blob/main/docs/ADMIN-API.md).
+the [reference of the API](/docs/reference/admin-api/).
 [Operate MicroRTI with an AI agent](/docs/guides/agents/) has prompts that use these commands.
 
 ## The server's log
