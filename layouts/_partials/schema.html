@@ -1,0 +1,55 @@
+{{- /*
+  Structured data for search engines (JSON-LD): the site and the software on the home page, the place in
+  the menu on the others. Replaces Hugo's partial of this name, called by the theme, which writes
+  microdata with the dates of the page.
+*/ -}}
+{{- $data := false -}}
+{{- if .IsHome -}}
+  {{- $data = dict
+    "@context" "https://schema.org"
+    "@graph" (slice
+      (dict
+        "@type" "WebSite"
+        "@id" (printf "%s#website" site.Home.Permalink)
+        "url" site.Home.Permalink
+        "name" site.Title
+        "description" .Description
+        "inLanguage" "en")
+      (dict
+        "@type" "SoftwareApplication"
+        "@id" (printf "%s#software" site.Home.Permalink)
+        "name" "MicroRTI"
+        "description" .Description
+        "url" site.Home.Permalink
+        "applicationCategory" "DeveloperApplication"
+        "applicationSubCategory" "HLA Run-Time Infrastructure"
+        "operatingSystem" "Linux, macOS, Windows"
+        "license" "https://www.apache.org/licenses/LICENSE-2.0"
+        "isAccessibleForFree" true
+        "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
+        "sameAs" (slice "https://github.com/microrti/microrti" "https://crates.io/crates/microrti" "https://pypi.org/project/microrti/")
+        "image" (absURL site.Params.cardImage))
+      (dict
+        "@type" "SoftwareSourceCode"
+        "name" "MicroRTI"
+        "codeRepository" "https://github.com/microrti/microrti"
+        "programmingLanguage" "Rust"
+        "license" "https://www.apache.org/licenses/LICENSE-2.0"))
+  -}}
+{{- else -}}
+  {{- /* Google wants two pages or more in a trail, and does not need the home page there. */ -}}
+  {{- $items := slice -}}
+  {{- range $i, $page := .Ancestors.Reverse | append . | after 1 -}}
+    {{- $items = $items | append (dict
+      "@type" "ListItem"
+      "position" (add $i 1)
+      "name" (partial "docs/title" $page)
+      "item" $page.Permalink) -}}
+  {{- end -}}
+  {{- if gt (len $items) 1 -}}
+    {{- $data = dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
+  {{- end -}}
+{{- end -}}
+{{- with $data }}
+<script type="application/ld+json">{{ . | jsonify | safeJS }}</script>
+{{- end }}
