@@ -19,7 +19,7 @@ With `--json`, commands print the data of the API unchanged on standard output: 
 object per line for streams. Integers of 64 bits, such as sequence numbers and object instance handles,
 are strings; attribute and parameter values are objects with the bytes in `raw` and the decoded value in
 `decoded`, for example `{"text": "alice"}`. Errors go to standard error as `{"error": {"code", "message",
-"hint"}}`. The exit status says what happened: 0 success, 1 failure, 2 bad command line, 3 not found, 4
+"hint", "command"}}`, where `command` is the command that helps, when there is one. The exit status says what happened: 0 success, 1 failure, 2 bad command line, 3 not found, 4
 refused (token missing or without the right role), 5 server unreachable, 6 conflict.
 
 An agent that runs as the user who started the RTI needs no token option: `microrti-cli` finds the token
@@ -34,6 +34,9 @@ microrti --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 --admin-r
 ```
 
 Nobody can then resign a federate or destroy anything through the API.
+
+While the agent works, you can watch the same federation in your browser, its actions included, on the
+[administration page](/docs/guides/admin-page/).
 
 ## Discover the tool
 

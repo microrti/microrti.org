@@ -34,7 +34,7 @@ paired with any other HLA 4 product that speaks the protocol.
 | Understand HLA before writing code | [HLA in plain words](/docs/learn/) |
 | Know what HLA 4 changes, and why MicroRTI implements it only | [Why HLA 4](/docs/learn/why-hla-4/) |
 | Run federates in one program, without a server | [An RTI inside your process](/docs/guides/embedded/) |
-| See what goes on in a running federation | [Watch and operate a federation](/docs/guides/operate/) |
+| See what goes on in a running federation | [In your browser](/docs/guides/admin-page/), or [from a terminal](/docs/guides/operate/) |
 | Run a federation many times, for Monte-Carlo or a design of experiments | [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/) |
 | Use Java, C++ or another language | [Clients](/docs/clients/) |
 | Run a shared RTI for a team | [Configure the RTI](/docs/guides/configure/) and [TLS and authorisation](/docs/guides/security/) |

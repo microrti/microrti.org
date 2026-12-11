@@ -11,6 +11,8 @@ published on GitHub Pages.
   to the file on GitHub.
 - `static/`: files served as they are (logo, icons, `robots.txt`).
 - `layouts/`, `assets/styles/custom.css`: what this site changes in the theme.
+- `assets/screenshots/`: the screenshots, each one in light and in dark; a page shows the one of the
+  reader's theme with `{{< screenshot name="held-back" alt="..." >}}`.
 - `themes/hugo-book`: the theme, a git submodule pinned to a release tag.
 
 ## Publishing

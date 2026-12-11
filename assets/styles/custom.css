@@ -117,6 +117,35 @@
   text-align: center;
 }
 
+/* Screenshots (layouts/_shortcodes/screenshot.html): the one of the theme in force. */
+.mrti-screenshot img {
+  display: block;
+  width: 100%;
+  max-width: 65rem;
+  height: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 0.25rem;
+}
+
+.mrti-screenshot .dark,
+:root[data-theme="dark"] .mrti-screenshot .light {
+  display: none;
+}
+
+:root[data-theme="dark"] .mrti-screenshot .dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .mrti-screenshot .light {
+    display: none;
+  }
+
+  :root[data-theme="auto"] .mrti-screenshot .dark {
+    display: block;
+  }
+}
+
 /* The colour theme button (layouts/_partials/theme-toggle.html): a round icon showing the current choice. */
 .mrti-theme-toggle {
   display: inline-flex;

@@ -19,6 +19,11 @@ Administration API (MicroRTI)
   [watch and operate a federation](/docs/guides/operate/) and the
   [reference of the API](/docs/reference/admin-api/).
 
+Administration page (MicroRTI)
+: The page of the `microrti` server for a browser, which `microrti-cli page` opens: what the
+  administration API shows and does, for people. See
+  [the administration page](/docs/guides/admin-page/).
+
 Advisory
 : A callback with which the RTI tells a federate whether what it produces is wanted, so that it can stop
   sending data nobody reads: Start and Stop Registration For Object Class, Turn Interactions On and Off,
@@ -189,7 +194,7 @@ Lookahead
 `microrti-cli` (MicroRTI)
 : The operator tool, a client of the administration API for people and AI agents: `server`, `health`,
   `events`, `sessions`, `federations`, `federation` (with `watch` for the live traffic), `federates`,
-  `federate`, `ping`, `api` and `describe`. It never joins a federation execution. It is in the release
+  `federate`, `trace-rules`, `page`, `ping`, `api` and `describe`. It never joins a federation execution. It is in the release
   archives and on crates.io (`cargo install microrti-cli`). See
   [watch and operate a federation](/docs/guides/operate/).
 

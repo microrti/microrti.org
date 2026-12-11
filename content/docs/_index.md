@@ -15,7 +15,7 @@ grouped by what you are trying to do.
 | [Getting started](/docs/start/) | Install the RTI, then write and run a first federate in [Rust](/docs/start/first-federate-rust/) or [Python](/docs/start/first-federate-python/). |
 | [HLA in plain words](/docs/learn/) | The [concepts of HLA](/docs/learn/concepts/) for newcomers, [what HLA 4 changes](/docs/learn/why-hla-4/), [logical time](/docs/learn/time/), and a [glossary](/docs/learn/glossary/). |
 | [Clients](/docs/clients/) | The libraries a federate can use with MicroRTI: [Rust](/docs/clients/rust/), [Python](/docs/clients/python/), [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/). |
-| [Guides](/docs/guides/) | [Configuring the server](/docs/guides/configure/), [TLS and passwords](/docs/guides/security/), [watching a running federation](/docs/guides/operate/), an [RTI inside your own process](/docs/guides/embedded/), and [questions and answers](/docs/guides/faq/). |
+| [Guides](/docs/guides/) | [Configuring the server](/docs/guides/configure/), [TLS and passwords](/docs/guides/security/), watching a running federation [in a browser](/docs/guides/admin-page/) or [from a terminal](/docs/guides/operate/), an [RTI inside your own process](/docs/guides/embedded/), and [questions and answers](/docs/guides/faq/). |
 | [Reference](/docs/reference/) | Pages taken from the source repository: the README, the [architecture](/docs/reference/architecture/), the [administration API](/docs/reference/admin-api/), the [compliance matrix](/docs/reference/compliance/), the rules for contributors. |
 
 The Rust API is documented on docs.rs: [`microrti-client`](https://docs.rs/microrti-client) for

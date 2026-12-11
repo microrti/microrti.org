@@ -1,0 +1,19 @@
+{{- /*
+  A screenshot, in the colours the reader chose for the site: {{< screenshot name="held-back" alt="…" >}}
+  shows assets/screenshots/held-back-light.webp or held-back-dark.webp, and links to it. The style sheet
+  (assets/styles/custom.css) hides the other one, which the browser then does not load.
+*/ -}}
+{{- $name := .Get "name" -}}
+{{- $alt := .Get "alt" -}}
+{{- $position := .Position -}}
+<p class="mrti-screenshot">
+{{- range slice "light" "dark" -}}
+  {{- $file := printf "screenshots/%s-%s.webp" $name . -}}
+  {{- $mode := . -}}
+  {{- with resources.Get $file -}}
+    <a class="{{ $mode }}" href="{{ .RelPermalink }}"><img src="{{ .RelPermalink }}" alt="{{ $alt }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy"/></a>
+  {{- else -}}
+    {{- errorf "%s not found: %s" $file $position -}}
+  {{- end -}}
+{{- end -}}
+</p>

@@ -715,6 +715,7 @@ for this RTI, to tell several apart.
 | `event_log_directory` | none | a directory where every event is also written as one JSON line, in `events-<start time>-<n>.jsonl` files |
 | `event_log_files_to_keep` | `10` | event files kept |
 | `event_log_max_file_size_mb` | `100` | the size at which an event file is closed and the next one started |
+| `page` | `true` | whether the server has the [administration page](/docs/guides/admin-page/) for browsers |
 | `trace_directory` | `"traces"` | where the traces of federates written to file go; a client of the API may choose a directory inside it, no other |
 
 Every request to the API needs a token. With neither token in the settings, `listen` must be a loopback

@@ -50,6 +50,9 @@ user or another machine, see
 [protect the administration API](/docs/guides/security/#protect-the-administration-api).
 [Configure the RTI](/docs/guides/configure/#administration-api) lists every key of `[admin]`.
 
+The server also has a page for your browser, which `microrti-cli page` opens:
+[the administration page](/docs/guides/admin-page/).
+
 The API reads a copy of the engine's state, taken under the engine lock and turned into JSON after the
 lock is released. Its streams go through bounded buffers: a reader that is too slow loses records, and is
 told how many, instead of holding the federation back. It is not in the Management Object Model, and it
@@ -381,6 +384,32 @@ The first line goes to the standard error. `--services` keeps some services, or 
 `group:time_management`, and `--no-callbacks` leaves the callbacks out. When the command ends, the trace
 setting the federate had before is put back. With `--to file`, the server writes the trace to JSON-lines
 files in its `trace_directory` instead, and goes on until `federate trace ... --off`.
+
+### Trace a federate from its first call: trace-rules
+
+`federate trace` needs a federate that has joined, so it misses the first calls, and everything when the
+federate fails as it starts. A trace rule has the RTI trace each federate that matches it from its Join
+Federation Execution on:
+
+```sh
+microrti-cli trace-rules add --federation Chat --federate-name dave
+```
+
+Start dave, or start it again. Its calls go to a file in the `trace_directory` of the server,
+`trace-Chat-<handle>-<start time>-1.jsonl`, and the [administration page](/docs/guides/admin-page/) shows
+them. A rule can choose by federation execution, federate name and federate type (`--federate-type`); what
+you leave out matches any. `--services`, `--no-callbacks` and `--to` are the options of `federate trace`.
+
+Rules stay until the RTI stops, or until `trace-rules remove` with the number that `trace-rules list` gives:
+
+```sh
+microrti-cli trace-rules list
+```
+
+```text
+RULE  FEDERATION  FEDERATE  TYPE  SERVICES  CALLBACKS  TO    CREATED_AT
+1     Chat        dave      -     -         true       both  2026-12-11T17:22:57.505Z
+```
 
 ## The event log: events
 
@@ -737,6 +766,7 @@ standard error, the RTI drops log lines instead of slowing down, and says how ma
 
 * [Configure the RTI](/docs/guides/configure/): the listeners, timeouts, log level and `[admin]` table
   used above.
+* [The administration page](/docs/guides/admin-page/): the same in your browser.
 * [TLS and authorisation](/docs/guides/security/): tokens and HTTPS for the API, and a protected RTI.
 * [Operate MicroRTI with an AI agent](/docs/guides/agents/): the same commands, driven by an agent.
 * [The concepts of HLA](/docs/learn/concepts/): federation executions, federates, objects and

@@ -37,6 +37,7 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 - [Configure the RTI](https://microrti.org/docs/guides/configure/): every setting of the RID file and the command line, and check-config
 - [TLS and authorisation](https://microrti.org/docs/guides/security/): certificates, passwords, tokens
 - [Watch and operate a federation](https://microrti.org/docs/guides/operate/): microrti-cli commands and JSON output examples
+- [The administration page](https://microrti.org/docs/guides/admin-page/): the page of the RTI for a browser: which federate is slow, lost or holds logical time back, and the trace of its calls
 - [Operate MicroRTI with an AI agent](https://microrti.org/docs/guides/agents/): example prompts
 - [An RTI inside your process](https://microrti.org/docs/guides/embedded/): EmbeddedRti in Rust and Python, without a server
 - [Speed and footprint](https://microrti.org/docs/guides/performance/): measured figures and the conditions of the tests

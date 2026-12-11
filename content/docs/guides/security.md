@@ -502,8 +502,10 @@ With `MICRORTI_PASSWORD='lunch password'`, `chat --federation Lunch` joins.
 The [administration API](/docs/reference/admin-api/), which `microrti-cli` reads, is off unless the RID has `listen` in its `[admin]`
 table, or the RTI gets `--admin-listen`. It shows everything that goes through the RTI, values included,
 and lets whoever holds the right token resign federates, destroy federation executions and stop the
-server. It refuses every request without a token, except `GET /healthz`, which `microrti-cli health` uses and
-which only says that the server is up.
+server. It refuses every request without a token. Only what holds no data goes without: `GET /healthz`,
+which `microrti-cli health` uses and which says that the server is up, and the files of the
+[administration page](/docs/guides/admin-page/), which then asks for a token or for a link of
+`microrti-cli page`.
 
 If you start the RTI and run `microrti-cli` on the same machine, there is nothing to do: the RTI
 generates a token and `microrti-cli` finds it. The rest of this section is for the other cases.

@@ -216,7 +216,8 @@ microrti-cli health && echo the RTI is up
 
 `microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
 federation executions; on a fresh RTI it prints `no federation executions`. `server info` shows the
-version, the listeners and the counts of sessions and federates.
+version, the listeners and the counts of sessions and federates. `page` opens the
+[administration page](/docs/guides/admin-page/) of the RTI in your browser.
 [Watch and operate a federation](/docs/guides/operate/) covers the other commands.
 
 To check a Federate Protocol listener itself, whether or not the API is on, `ping --fedpro` opens a

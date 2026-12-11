@@ -124,6 +124,9 @@ HANDLE  NAME   TYPE  HOST       SESSION           REGULATING  CONSTRAINED  JOINE
 `federation watch` keeps running and prints what the federates send. It is not a federate: it reads the
 RTI through its administration API, so it never joins `Chat` and does not appear in the list above.
 
+To look at the room in a browser instead, `./target/debug/microrti-cli page` opens the
+[administration page](/docs/guides/admin-page/) of the RTI.
+
 ### Talk
 
 Type a line in alice's terminal and press Enter, then answer from bob's. After a short exchange, alice's
