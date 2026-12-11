@@ -129,6 +129,12 @@ The program reaches the RTI in two ways:
 
 Everything after Connect is the same API as with a server, callbacks and both callback models included.
 
+> [!NOTE]
+> A federate that is alone and has enabled time constrained never gets the advance it asks for: it waits,
+> with no error, for another federate to become time-regulating. For a trial with a single federate, leave
+> out Enable Time Constrained, or enable the Non-Regulated Grant switch in the FOM. See
+> [when no other federate is regulating](/docs/learn/time/#when-no-other-federate-is-regulating).
+
 ### Settings
 
 `RtiConfig` holds the settings of the engine, which today means the authorisation. An embedded RTI with

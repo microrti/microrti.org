@@ -116,13 +116,32 @@ Queue Grant † (8.13) for a flush.
 RTI can promise that no more TSO messages will arrive. The RTI works it out from the other regulating
 federates. For each of them, its logical time (or the time it asked to advance to) plus its lookahead
 gives the earliest timestamp it could still send, and GALT is the smallest of those. A Time Advance
-Request to t is granted when t is below GALT. When no other federate is regulating, GALT is undefined and
-nothing holds the federate back. A federate waiting in Next Message Request makes the calculation a little
-more involved, as the example below shows. Query GALT (8.17) returns it.
+Request to t is granted when t is below GALT. A federate waiting in Next Message Request makes the
+calculation a little more involved, as the example below shows. Query GALT (8.17) returns it.
 
 **LITS** (least incoming timestamp) is the smallest timestamp of a TSO message that could still be
 delivered to the federate, either already queued or yet to be sent. Query LITS (8.19) returns it, and Query
 Logical Time (8.18) returns the federate's own logical time.
+
+### When no other federate is regulating
+
+GALT is then undefined, and the Non-Regulated Grant switch of the federation execution decides (8.1.6).
+The switch is disabled by default: a time-constrained federate that asks to advance stays at its current
+logical time, with no error, until another federate becomes regulating and lets it through. Its own
+regulation does not count. So a federate that is both regulating and constrained never advances when it
+is alone, and it stops where it is when the last of the other regulating federates resigns.
+
+With the switch enabled, every advance is granted at once, so a federate started early can run ahead
+while the others are still starting. The FOM modules given to Create Federation Execution set the switch,
+which cannot change afterwards:
+
+```xml
+<switches>
+  <nonRegulatedGrant isEnabled="true"/>
+</switches>
+```
+
+To try time management with a single federate, enable the switch or leave out Enable Time Constrained.
 
 ## A worked example: alice and bob
 
