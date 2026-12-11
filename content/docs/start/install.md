@@ -122,7 +122,9 @@ own PEM files, or `--tls-self-signed` for encryption without authentication of t
 `microrti` refuses to start (exit status 2) and names the settings to add.
 
 `--admin-listen` adds the HTTP administration API, which `microrti-cli` reads. It is off unless you give
-it, its standard port is 15170, and without a token it must listen on a loopback address.
+it, and its standard port is 15170. On a loopback address, such as `127.0.0.1`, there is nothing else to
+set up. Before you open it to other machines, see
+[protect the administration API](/docs/guides/security/#protect-the-administration-api).
 
 For each listener, the RTI prints one `listening on` line on the standard output, with the port it
 really got. Here is one RTI on all four transports and with its administration API, on the loopback
@@ -133,35 +135,37 @@ microrti -l tcp://127.0.0.1:0 -l tls://127.0.0.1:0 -l ws://127.0.0.1:0 -l wss://
 ```
 
 ```text
-listening on tcp://127.0.0.1:62420
-listening on tls://127.0.0.1:62421
-listening on ws://127.0.0.1:62422
-listening on wss://127.0.0.1:62423
-listening on http://127.0.0.1:62419
+listening on tcp://127.0.0.1:60070
+listening on tls://127.0.0.1:60071
+listening on ws://127.0.0.1:60072
+listening on wss://127.0.0.1:60073
+listening on http://127.0.0.1:60069
 ```
 
 A federate can use any of the first four addresses as its RTI address; the last one is for
 `microrti-cli`. The log goes to the standard error stream; at start-up it looks like this:
 
 ```text
-2026-12-09T23:43:46.274503Z  INFO microrti: microrti starting version="0.6.0"
-2026-12-09T23:43:46.275633Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-09T23:43:46.275652Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-09T23:43:46.277145Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:62419
-2026-12-09T23:43:46.277173Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:62420
-2026-12-09T23:43:46.277179Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:62421
-2026-12-09T23:43:46.277183Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:62422
-2026-12-09T23:43:46.277187Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:62423
-2026-12-09T23:43:46.277239Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:62423 transport=wss
-2026-12-09T23:43:46.277240Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:62421 transport=tls
-2026-12-09T23:43:46.277248Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:62422 transport=ws
-2026-12-09T23:43:46.277260Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:62420 transport=tcp
+2026-12-11T14:16:22.518172Z  INFO microrti: microrti starting version="0.6.0"
+2026-12-11T14:16:22.519451Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=~/.microrti/tokens/admin-127.0.0.1-60069.token
+2026-12-11T14:16:22.520512Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-11T14:16:22.520558Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-11T14:16:22.523401Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:60069
+2026-12-11T14:16:22.523452Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:60070
+2026-12-11T14:16:22.523458Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:60071
+2026-12-11T14:16:22.523471Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:60072
+2026-12-11T14:16:22.523474Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:60073
+2026-12-11T14:16:22.523617Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60073 transport=wss
+2026-12-11T14:16:22.523618Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60071 transport=tls
+2026-12-11T14:16:22.523626Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60070 transport=tcp
+2026-12-11T14:16:22.523655Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60072 transport=ws
 ```
 
 At the default level, `info`, the log records listeners, sessions opened and closed, federation
 executions created and destroyed, federates joining and resigning, and failed TLS handshakes (the same
 failure from the same address once a minute); a service refused for lack of the right password is a
-warning. `--log-level debug` adds every service call that raises an exception. Two lines near the top
+warning. `--log-level debug` adds every service call that raises an exception. The file named on the second
+line holds the token of the administration API, and `microrti-cli` finds it by itself. The next two lines
 describe defaults you may want to change.
 
 The first is about FOM modules. The MicroRTI clients send the content of a module, but a federate may
@@ -196,7 +200,7 @@ overlapping address, such as `0.0.0.0:15164` when `127.0.0.1:15164` is taken.
 `http://127.0.0.1:15170`. With the RTI started above, `health` asks whether the API answers:
 
 ```sh
-microrti-cli --rti http://127.0.0.1:62419 health
+microrti-cli --rti http://127.0.0.1:60069 health
 ```
 
 ```text
@@ -210,7 +214,7 @@ so it fits in scripts:
 microrti-cli health && echo the RTI is up
 ```
 
-`microrti-cli --rti http://127.0.0.1:62419 federations list` goes one step further and lists the
+`microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
 federation executions; on a fresh RTI it prints `no federation executions`. `server info` shows the
 version, the listeners and the counts of sessions and federates.
 [Watch and operate a federation](/docs/guides/operate/) covers the other commands.
@@ -219,14 +223,14 @@ To check a Federate Protocol listener itself, whether or not the API is on, `pin
 session, connects, disconnects, and tells you how long it took:
 
 ```sh
-microrti-cli ping --fedpro tcp://127.0.0.1:62420
+microrti-cli ping --fedpro tcp://127.0.0.1:60070
 ```
 
 ```text
-tcp://127.0.0.1:62420: connected in 1.235 ms, disconnected in 0.457 ms, 1.691 ms in all
+tcp://127.0.0.1:60070: connected in 2.834 ms, disconnected in 0.509 ms, 3.342 ms in all
 ```
 
-The same works on the other transports, `wss://127.0.0.1:62423` for example. Without `microrti-cli`,
+The same works on the other transports, `wss://127.0.0.1:60073` for example. Without `microrti-cli`,
 the `listening on` lines tell you that the listeners are open.
 
 > [!NOTE]
@@ -235,6 +239,12 @@ the `listening on` lines tell you that the listeners are open.
 > `ping` without `--fedpro` asks the API, `list` is `federations list`, `members` is `federates list`,
 > `monitor` is `federation watch`, and `send` is gone: see
 > [Watch and operate a federation](/docs/guides/operate/).
+
+> [!NOTE]
+> Coming from 0.6? Every request to the administration API now needs a token, on a loopback address too.
+> Update `microrti-cli` along with the server and your commands stay the same. A script that calls the API
+> by other means must send the token: see
+> [coming from 0.6](/docs/guides/security/#coming-from-06).
 
 ## Check a configuration file
 
@@ -434,7 +444,7 @@ Options:
           error, warn, info, debug or trace [default: info]; RUST_LOG, when set, selects per module
 
       --admin-listen <[http|https://]IP[:PORT]>
-          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token it must be a loopback address [default: off]
+          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself) [default: off]
 
       --admin-token-file <FILE>
           Take the token of the role admin of the administration API from this file
@@ -485,8 +495,8 @@ whose RTI disappears tries to resume its session for up to 600 seconds (the clie
 
 The standard Federate Protocol ports are 15164 for TCP and 15165 for TLS. When the RTI has a certificate
 and no listener is configured, it listens on both. The administration API, when you turn it on, uses
-15170. In your firewall, open the ports of the listeners you configure and nothing else; keep the API to
-the loopback interface unless it has tokens and HTTPS
+15170. In your firewall, open the ports of the listeners you configure and nothing else; keep the API on
+the loopback interface unless you give it HTTPS and tokens
 ([protect the administration API](/docs/guides/security/#protect-the-administration-api)).
 
 To write the settings down in a file, see [Configure the RTI](/docs/guides/configure/); for certificates,

@@ -44,10 +44,11 @@ The same in a RID file:
 listen = "127.0.0.1:15170"
 ```
 
-Without a token, the API must listen on a loopback address, and every caller may read and act. To open it
-to other hosts, give it a reader token and an admin token, and use `https://` with the certificate of the
-`tls` and `wss` listeners: [TLS and authorisation](/docs/guides/security/#protect-the-administration-api)
-shows how. [Configure the RTI](/docs/guides/configure/#administration-api) lists every key of `[admin]`.
+On your own machine there is nothing else to set up. The API wants a token with every request, but the RTI
+generates one at each start and `microrti-cli` finds it. For a program other than `microrti-cli`, another
+user or another machine, see
+[protect the administration API](/docs/guides/security/#protect-the-administration-api).
+[Configure the RTI](/docs/guides/configure/#administration-api) lists every key of `[admin]`.
 
 The API reads a copy of the engine's state, taken under the engine lock and turned into JSON after the
 lock is released. Its streams go through bounded buffers: a reader that is too slow loses records, and is
@@ -71,7 +72,7 @@ Every command takes the same options:
 | Option | Meaning |
 | --- | --- |
 | `--rti URL` | the administration API: `http://HOST:PORT` or `https://HOST:PORT`; default `http://127.0.0.1:15170`, or the environment variable `MICRORTI_RTI` |
-| `--token-file FILE` | a file that holds the reader or admin token; without it, the environment variable `MICRORTI_TOKEN` holds the token itself |
+| `--token-file FILE` | a file that holds the reader or admin token; without it, the environment variable `MICRORTI_TOKEN` holds the token itself. You need neither for an RTI that you started on the same machine without giving it a token |
 | `--json` | print the data of the API unchanged, as JSON; one object per line for streams (or set `MICRORTI_CLI_FORMAT=json`) |
 | `--timeout SECONDS` | how long to wait for an answer, or for a stream to start; default 10 |
 | `--tls-trust-anchors FILE` | PEM file the certificate of an `https://` server must chain to (and, with `ping --fedpro`, that of a `tls://` or `wss://` listener) |
@@ -86,7 +87,7 @@ The exit status says what happened:
 | 1 | failure: server error, unreadable answer, output not written |
 | 2 | bad command line, or a value the API refused |
 | 3 | not found: no such federation execution, federate, object instance, session or event |
-| 4 | refused: no token, a token without the right role, or, for `ping --fedpro`, a password the RTI did not accept |
+| 4 | refused: no valid token, a token without the right role, or, for `ping --fedpro`, a password the RTI did not accept |
 | 5 | the server cannot be reached, or the connection broke |
 | 6 | conflict: for example a federation execution that still has joined federates |
 
@@ -466,13 +467,13 @@ sends an interaction in a few lines.
 ## Check that the RTI answers: health and ping
 
 `health` asks the API whether it answers, and prints `ok`. Its exit status, 0 or 5, makes it a health
-check for a script or a container:
+check for a script or a container. It needs no token:
 
 ```sh
 microrti-cli health && echo the API answers
 ```
 
-`ping` reports how long the API took to answer, and `--count N` repeats it:
+`ping`, which needs the token, reports how long the API took to answer, and `--count N` repeats it:
 
 ```sh
 microrti-cli ping
@@ -513,9 +514,9 @@ hint: is the server running, with an administration listener at that address ([a
 
 ## Act: resign a federate, destroy a federation execution
 
-Actions need `--yes`, and, on an API with tokens, the admin token. A federation execution stays on the
-RTI until a federate destroys it, or until you do. Destroy Federation Execution (4.6) is refused while
-federates are joined, and so is `federation destroy`:
+Actions need `--yes` and the admin token. The token the RTI generates is one; a reader token is not
+enough. A federation execution stays on the RTI until a federate destroys it, or until you do. Destroy
+Federation Execution (4.6) is refused while federates are joined, and so is `federation destroy`:
 
 ```sh
 microrti-cli federation destroy Chat --yes
@@ -617,14 +618,15 @@ An OpenAPI 3.1 document describes the whole API for programs, with the role each
 gives its own:
 
 ```sh
-curl -fsS http://127.0.0.1:15170/v1/openapi.json -o openapi.json
+microrti-cli api GET /v1/openapi.json > openapi.json
 ```
 
-If the API has tokens, the reader token is enough. Add `-H "Authorization: Bearer $MICRORTI_TOKEN"`, or
-let `microrti-cli` send it:
+Any other HTTP client must send a token, and the reader token is enough. With curl, this is the token that
+the RTI generated ([where it is](/docs/guides/security/#the-token-the-rti-generates)):
 
 ```sh
-microrti-cli api GET /v1/openapi.json > openapi.json
+printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170.token)" |
+    curl -fsS -H @- http://127.0.0.1:15170/v1/openapi.json -o openapi.json
 ```
 
 Client generators read this document. For example,
@@ -635,9 +637,9 @@ Python client of the API:
 pipx run openapi-python-client generate --path openapi.json
 ```
 
-This client reads the JSON resources. The generator warns that it leaves out the answer of the operation
-that returns a FOM module as XML. For the live streams, use `microrti-cli` or a library that reads
-Server-Sent Events.
+This client reads the JSON resources; its `AuthenticatedClient` takes the token. The generator warns that
+it leaves out the answer of the operation that returns a FOM module as XML. For the live streams, use
+`microrti-cli` or a library that reads Server-Sent Events.
 
 ## The server's log
 
@@ -669,6 +671,8 @@ These are the messages you will see:
 | Message | When |
 | --- | --- |
 | `administration API listening` | at start, when the API is on; `endpoint` is its URL |
+| `no token is configured for the administration API: one was generated` | at start, when the settings give the API no token; `file` is [where the token is](/docs/guides/security/#the-token-the-rti-generates) |
+| `the administration API is open to other hosts over plain HTTP` (WARN) | at start: its address can be reached from other machines and is not `https://`, so the tokens cross the network in clear |
 | `session created`, `session opened` | a federate opened a Federate Protocol session; `peer` is its address and port |
 | `federate connected`, `federate disconnected` | the Connect and Disconnect services |
 | `federation execution created`, `federation execution destroyed` | Create and Destroy Federation Execution |
@@ -688,9 +692,9 @@ These are the messages you will see:
 | `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/guides/configure/#message-size)) |
 
 Reading the API leaves no line in this log. The event log of the API holds most of the same events in a
-structured form, and records every action taken through the API as an `admin_action` event. A
-`ping --fedpro` is a short session of its own, so it shows as a `session created` and a
-`session closed by the federate`.
+structured form. It also records every action taken through the API as an `admin_action` event, and the
+requests the API refused as `access_refused` events, with the address they came from. A `ping --fedpro` is
+a short session of its own, so it shows as a `session created` and a `session closed by the federate`.
 
 When a federate's process ends without resigning, its session waits for `rti_timeout_purge` in case it
 comes back. With `--rti-timeout-purge 2` and bob's process killed with `kill -9`, the log had:

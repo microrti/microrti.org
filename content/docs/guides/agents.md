@@ -22,9 +22,18 @@ are strings; attribute and parameter values are objects with the bytes in `raw` 
 "hint"}}`. The exit status says what happened: 0 success, 1 failure, 2 bad command line, 3 not found, 4
 refused (token missing or without the right role), 5 server unreachable, 6 conflict.
 
-An API that requires a token reads it from the file given with `--token-file` or from the environment
-variable `MICRORTI_TOKEN`. Give the agent the reader token unless it must act: the reader token cannot
-resign a federate or destroy anything.
+An agent that runs as the user who started the RTI needs no token option: `microrti-cli` finds the token
+that the RTI generated. That token also lets the agent act. If the agent must only read, start the RTI
+with a reader token and no other, and give the agent that one, in the file named by `--token-file` or in
+the environment variable `MICRORTI_TOKEN`:
+
+```sh
+openssl rand -hex 32 > reader.token
+chmod 600 reader.token
+microrti --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 --admin-reader-token-file reader.token
+```
+
+Nobody can then resign a federate or destroy anything through the API.
 
 ## Discover the tool
 
@@ -63,6 +72,6 @@ resign a federate or destroy anything.
 `chat` raises `FederationExecutionAlreadyExists` and `FederatesCurrentlyJoined` in normal use, when it
 tries to create a room that exists or to destroy one that others still use: an agent that reports them
 is right, but they are not faults. Actions such as `federate resign` and `federation destroy` need
-`--yes` and the admin token; leave them out of a prompt unless you want the agent to take them. For more
-commands, output examples and the format of the API, see
-[Watch and operate a federation](/docs/guides/operate/).
+`--yes` and the admin token, which the agent has unless you gave it a reader token; leave them out of a
+prompt unless you want the agent to take them. For more commands, output examples and the format of the
+API, see [Watch and operate a federation](/docs/guides/operate/).

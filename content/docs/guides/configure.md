@@ -706,17 +706,20 @@ for this RTI, to tell several apart.
 | --- | --- | --- |
 | `listen` | off | `"IP:PORT"` or `"http://IP:PORT"`, or `"https://IP:PORT"` with the certificate of the `tls` and `wss` listeners; the default port is 15170 |
 | `reader_token_file`, `reader_token_env` | none | the token of the role reader, which reads everything, from a file or an environment variable |
-| `admin_token_file`, `admin_token_env` | none | the token of the role admin, which also acts |
-| `allowed_origins` | `[]` | browser origins allowed to call the API; a request with another `Origin` header is refused |
+| `admin_token_file`, `admin_token_env` | none | the token of the role admin, which also acts; when neither token is set, the RTI generates this one |
+| `allowed_origins` | `[]` | browser origins allowed to call the API; a request with another `Origin` header is refused. Put the public origin of a reverse proxy here too |
 | `last_values` | `100000` | attribute values the last-value cache keeps; 0 turns it off |
 | `event_log_capacity` | `10000` | events kept in memory |
 | `event_log_directory` | none | a directory where every event is also written as one JSON line, in `events-<start time>-<n>.jsonl` files |
 | `event_log_files_to_keep` | `10` | event files kept |
 | `event_log_max_file_size_mb` | `100` | the size at which an event file is closed and the next one started |
-| `trace_directory` | `"traces"` | where the traces of federates written to file go |
+| `trace_directory` | `"traces"` | where the traces of federates written to file go; a client of the API may choose a directory inside it, no other |
 
-Without any token, `listen` must be a loopback address, and every caller may read and act; an address
-that other hosts can reach needs tokens. A token is never logged or shown.
+Every request to the API needs a token. With neither token in the settings, `listen` must be a loopback
+address: the RTI then generates an admin token at each start, and leaves it in a file that only its user
+can read and where `microrti-cli` finds it. The environment variable `MICRORTI_TOKEN_DIRECTORY`, set for
+both programs, names another directory for that file. An address that other hosts can reach needs tokens
+in the settings. A token is never logged or shown.
 [Protect the administration API](/docs/guides/security/#protect-the-administration-api) shows the
 tokens and HTTPS at work. On the command line, `--admin-listen`, `--admin-token-file` and
 `--admin-reader-token-file` replace the keys of the file. For example:
@@ -738,6 +741,7 @@ and its defaults:
 listen = "http://127.0.0.1:15170"
 # no reader token
 # no admin token
+# no token is configured: the RTI generates an admin token at each start, in a file that only its user can read
 allowed_origins = []
 last_values = 100000
 event_log_capacity = 10000
@@ -846,7 +850,7 @@ Options:
           error, warn, info, debug or trace [default: info]; RUST_LOG, when set, selects per module
 
       --admin-listen <[http|https://]IP[:PORT]>
-          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token it must be a loopback address [default: off]
+          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself) [default: off]
 
       --admin-token-file <FILE>
           Take the token of the role admin of the administration API from this file

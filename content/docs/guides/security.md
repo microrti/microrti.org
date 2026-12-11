@@ -501,8 +501,64 @@ With `MICRORTI_PASSWORD='lunch password'`, `chat --federation Lunch` joins.
 The [administration API](/docs/reference/admin-api/), which `microrti-cli` reads, is off unless the RID has `listen` in its `[admin]`
 table, or the RTI gets `--admin-listen`. It shows everything that goes through the RTI, values included,
 and lets whoever holds the right token resign federates, destroy federation executions and stop the
-server. Without a token, the RTI accepts it only on a loopback address, where every caller may do all of
-that; any other address needs tokens, or the RTI does not start (exit status 2):
+server. It refuses every request without a token, except `GET /healthz`, which `microrti-cli health` uses and
+which only says that the server is up.
+
+If you start the RTI and run `microrti-cli` on the same machine, there is nothing to do: the RTI
+generates a token and `microrti-cli` finds it. The rest of this section is for the other cases.
+
+| Who calls the API | What to do |
+| --- | --- |
+| you, with curl or a program of your own, on the machine of the RTI | read [the token the RTI generates](#the-token-the-rti-generates) |
+| another machine, the host of a container, or another user of the same machine | give the RTI [tokens of your own](#tokens-of-your-own) |
+| a web page, or anyone through a reverse proxy | add its [origin](#web-pages-and-reverse-proxies) |
+
+### The token the RTI generates
+
+When neither the RID nor the command line gives the API a token, the RTI generates one at each start, with
+the role admin. It leaves it in a file named after the address of the API:
+
+```text
+~/.microrti/tokens/admin-127.0.0.1-15170.token
+```
+
+On Windows, the file is in `%LOCALAPPDATA%\microrti\tokens`. The environment variable
+`MICRORTI_TOKEN_DIRECTORY`, set for the RTI and for `microrti-cli`, names another directory. The log gives
+the path of the file at start, and the RTI removes the file when it stops. On macOS and Linux, only the user
+who runs the RTI can read it (mode `0600`).
+
+A program of yours reads the file and sends its content in the header `Authorization`. With curl:
+
+```sh
+printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170.token)" |
+    curl -H @- http://127.0.0.1:15170/v1/federations
+```
+
+```text
+{"as_of":"2026-12-11T14:17:03.359Z","revision":"6","data":{"items":[],"total":0}}
+```
+
+The header goes through a pipe because other users of the machine can see the command line of a program.
+Without it, the answer is `401 Unauthorized`:
+
+```text
+{"error":{"code":"unauthenticated","message":"this request needs a token","hint":"send the header `Authorization: Bearer <token>` with the reader or the admin token; an RTI whose settings give none generates one at its start and logs the path of its file"}}
+```
+
+`microrti-cli` looks for the file when `--rti` is `localhost` or a loopback address, unless `--token-file`
+or `MICRORTI_TOKEN` gives it another token. It never sends the token of the file to another machine.
+
+An RTI that cannot write the file does not start (exit status 1). That happens to a service whose account
+has no home directory, and in a container with a read-only file system:
+
+```text
+microrti: cannot start the administration API: cannot write the token it generates to /nonexistent/.microrti/tokens/admin-127.0.0.1-15170.token: Read-only file system (os error 30); give the administration API a token (admin_token_file in the [admin] table of the RID, or --admin-token-file), or name a directory for the generated one in the environment variable MICRORTI_TOKEN_DIRECTORY
+```
+
+### Tokens of your own
+
+On an address that other machines can reach, the RTI generates no token, and does not start without one
+(exit status 2):
 
 ```sh
 microrti --admin-listen 0.0.0.0:15170
@@ -512,8 +568,13 @@ microrti --admin-listen 0.0.0.0:15170
 microrti: invalid setting `admin.listen`: http://0.0.0.0:15170 accepts other hosts than this one: it needs a token (reader_token_file or reader_token_env, admin_token_file or admin_token_env), or listen on a loopback address such as 127.0.0.1
 ```
 
+The same goes for a container: its loopback address is not the one of the host, so an API that the host
+must reach listens on `0.0.0.0`. An RTI that runs under another account than yours, as a service for
+example, does start, but you cannot read the file it leaves: give it tokens too.
+
 There are two tokens. The reader token reads everything and follows the streams; the admin token also
-acts. Make each one a long random string, in a file only the RTI's user can read:
+acts. If you give the RTI the reader token only, nobody can act through the API. Make each one a long
+random string, in a file only the RTI's user can read, and give each caller a copy of the one it needs:
 
 ```sh
 openssl rand -hex 32 > admin.token
@@ -535,6 +596,13 @@ The tokens can also come from environment variables of the RTI process (`reader_
 `admin_token_env`), or from `--admin-reader-token-file` and `--admin-token-file` on the command line.
 They are never logged, and the API shows them, like the passwords, as `<redacted>`.
 
+Use `https://` when other machines reach the API. Over `http://` anyone on the path can read the tokens, and
+the RTI warns at start:
+
+```text
+2026-12-11T14:18:21.931218Z  WARN microrti::admin: the administration API is open to other hosts over plain HTTP: the tokens travel in clear, use https:// endpoint=http://0.0.0.0:15170
+```
+
 `microrti-cli` reads its token from `--token-file`, or from the environment variable `MICRORTI_TOKEN`,
 which holds the token itself; it never takes the token on the command line. It checks the certificate of
 the server against `--tls-trust-anchors`, or against the trust store of the system. Here are four calls,
@@ -551,19 +619,66 @@ microrti-cli --rti https://localhost:15170 --tls-trust-anchors ca.pem --token-fi
 microrti-cli: GET https://localhost:15170/v1/federations?limit=1000: TLS: invalid peer certificate: UnknownIssuer
 hint: the certificate of the server is not trusted: give its trust anchor with --tls-trust-anchors FILE, or, on a test bench, --tls-insecure
 microrti-cli: this request needs a token
-hint: send the header `Authorization: Bearer <token>` with the reader or the admin token
+hint: give a token with --token-file FILE or the environment variable MICRORTI_TOKEN: no server on this host has left one for this user in ~/.microrti/tokens/admin-127.0.0.1-15170.token or ~/.microrti/tokens/admin-__1-15170.token (is it run by another user?)
 no federation executions
 microrti-cli: this operation needs the role admin, the token gives the role reader
 hint: use the admin token
 ```
 
-The exit statuses are 5, 4, 0 and 4. `--tls-insecure` accepts any certificate, for a self-signed one on
-a test bench. Give an agent or a dashboard the reader token, and keep the admin token for the people who
-must act. Every action the API carries out is recorded in its event log as an `admin_action` event.
+The exit statuses are 5, 4, 0 and 4. The second hint names the files that a generated token would be in,
+for `127.0.0.1` and `::1`; the RTI of this section has tokens of its own and writes neither.
+`--tls-insecure` accepts any certificate, for a self-signed one on a test bench. Give an agent or a
+dashboard the reader token, and keep the admin token for the people who must act.
 
-The API also refuses requests from web pages: a request whose `Origin` header is not in `allowed_origins`
-of `[admin]` (empty by default) gets `403 origin_not_allowed`. `microrti-cli` and `curl` send no `Origin`
-and are not concerned.
+### Web pages and reverse proxies
+
+The API refuses requests from the pages of other sites: a request whose `Origin` header is neither the
+API's own origin nor in `allowed_origins` of `[admin]` (empty by default) gets `403 origin_not_allowed`.
+`microrti-cli` and `curl` send no `Origin` and are not concerned.
+
+On a loopback address, the API also looks at the host that a request asks for, in its `Host` header. It
+accepts an IP address, `localhost` and the hosts of `allowed_origins`, and answers the others with
+`403 host_not_allowed`. Without this check, a web page could have its own name resolve to `127.0.0.1` and
+pass for a page of your machine (DNS rebinding). A reverse proxy that passes on the `Host` of its clients
+meets the same refusal: give the API the proxy's public origin.
+
+```toml
+[admin]
+listen = "127.0.0.1:15170"
+allowed_origins = ["https://rti.example.org"]
+```
+
+### What the API records
+
+Every action the API carries out is recorded in its event log as an `admin_action` event, and the requests it
+refuses as `access_refused` events. After the calls above, the admin token reads:
+
+```sh
+microrti-cli --rti https://localhost:15170 --tls-trust-anchors ca.pem --token-file admin.token events --kind access_refused
+```
+
+```text
+SEQ  TIME                      LEVEL  KIND            FEDERATION  FEDERATE  MESSAGE
+3    2026-12-11T14:20:27.194Z  warn   access_refused  -           -         request refused (forbidden): POST /v1/server/shutdown
+2    2026-12-11T14:20:27.156Z  warn   access_refused  -           -         request refused (unauthenticated): GET /v1/federations
+```
+
+With `--json`, each one has the address of the client in `host`, and the number of requests it stands for:
+when a client keeps trying, its refusals for the same reason are one event every ten seconds at most. The
+token that was presented is never recorded.
+
+### Coming from 0.6
+
+In 0.6, an API on a loopback address took requests without a token, from any program of the machine. Four
+things change:
+
+* `microrti-cli` 0.6 does not look for the token and stops with exit status 4. Update it along with the
+  server.
+* A script that calls the API with curl or another HTTP client has to
+  [send the token](#the-token-the-rti-generates).
+* Behind a reverse proxy, `allowed_origins` may need [the proxy's origin](#web-pages-and-reverse-proxies).
+* A request to the API for a trace written to files can only name `trace_directory` or a directory inside
+  it.
 
 ## Browser pages and WebSocket listeners
 
