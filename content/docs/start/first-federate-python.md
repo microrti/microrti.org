@@ -25,14 +25,14 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 
 ## Install the package
 
-Create a virtual environment and install [`microrti` 0.4.0 from PyPI](https://pypi.org/project/microrti/0.4.0/).
+Create a virtual environment and install [`microrti` 0.5.0 from PyPI](https://pypi.org/project/microrti/0.5.0/).
 
 ```sh
 mkdir greetings
 cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install microrti==0.4.0
+python -m pip install microrti==0.5.0
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
@@ -52,7 +52,7 @@ python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.4.0 IEEE 1516-2025
+0.5.0 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
