@@ -765,7 +765,7 @@ microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, 
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`,
 `name` or the keys of `[admin]` other than `listen` and the token files, and none for the password
-itself: on the command line you only say where to read it, which keeps it out of the process list. This is the full help of `microrti` 0.6.0:
+itself: on the command line you only say where to read it, which keeps it out of the process list. This is the full help of `microrti` 0.7.0:
 
 ```sh
 microrti --help

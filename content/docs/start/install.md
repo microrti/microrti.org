@@ -89,7 +89,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.6.0
+git checkout v0.7.0
 cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 
@@ -146,7 +146,7 @@ A federate can use any of the first four addresses as its RTI address; the last 
 `microrti-cli`. The log goes to the standard error stream; at start-up it looks like this:
 
 ```text
-2026-12-11T14:16:22.518172Z  INFO microrti: microrti starting version="0.6.0"
+2026-12-11T14:16:22.518172Z  INFO microrti: microrti starting version="0.7.0"
 2026-12-11T14:16:22.519451Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=~/.microrti/tokens/admin-127.0.0.1-60069.token
 2026-12-11T14:16:22.520512Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
 2026-12-11T14:16:22.520558Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
@@ -362,7 +362,7 @@ microrti: invalid setting `log_levle`: unknown setting (known: admin, authorizat
 
 ## All the options
 
-This is `microrti --help` of version 0.6.0:
+This is `microrti --help` of version 0.7.0:
 
 ```text
 microrti: an HLA 4 Run-Time Infrastructure (IEEE Std 1516.1-2025).

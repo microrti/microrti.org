@@ -19,7 +19,7 @@ used here, [The concepts of HLA, one by one](/docs/learn/concepts/).
 
 ```toml
 [dependencies]
-microrti-client = "0.6"
+microrti-client = "0.7"
 ```
 
 The crate needs Rust 1.88 or later. Its build compiles the protobuf files of the Federate Protocol with a
@@ -38,7 +38,7 @@ A program that only ever uses the RTI in its own process can drop the network pa
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.6", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.7", default-features = false, features = ["embedded"] }
 ```
 
 ## Connect to an RTI
@@ -472,8 +472,8 @@ of a FOM by its name, to and from a self-describing `Value`. It needs the FOM mo
 
 ```toml
 [dependencies]
-microrti-encoding = { version = "0.6", features = ["fom"] }
-microrti-fom = "0.6"
+microrti-encoding = { version = "0.7", features = ["fom"] }
+microrti-fom = "0.7"
 ```
 
 ```rust

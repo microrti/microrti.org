@@ -511,7 +511,7 @@ microrti-cli ping
 ```
 
 ```text
-http://127.0.0.1:15170: healthz 1.383 ms, server 0.389 ms (microrti 0.6.0)
+http://127.0.0.1:15170: healthz 1.383 ms, server 0.389 ms (microrti 0.7.0)
 ```
 
 ```sh
@@ -519,9 +519,9 @@ microrti-cli ping --count 3 --json
 ```
 
 ```text
-{"rti":"http://127.0.0.1:15170","healthz_ms":1.588,"server_ms":0.462,"name":"microrti","version":"0.6.0"}
-{"rti":"http://127.0.0.1:15170","healthz_ms":0.273,"server_ms":0.335,"name":"microrti","version":"0.6.0"}
-{"rti":"http://127.0.0.1:15170","healthz_ms":0.29,"server_ms":0.345,"name":"microrti","version":"0.6.0"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":1.588,"server_ms":0.462,"name":"microrti","version":"0.7.0"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":0.273,"server_ms":0.335,"name":"microrti","version":"0.7.0"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":0.29,"server_ms":0.345,"name":"microrti","version":"0.7.0"}
 ```
 
 `ping --fedpro ADDRESS` checks a Federate Protocol listener instead, and works without the API: it opens

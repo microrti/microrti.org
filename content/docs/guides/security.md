@@ -11,7 +11,7 @@ This guide secures a MicroRTI server, the HLA 4 RTI: TLS on the Federate Protoco
 certificate that federates can check, a password that every federate must give to connect, tokens for
 the administration API, and the browser pages allowed on the WebSocket listeners. It covers the server,
 the `chat` example, `microrti-cli`, and the Rust and Python clients. The commands and outputs below come
-from MicroRTI 0.6.0 with a throw-away certificate; the Rust and Python programs say which version they
+from MicroRTI 0.7.0 with a throw-away certificate; the Rust and Python programs say which version they
 were built with.
 
 ## What each part does
@@ -163,7 +163,7 @@ microrti --config microrti.toml
 ```
 
 ```text
-2026-12-09T23:42:11.961889Z  INFO microrti: microrti starting version="0.6.0"
+2026-12-09T23:42:11.961889Z  INFO microrti: microrti starting version="0.7.0"
 2026-12-09T23:42:11.962470Z  WARN microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are, for federates of other hosts too: set fom_urls = "none" or fom_url_directory unless every host that reaches the RTI is trusted timeout=30s
 2026-12-09T23:42:11.962484Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
 2026-12-09T23:42:11.963600Z  INFO microrti::server: RTI listening endpoint=tls://0.0.0.0:15165
