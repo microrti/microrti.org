@@ -102,6 +102,7 @@ event_log_capacity = 10000
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 `check-config` accepts the same options as the server, so you can see what an override does before you
@@ -148,6 +149,7 @@ event_log_capacity = 10000
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 When the settings include a password, `check-config` says `# password: set (not shown)` and never
@@ -749,12 +751,13 @@ event_log_directory = "events"
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 A key the table does not know is an error, like everywhere in the RID:
 
 ```text
-microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, reader_token_file, reader_token_env, admin_token_file, admin_token_env, allowed_origins, last_values, event_log_capacity, event_log_directory, event_log_files_to_keep, event_log_max_file_size_mb, trace_directory)
+microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, reader_token_file, reader_token_env, admin_token_file, admin_token_env, allowed_origins, last_values, event_log_capacity, event_log_directory, event_log_files_to_keep, event_log_max_file_size_mb, trace_directory, page)
 ```
 
 ## Command line options
@@ -850,7 +853,7 @@ Options:
           error, warn, info, debug or trace [default: info]; RUST_LOG, when set, selects per module
 
       --admin-listen <[http|https://]IP[:PORT]>
-          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself) [default: off]
+          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself). The file is in .microrti/tokens in the home directory (microrti\tokens in the local application data on Windows), or in the directory that the environment variable MICRORTI_TOKEN_DIRECTORY names [default: off]
 
       --admin-token-file <FILE>
           Take the token of the role admin of the administration API from this file

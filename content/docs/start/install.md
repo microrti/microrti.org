@@ -294,6 +294,7 @@ event_log_capacity = 10000
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 Give it a file to check, here a `microrti.toml` that keeps the RTI on the loopback interface and
@@ -348,6 +349,7 @@ event_log_capacity = 10000
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 A key the RTI does not know is an error, so a misspelt setting does not go unnoticed. The same message
@@ -444,7 +446,7 @@ Options:
           error, warn, info, debug or trace [default: info]; RUST_LOG, when set, selects per module
 
       --admin-listen <[http|https://]IP[:PORT]>
-          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself) [default: off]
+          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself). The file is in .microrti/tokens in the home directory (microrti\tokens in the local application data on Windows), or in the directory that the environment variable MICRORTI_TOKEN_DIRECTORY names [default: off]
 
       --admin-token-file <FILE>
           Take the token of the role admin of the administration API from this file

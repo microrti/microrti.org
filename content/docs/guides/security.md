@@ -151,6 +151,7 @@ event_log_capacity = 10000
 event_log_files_to_keep = 10
 event_log_max_file_size_mb = 100
 trace_directory = "traces"
+page = true
 ```
 
 Then start the RTI. The log says that authorisation is on, and warns that the RTI reads the FOM modules
@@ -522,15 +523,20 @@ the role admin. It leaves it in a file named after the address of the API:
 ~/.microrti/tokens/admin-127.0.0.1-15170.token
 ```
 
-On Windows, the file is in `%LOCALAPPDATA%\microrti\tokens`. The environment variable
-`MICRORTI_TOKEN_DIRECTORY`, set for the RTI and for `microrti-cli`, names another directory. The log gives
-the path of the file at start, and the RTI removes the file when it stops. On macOS and Linux, only the user
-who runs the RTI can read it (mode `0600`).
+On Linux, the name of the machine comes before `.token` (`admin-127.0.0.1-15170-kitchen.token` on the
+machine `kitchen`), because several machines may share one home directory. On Windows, the file is in
+`%LOCALAPPDATA%\microrti\tokens`. The environment variable `MICRORTI_TOKEN_DIRECTORY`, set for the RTI and
+for `microrti-cli`, names another directory. The log gives the path of the file at start, and the RTI removes
+the file when it stops.
+
+On macOS and Linux, only the user who runs the RTI can read the file (mode `0600`). A directory the RTI
+creates is closed to the other users (`0700`). It does not change the rights of a directory that exists,
+but does not start if another user owns that directory or can write in it.
 
 A program of yours reads the file and sends its content in the header `Authorization`. With curl:
 
 ```sh
-printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170.token)" |
+printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170*.token)" |
     curl -H @- http://127.0.0.1:15170/v1/federations
 ```
 
@@ -619,7 +625,7 @@ microrti-cli --rti https://localhost:15170 --tls-trust-anchors ca.pem --token-fi
 microrti-cli: GET https://localhost:15170/v1/federations?limit=1000: TLS: invalid peer certificate: UnknownIssuer
 hint: the certificate of the server is not trusted: give its trust anchor with --tls-trust-anchors FILE, or, on a test bench, --tls-insecure
 microrti-cli: this request needs a token
-hint: give a token with --token-file FILE or the environment variable MICRORTI_TOKEN: no server on this host has left one for this user in ~/.microrti/tokens/admin-127.0.0.1-15170.token or ~/.microrti/tokens/admin-__1-15170.token (is it run by another user?)
+hint: give a token with --token-file FILE or the environment variable MICRORTI_TOKEN: no server has left one for this user in ~/.microrti/tokens/admin-127.0.0.1-15170.token or ~/.microrti/tokens/admin-__1-15170.token, so that server has a token in its settings or is run by another user
 no federation executions
 microrti-cli: this operation needs the role admin, the token gives the role reader
 hint: use the admin token
@@ -658,14 +664,13 @@ microrti-cli --rti https://localhost:15170 --tls-trust-anchors ca.pem --token-fi
 ```
 
 ```text
-SEQ  TIME                      LEVEL  KIND            FEDERATION  FEDERATE  MESSAGE
-3    2026-12-11T14:20:27.194Z  warn   access_refused  -           -         request refused (forbidden): POST /v1/server/shutdown
-2    2026-12-11T14:20:27.156Z  warn   access_refused  -           -         request refused (unauthenticated): GET /v1/federations
+SEQ  TIME                      LEVEL  KIND            HOST       FEDERATION  FEDERATE  MESSAGE
+3    2026-12-11T17:20:31.938Z  warn   access_refused  127.0.0.1  -           -         request refused (forbidden): POST /v1/server/shutdown
+2    2026-12-11T17:20:31.896Z  warn   access_refused  127.0.0.1  -           -         request refused (unauthenticated): GET /v1/federations
 ```
 
-With `--json`, each one has the address of the client in `host`, and the number of requests it stands for:
-when a client keeps trying, its refusals for the same reason are one event every ten seconds at most. The
-token that was presented is never recorded.
+The column `HOST` is the address of the client. When a client keeps trying, its refusals for the same reason
+are one event a minute at most, which counts them. The token that was presented is never recorded.
 
 ### Coming from 0.6
 

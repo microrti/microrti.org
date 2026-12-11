@@ -78,7 +78,8 @@ Every command takes the same options:
 | `--tls-trust-anchors FILE` | PEM file the certificate of an `https://` server must chain to (and, with `ping --fedpro`, that of a `tls://` or `wss://` listener) |
 | `--tls-insecure` | accept any certificate of an `https://` server, for self-signed certificates on a test bench |
 
-Errors go to the standard error as one line, `microrti-cli: <message>`, often followed by a `hint:` line.
+Errors go to the standard error as one line, `microrti-cli: <message>`, often followed by a `hint:` line,
+and by a `command:` line when another command helps.
 The exit status says what happened:
 
 | Status | Meaning |
@@ -392,12 +393,12 @@ microrti-cli events --level warn
 ```
 
 ```text
-SEQ  TIME                      LEVEL  KIND               FEDERATION  FEDERATE  MESSAGE
-18   2026-12-09T23:38:37.099Z  warn   service_exception  Chat        -         DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
-15   2026-12-09T23:38:37.094Z  warn   service_exception  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
-12   2026-12-09T23:38:30.245Z  warn   service_exception  Chat        -         DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
-9    2026-12-09T23:38:30.133Z  warn   service_exception  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
-6    2026-12-09T23:38:21.573Z  warn   service_exception  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
+SEQ  TIME                      LEVEL  KIND               HOST       FEDERATION  FEDERATE  MESSAGE
+18   2026-12-11T17:20:25.465Z  warn   service_exception  127.0.0.1  Chat        -         DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
+15   2026-12-11T17:20:25.293Z  warn   service_exception  127.0.0.1  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
+12   2026-12-11T17:20:20.984Z  warn   service_exception  127.0.0.1  Chat        -         DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
+9    2026-12-11T17:20:20.975Z  warn   service_exception  127.0.0.1  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
+6    2026-12-11T17:20:15.752Z  warn   service_exception  127.0.0.1  Chat        -         CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
 ```
 
 These are normal for `chat`: each one tries to create the room before it joins, which fails when the room
@@ -410,12 +411,12 @@ microrti-cli events --federation Chat --limit 5
 ```
 
 ```text
-SEQ  TIME                      LEVEL  KIND               FEDERATION  FEDERATE   MESSAGE
-18   2026-12-09T23:38:37.099Z  warn   service_exception  Chat        -          DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
-17   2026-12-09T23:38:37.099Z  info   federate_resigned  Chat        carol (4)  federate carol resigned from Chat
-16   2026-12-09T23:38:37.094Z  info   federate_joined    Chat        carol (4)  federate carol (type chat) joined Chat
-15   2026-12-09T23:38:37.094Z  warn   service_exception  Chat        -          CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
-12   2026-12-09T23:38:30.245Z  warn   service_exception  Chat        -          DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
+SEQ  TIME                      LEVEL  KIND               HOST       FEDERATION  FEDERATE   MESSAGE
+18   2026-12-11T17:20:25.465Z  warn   service_exception  127.0.0.1  Chat        -          DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
+17   2026-12-11T17:20:25.465Z  info   federate_resigned  127.0.0.1  Chat        carol (4)  federate carol resigned from Chat
+16   2026-12-11T17:20:25.293Z  info   federate_joined    127.0.0.1  Chat        carol (4)  federate carol (type chat) joined Chat
+15   2026-12-11T17:20:25.293Z  warn   service_exception  127.0.0.1  Chat        -          CreateFederationExecution raised FederationExecutionAlreadyExists: a federation execution named 'Chat' exists already
+12   2026-12-11T17:20:20.984Z  warn   service_exception  127.0.0.1  Chat        -          DestroyFederationExecution raised FederatesCurrentlyJoined: federation execution 'Chat' has joined federates: alice, bob
 5 of 12 shown; the next page: --cursor cc
 ```
 
@@ -524,7 +525,8 @@ microrti-cli federation destroy Chat --yes
 
 ```text
 microrti-cli: the federation execution 'Chat' has joined federates: alice (1), bob (2)
-hint: resign them first, or destroy with force=true&resign_action=<action> (microrti-cli federation destroy F --force --resign-action A)
+hint: resign them first, or destroy with force=true&resign_action=<action>
+command: microrti-cli federation destroy F --yes --force --resign-action A
 ```
 
 The exit status is 6. `federate resign` resigns one federate on its behalf, as the MOM interaction
@@ -625,7 +627,7 @@ Any other HTTP client must send a token, and the reader token is enough. With cu
 the RTI generated ([where it is](/docs/guides/security/#the-token-the-rti-generates)):
 
 ```sh
-printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170.token)" |
+printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170*.token)" |
     curl -fsS -H @- http://127.0.0.1:15170/v1/openapi.json -o openapi.json
 ```
 
