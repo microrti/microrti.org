@@ -97,10 +97,15 @@ jobs:
           gh release download ${REF:+"$REF"} --repo microrti/microrti --pattern "$name.tar.gz*"
           sha256sum -c "$name.tar.gz.sha256"
           tar -xzf "$name.tar.gz"
-          "./$name/microrti" --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 &
+          # After 0.6, the server answers nobody without a token. This one is drawn for this run, and goes
+          # through a file and a pipe: neither the log nor a command line shows it.
+          (umask 077 && openssl rand -hex 32 > admin.token)
+          "./$name/microrti" --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 \
+            --admin-token-file admin.token &
           server=$!
-          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 \
-            -o "$out/openapi.json" http://127.0.0.1:15170/v1/openapi.json
+          printf 'Authorization: Bearer %s' "$(cat admin.token)" |
+            curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -H @- \
+              -o "$out/openapi.json" http://127.0.0.1:15170/v1/openapi.json
           kill "$server"
           jq -e '.openapi and (.paths | length > 0)' "$out/openapi.json"
           jq -r '"OpenAPI document of MicroRTI \(.info["x-server-version"])"' "$out/openapi.json" >> "$GITHUB_STEP_SUMMARY"
