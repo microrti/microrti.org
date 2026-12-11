@@ -392,13 +392,14 @@ federate fails as it starts. A trace rule has the RTI trace each federate that m
 Federation Execution on:
 
 ```sh
-microrti-cli trace-rules add --federation Chat --federate-name dave
+microrti-cli trace-rules add --federation Chat --federate-name dave --to both
 ```
 
-Start dave, or start it again. Its calls go to a file in the `trace_directory` of the server,
-`trace-Chat-<handle>-<start time>-1.jsonl`, and the [administration page](/docs/guides/admin-page/) shows
-them. A rule can choose by federation execution, federate name and federate type (`--federate-type`); what
-you leave out matches any. `--services`, `--no-callbacks` and `--to` are the options of `federate trace`.
+Start dave, or start it again. The [administration page](/docs/guides/admin-page/) shows its calls, and they
+also go to a file in the `trace_directory` of the server, `trace-rule-<rule>-<start time>-1.jsonl`. Without
+`--to both`, there is no file. A rule can choose by federation execution, federate name and federate type
+(`--federate-type`); what you leave out matches any. `--services` and `--no-callbacks` are the options of
+`federate trace`.
 
 Rules stay until the RTI stops, or until `trace-rules remove` with the number that `trace-rules list` gives:
 
