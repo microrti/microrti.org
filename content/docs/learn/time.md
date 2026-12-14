@@ -1,6 +1,6 @@
 ---
 title: "Logical time, explained"
-seoTitle: "HLA time management: lookahead, GALT, time advance | MicroRTI"
+seoTitle: "HLA time management: lookahead and GALT | MicroRTI"
 weight: 10
 description: "HLA time management in plain words: regulating and constrained federates, lookahead, timestamp order, time advance, GALT, and a two-federate run on MicroRTI."
 ---

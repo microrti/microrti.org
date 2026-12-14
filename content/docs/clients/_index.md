@@ -11,7 +11,7 @@ An HLA federate needs a client to talk to the RTI. Up to HLA Evolved, the client
 spoke whatever protocol its makers chose. [HLA 4 adds a standard one](/docs/learn/why-hla-4/), the
 Federate Protocol of IEEE 1516.1-2025 (clause 12.13), carried over TCP, TLS, WebSocket or secure WebSocket. The `microrti`
 server speaks it, so any client that implements it can join a federation on MicroRTI, whatever
-language it is written in. That is why there are several clients: two that belong to MicroRTI, for Rust
+language it is written in. [The HLA Federate Protocol](/docs/learn/federate-protocol/) explains how it works. That is why there are several clients: two that belong to MicroRTI, for Rust
 and Python, and a third-party one for the standard Java and C++ APIs.
 
 ## The clients

@@ -1,7 +1,7 @@
 ---
 title: "Python client"
 linkTitle: "Python"
-seoTitle: "HLA 4 Python client: the microrti package | MicroRTI"
+seoTitle: "HLA 4 Python client: pip install microrti | MicroRTI"
 weight: 20
 description: "Reference for microrti, the Python package for HLA 4 federates (pip install microrti): connecting to an RTI, callbacks, data encoding, exceptions, examples."
 ---
@@ -178,8 +178,9 @@ in the clear inside the connection, so use `tls://` or `wss://`. Setting up the 
 
 ### When the connection breaks
 
-When the connection breaks, the session layer of the Federate Protocol reconnects and resumes the
-session without the federate noticing. When that has not worked within `FED_TIMEOUT_RECONNECT`, the
+When the connection breaks, the session layer of the Federate Protocol reconnects and
+[resumes the session](/docs/learn/federate-protocol/#resume-after-a-broken-connection) without the federate
+noticing. When that has not worked within `FED_TIMEOUT_RECONNECT`, the
 federate ambassador receives `connection_lost` and services raise `NotConnected`. With
 `FED_TIMEOUT_RECONNECT=2` and the server killed, this is what a federate saw:
 

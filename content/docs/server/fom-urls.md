@@ -8,7 +8,7 @@ description: "Which FOM modules and MIMs named by URL the MicroRTI HLA 4 RTI rea
 # FOM modules named by URL
 
 This page is for the operator of a `microrti` server who decides which FOM modules federates may have
-the RTI read, and where from. Create Federation Execution and Join Federation Execution take FOM modules, and Create also takes a MIM.
+the RTI read, and where from. Create Federation Execution and Join Federation Execution take FOM modules ([what a FOM module is](/docs/learn/fom/)), and Create also takes a MIM.
 Over the Federate Protocol a federate gives each module in one of three ways (12.13.3.3): its content, a
 Zip archive of it, or a URL. The MicroRTI clients send the content: `FomModule::file` in Rust and a path
 in Python read the file on the federate's machine. A federate that names a module by URL instead

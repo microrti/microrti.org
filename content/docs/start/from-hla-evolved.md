@@ -1,8 +1,8 @@
 ---
 title: "Coming from HLA Evolved"
-seoTitle: "From HLA Evolved (1516-2010) to MicroRTI and HLA 4"
+seoTitle: "Port HLA Evolved federates to HLA 4 (1516-2025) | MicroRTI"
 weight: 40
-description: "For HLA Evolved developers: build and run 1516-2010 federates unchanged on MicroRTI, how 2010 FOM modules are read, and how to port Java or C++ code to HLA 4."
+description: "Run HLA Evolved federates unchanged on MicroRTI, read 2010 FOM modules, and port Java code from hla.rti1516e to hla.rti1516_2025, and C++ code to HLA 4."
 ---
 
 # Coming from HLA Evolved

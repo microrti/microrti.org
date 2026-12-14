@@ -1,6 +1,6 @@
 ---
 title: "Getting started"
-seoTitle: "Getting started with MicroRTI, an HLA 4 RTI | MicroRTI"
+seoTitle: "Getting started with an HLA 4 RTI | MicroRTI"
 weight: 10
 description: "Where to begin with MicroRTI, the open-source HLA 4 RTI: install the server, take a five-minute tour, write a federate in Rust or Python, or migrate."
 ---
@@ -9,8 +9,8 @@ description: "Where to begin with MicroRTI, the open-source HLA 4 RTI: install t
 
 This section takes you from nothing to a running HLA 4 federation. In HLA, separate programs called
 federates run one simulation together through a Run-Time Infrastructure (RTI); MicroRTI is such an RTI.
-No previous HLA experience is assumed: [HLA in plain words](/docs/learn/) explains the ideas as you meet
-them.
+No previous HLA experience is assumed. A separate section explains
+[what HLA simulation is](/docs/learn/), in plain words.
 
 ## Choose your path
 

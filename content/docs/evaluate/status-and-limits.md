@@ -1,6 +1,6 @@
 ---
 title: "Status and limits"
-seoTitle: "MicroRTI status: version, platforms, limits, licence"
+seoTitle: "MicroRTI HLA 4 RTI: status, limits, platforms, licence"
 weight: 10
 description: "Where MicroRTI stands: its version and age, platforms, what is and is not implemented, deviations from the standard, how it is tested, support and licence."
 ---

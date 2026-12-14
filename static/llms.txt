@@ -31,7 +31,7 @@ MicroRTI is an HLA RTI: it is not related to the DDS middleware products that ha
 - [The concepts of HLA, one by one](https://microrti.org/docs/learn/concepts/): federates, FOM modules, objects, interactions, ownership, regions, the Management Object Model
 - [Logical time, explained](https://microrti.org/docs/learn/time/): time management, lookahead, GALT, and the rules for repeatable runs
 - [The HLA Federate Protocol explained](https://microrti.org/docs/learn/federate-protocol/): the standard network protocol between a federate and an RTI: its layers, transports and ports, heartbeats and session resume
-- [HLA FOM modules: an example in XML](https://microrti.org/docs/learn/fom/): a small FOM module written step by step, how modules merge, and the errors an RTI reports for them
+- [HLA FOM example: write a FOM module in XML](https://microrti.org/docs/learn/fom/): a small FOM module written step by step, how modules merge, and the errors an RTI reports for them
 - [Why HLA 4](https://microrti.org/docs/learn/why-hla-4/): what IEEE 1516-2025 changes from HLA Evolved
 - [Monte-Carlo runs and designs of experiments](https://microrti.org/docs/learn/monte-carlo/): running a federation many times
 - [Glossary](https://microrti.org/docs/learn/glossary/): HLA terms and the names MicroRTI uses

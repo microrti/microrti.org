@@ -198,8 +198,9 @@ use `tls://` or `wss://`. `Credentials::new(type, data)` builds credentials of a
 
 ### When the connection breaks
 
-* A broken connection is repaired by the session layer of the Federate Protocol (12.13.4.4): calls wait,
-  no message is lost and the federate does not notice.
+* A broken connection is repaired by the session layer of the Federate Protocol (12.13.4.4,
+  [how it resumes](/docs/learn/federate-protocol/#resume-after-a-broken-connection)): calls wait, no
+  message is lost and the federate does not notice.
 * When the session cannot be resumed within `FED_TIMEOUT_RECONNECT`, or the RTI has dropped it, services
   fail with `NotConnected` and the federate ambassador receives Connection Lost (4.4).
 

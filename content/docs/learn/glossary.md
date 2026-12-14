@@ -189,7 +189,8 @@ Federate Protocol
 : The network protocol of HLA 4 between federates and the RTI (12.13): protobuf messages in a session
   with heartbeats and resume, over TCP, TLS, WebSocket or secure WebSocket. The standard's default ports
   are 15164 for TCP and 15165 for TLS (12.13.5), and the `microrti` server uses them. See
-  [the Federate Protocol](/docs/learn/concepts/#the-federate-protocol).
+  [the Federate Protocol](/docs/learn/concepts/#the-federate-protocol) and
+  [the HLA Federate Protocol explained](/docs/learn/federate-protocol/).
 
 Federate Resigned †
 : The callback (4.13), new in HLA 4, that tells a federate it was resigned by something other than its
@@ -216,7 +217,8 @@ Flush Queue Request
 FOM, FOM module
 : The Federation Object Model: the object classes, interaction classes and data types a federation
   exchanges, written in the XML format of IEEE 1516.2. A FOM module is one file of it; the RTI merges the
-  modules. See [FOM modules](/docs/learn/concepts/#fom-modules-and-the-mim).
+  modules. See [FOM modules](/docs/learn/concepts/#fom-modules-and-the-mim) and
+  [a FOM module in XML, step by step](/docs/learn/fom/).
 
 ## G
 
@@ -292,7 +294,7 @@ LITS
 
 Logical time
 : The simulated time of a federation, shared by its federates and independent of the wall clock. See
-  [logical time, explained](/docs/learn/time/).
+  [HLA time management](/docs/learn/time/).
 
 Logical time representation
 : The type of every logical time, timestamp and lookahead of a federation execution, chosen at creation;

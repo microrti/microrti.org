@@ -14,10 +14,10 @@ description: "An open-source HLA 4 RTI (IEEE 1516-2025) for distributed simulati
   </div>
 </div>
 
-MicroRTI implements HLA 4, the 2025 edition of the High Level Architecture for distributed simulation
+MicroRTI implements HLA 4, the 2025 edition of [the High Level Architecture](/docs/learn/) for distributed simulation
 (IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025). It has a Run-Time Infrastructure (RTI), the server
 `microrti`, which links the programs of a simulation, called **federates**. Federates reach it over
-the **Federate Protocol**, the standard network protocol of HLA 4 (12.13 of 1516.1-2025), on TCP, TLS or
+the **Federate Protocol**, [the standard network protocol of HLA 4](/docs/learn/federate-protocol/) (12.13 of 1516.1-2025), on TCP, TLS or
 WebSocket.
 
 {{< button href="/docs/start/" >}}Get started{{< /button >}}
@@ -36,14 +36,14 @@ WebSocket.
 - **Four languages, one protocol.** MicroRTI's own [Rust](/docs/clients/rust/) and
   [Python](/docs/clients/python/) clients, and for [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/)
   an open-source third-party client: your code stays on the standard HLA 4 APIs.
-- **No server for tests.** In Rust and Python, the RTI can run [inside your process](/docs/clients/embedded/):
+- **No server for tests.** In Rust and Python, the RTI can run inside your process, as [an embedded HLA RTI](/docs/clients/embedded/):
   unit tests and [Monte-Carlo runs](/docs/learn/monte-carlo/) need no network.
 - **See inside a federation without joining it.** A [page in your browser](/docs/server/admin-page/) and
   [`microrti-cli`](/docs/server/operate/) show federates, logical time, objects and traffic.
   `--json` and distinct exit codes make the CLI usable by scripts and [AI agents](/docs/server/agents/).
 - **Ready for a shared lab.** TLS for federates, a password for the RTI and, if you want, one more for
   each federation execution, and tokens for the administration API
-  ([TLS and authorisation](/docs/server/security/)).
+  ([HLA RTI security (TLS)](/docs/server/security/)).
 - **Free to use.** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), with no licence
   server and no registration.
 
@@ -88,7 +88,7 @@ bob received: Hello, bob
 | --- | --- |
 | Decide whether MicroRTI fits your programme | [Evaluate](/docs/evaluate/) |
 | Move federates from HLA Evolved (1516-2010) | [Coming from HLA Evolved](/docs/start/from-hla-evolved/) |
-| Install the RTI and see a federation run | [Install](/docs/start/install/), then [the tour](/docs/start/tour/) |
+| Install the RTI and see a federation run | [Install the HLA 4 RTI](/docs/start/install/), then take [the tour](/docs/start/tour/) |
 | Write a first federate | [In Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/) |
 | Understand HLA before writing code | [HLA in plain words](/docs/learn/) |
 | Run a shared RTI for a team | [RTI server](/docs/server/), then [logs and troubleshooting](/docs/server/logs-and-troubleshooting/) |
@@ -116,7 +116,7 @@ bob received: Hello, bob
 | The RTI and `microrti-cli`, as binaries | [Installers and archives for macOS, Windows and Linux](/docs/start/install/) |
 | The RTI, from source | `cargo install microrti` |
 | Rust client | [`microrti-client`](https://crates.io/crates/microrti-client) on crates.io, documented on [docs.rs](https://docs.rs/microrti-client); see [Rust client](/docs/clients/rust/) |
-| Python client | [`microrti` on PyPI](https://pypi.org/project/microrti/), source in [microrti/microrti-python](https://github.com/microrti/microrti-python); see [Python client](/docs/clients/python/#installation) |
+| Python client | [`microrti` on PyPI](https://pypi.org/project/microrti/), source in [microrti/microrti-python](https://github.com/microrti/microrti-python); see [HLA client for Python (pip install microrti)](/docs/clients/python/#installation) |
 | Java client | Your code stays on the standard HLA 4 Java API, with Pitch FedProClient, an open-source third-party client; see [Java client](/docs/clients/java/) |
 | C++ client | Your code stays on the standard HLA 4 C++ API, with the C++ variant of the same client; see [C++ client](/docs/clients/cpp/) |
 | Source code | [microrti/microrti](https://github.com/microrti/microrti), in the [microrti](https://github.com/microrti) organisation on GitHub |

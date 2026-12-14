@@ -1,7 +1,7 @@
 ---
 aliases: ["/docs/guides/faq/"]
 title: "Questions and answers"
-seoTitle: "MicroRTI FAQ: HLA versions, licence, platforms, speed"
+seoTitle: "MicroRTI FAQ: HLA 4 RTI versions, licence, platforms"
 weight: 30
 description: "Short answers for choosing an HLA 4 RTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, MOM, security."
 ---
@@ -138,8 +138,9 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 
 ## What does MicroRTI not do?
 
-It has no logical time types of your own, no user accounts or roles for federates, and no library for
-the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
+It has no logical time types of your own: logical time comes in the two representations the standard
+defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). It has no user
+accounts or roles for federates, and no library for the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
 the full list, with links to the points where the standard is unclear.
 
 ## Do I need the server, or can everything run in one process?
@@ -154,7 +155,7 @@ processes cannot reach it. See
 Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certificate or a self-signed one.
 Through the predefined authorizer `HLAauthorizer` (12.6), it can require a global password. It can also
 require a password of its own for each federation execution you choose, an extension of 12.6. The administration API, and the
-[administration page](/docs/server/admin-page/) it serves to browsers, ask for a token. See [TLS and authorisation](/docs/server/security/).
+[administration page](/docs/server/admin-page/) it serves to browsers, ask for a token. See [HLA RTI security (TLS)](/docs/server/security/) for the setup.
 
 ## Is there a Python client?
 

@@ -104,7 +104,8 @@ Save this as `greetings.xml`:
 `PublishSubscribe` lets a federate both send and receive the class, `HLAreliable` asks for a transport
 that does not drop messages, and `Receive` order delivers interactions in the order they arrive, with no
 logical time involved. The other order, by timestamp, is the subject of
-[Logical time, explained](/docs/learn/time/).
+[Logical time, explained](/docs/learn/time/). [FOM modules](/docs/learn/fom/) shows the other tables a
+module can have.
 
 ## Two federates in one script
 

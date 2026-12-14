@@ -1,8 +1,8 @@
 ---
 title: "A five-minute tour"
-seoTitle: "MicroRTI in five minutes: two HLA federates on one RTI"
+seoTitle: "HLA RTI tutorial: a federation in five minutes | MicroRTI"
 weight: 15
-description: "Start the MicroRTI server, join it with two chat federates, watch their HLA interactions with microrti-cli, then run a demo with an RTI inside the process."
+description: "A runnable HLA RTI tutorial: start the MicroRTI server, join two chat federates, watch their interactions with microrti-cli, then run the Restaurant demo."
 ---
 
 # A five-minute tour

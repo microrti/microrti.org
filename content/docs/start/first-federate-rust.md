@@ -101,7 +101,7 @@ What the parts mean:
 
 The RTI checks the module when the federation execution is created. A class with `transportation` but no
 `order`, for example, is refused with the exception `InvalidFOM`, and a file that is not XML with
-`ErrorReadingFOM`.
+`ErrorReadingFOM`. [FOM modules](/docs/learn/fom/) shows the other tables a module can have.
 
 ## Write the federate, step by step
 

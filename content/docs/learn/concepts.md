@@ -167,7 +167,7 @@ Protocol session as they become due, and the client holds them back or delivers 
 The FOM says what a federation can exchange: object classes with their attributes, interaction classes
 with their parameters, and the data type of each attribute and parameter. It has a few more tables, such
 as dimensions for regions, transportation types, the logical time types and switches. It is an XML document in the format
-of IEEE 1516.2-2025, the Object Model Template.
+of IEEE 1516.2-2025, the Object Model Template. [FOM modules](/docs/learn/fom/) builds a small one step by step.
 
 A FOM is usually split into modules: a base module that every federate uses, plus modules for one domain
 or one federate. The federate that creates the federation execution gives a list of modules, and a
@@ -338,7 +338,7 @@ order.
 
 Services: Enable Time Regulation (8.2), Enable Time Constrained (8.5), Time Advance Request (8.8), Next
 Message Request (8.10), Time Advance Grant † (8.14), and the variants of update, send and delete that take
-a timestamp. [Logical time, explained](/docs/learn/time/) covers all of it with an example.
+a timestamp. The page on [HLA time management](/docs/learn/time/) covers all of it with an example.
 
 MicroRTI implements clause 8 in
 [`services/time.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/src/services/time.rs)
@@ -449,8 +449,8 @@ HLA 4 defines a standard protocol for that link, the Federate Protocol (12.13). 
 callbacks are protobuf messages (Annex D), carried by a session layer with heartbeats and resume after a
 network fault, over TCP, TLS, WebSocket or secure WebSocket. Any program that speaks it can be a
 federate, in any language that has a client library, and the RTI and the client library can come from
-different sources. [Why HLA 4](/docs/learn/why-hla-4/) describes the layers of the protocol and what else
-the 2025 edition changes.
+different sources. [The HLA Federate Protocol](/docs/learn/federate-protocol/) explains its layers, sessions
+and security; [Why HLA 4](/docs/learn/why-hla-4/) says what else the 2025 edition changes.
 
 Between processes, MicroRTI's server and its Rust and Python clients speak only this protocol. The
 protocol layer is
