@@ -41,8 +41,8 @@ WebSocket.
 - **See inside a federation without joining it.** A [page in your browser](/docs/server/admin-page/) and
   [`microrti-cli`](/docs/server/operate/) show federates, logical time, objects and traffic.
   `--json` and distinct exit codes make the CLI usable by scripts and [AI agents](/docs/server/agents/).
-- **Ready to share.** TLS for federates, one password that every federate gives to connect, and tokens
-  for the administration API ([TLS and authorisation](/docs/server/security/)).
+- **Ready to share.** TLS for federates, a password for the whole RTI or one per federation execution,
+  and tokens for the administration API ([TLS and authorisation](/docs/server/security/)).
 - **Free to use.** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), with no licence
   server and no registration.
 
