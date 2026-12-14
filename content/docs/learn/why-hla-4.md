@@ -7,11 +7,11 @@ description: "What HLA 4 (IEEE 1516-2025) offers a reader who knows HLA Evolved:
 
 # Why HLA 4
 
-This page is for readers who know HLA Evolved, the 2010 edition. If HLA is new to you, start with
+HLA 4 is the 2025 edition of the IEEE 1516 standards of the High Level Architecture; HLA Evolved is the
+2010 one. This page is for readers who know HLA Evolved. If HLA is new to you, start with
 [the concepts of HLA, one by one](/docs/learn/concepts/) and come back here later.
 
-HLA 4 is the 2025 edition of the High Level Architecture: IEEE Std 1516-2025, 1516.1-2025 and
-1516.2-2025. It follows HLA Evolved, the 2010 edition. A federate still does what HLA users know: it
+HLA 4 is made of IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025. A federate still does what HLA users know: it
 creates and joins a federation execution, publishes and subscribes, updates and reflects, advances in
 time. What changes most is how a federate reaches the RTI. This page explains that change, the other
 features of HLA 4 that a federate meets, what each one brings, and why MicroRTI implements HLA 4 and no
@@ -49,13 +49,10 @@ Three things followed from it:
 
 ## The Federate Protocol: the link becomes a standard
 
-HLA 4 defines that link: the HLA Federate Protocol (IEEE 1516.1-2025, 12.13). It has three layers.
-
-| Layer | What it does | Clause |
-| --- | --- | --- |
-| HLA service layer | Each service call and each callback is a request message and a response message, written in protobuf (Annex D). Every service of clauses 4 to 10 is there, except the four that control when callbacks are delivered, which the client library handles locally (12.13.3.2). | 12.13.3 |
-| Session layer | A session between the federate and the RTI, with sequence numbers, heartbeats, and resume after a broken connection. | 12.13.4 |
-| Transport layer | TCP, TLS 1.3, WebSocket or secure WebSocket. | 12.13.5 |
+HLA 4 defines that link: the HLA Federate Protocol (IEEE 1516.1-2025, 12.13). Service calls and
+callbacks are protobuf messages (Annex D), carried by a session with heartbeats and resume, over TCP,
+TLS 1.3, WebSocket or secure WebSocket. [The HLA Federate Protocol](/docs/learn/federate-protocol/)
+explains its layers, its messages and its sessions.
 
 ```text
   federate (Rust)   federate (Python)   federate (Java)   federate (C++)
@@ -102,11 +99,10 @@ MicroRTI has no browser client yet.
 
 ### A broken connection does not take the federate out of the federation
 
-The session outlives the connection under it. Both sides keep the messages they sent. When the connection breaks, or stays silent past a heartbeat timeout, the federate may reconnect and ask
-to resume its session. The RTI resends what the federate did not receive, the federate does the same, and
-the federate carries on in its federation execution (12.13.4.4). The federate is lost only if it does not
-come back in time (4.1.6). The two timeouts of MicroRTI are described in
-[Federate Protocol timeouts](/docs/server/configure/#federate-protocol-timeouts).
+The session outlives the connection under it. When the connection breaks, the federate reconnects,
+resumes its session, and carries on in its federation execution (12.13.4.4). It is lost only if it does
+not come back in time (4.1.6). See [resume after a broken connection](/docs/learn/federate-protocol/#resume-after-a-broken-connection)
+and the [Federate Protocol timeouts](/docs/server/configure/#federate-protocol-timeouts) of the server.
 
 ## Authorisation
 
@@ -168,7 +164,8 @@ its attributes, the inherited ones included (IEEE 1516.2-2025, 4.5).
 
 HLA 4 has the `HLAextendableVariantRecord` encoding: a later FOM module can add alternatives to such a
 variant record without breaking the federates that do not know them. The fixed variant record encoding
-is still there (4.14.8, 4.14.10).
+is still there (4.14.8, 4.14.10). [FOM modules](/docs/learn/fom/) builds a module step by step and shows
+how modules merge.
 
 ## Data types
 
@@ -207,7 +204,8 @@ the HLA 4 tutorial of I/ITSEC 2024 point to that use: see [Monte-Carlo runs and 
 
 ## Next steps
 
-* [The Federate Protocol](/docs/learn/concepts/#the-federate-protocol), among the concepts of HLA
+* [The HLA Federate Protocol](/docs/learn/federate-protocol/): layers, sessions, resume, transports
+* [FOM modules](/docs/learn/fom/): a module in XML, step by step
 * [Federate clients](/docs/clients/): which library to use, in which language
 * [TLS and authorisation](/docs/server/security/)
 * [Compliance matrix](/docs/reference/compliance/): every service and its state in MicroRTI
