@@ -10,17 +10,26 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 
 ## Getting started
 
-- [Getting started](https://microrti.org/docs/start/): what MicroRTI has, and a federation of two chat federates in five minutes
+- [Getting started](https://microrti.org/docs/start/): the paths through the documentation, and what you need
 - [Install and run the RTI](https://microrti.org/docs/start/install/): installers, archives and Cargo on macOS, Windows and Linux
+- [A five-minute tour](https://microrti.org/docs/start/tour/): two chat federates, microrti-cli and a demonstration federation, on installed binaries
 - [Your first federate in Rust](https://microrti.org/docs/start/first-federate-rust/): tutorial with the crate microrti-client
 - [Your first federate in Python](https://microrti.org/docs/start/first-federate-python/): tutorial with the package microrti from PyPI
+- [Coming from HLA Evolved](https://microrti.org/docs/start/from-hla-evolved/): HLA Evolved federates and FOM modules on MicroRTI, what was tried and what to check
+
+## Evaluate
+
+- [Evaluate MicroRTI](https://microrti.org/docs/evaluate/): the pages for choosing an RTI
+- [Status and limits](https://microrti.org/docs/evaluate/status-and-limits/): current release, version policy, platforms, what is and is not implemented, how it is tested, support
+- [Speed and footprint](https://microrti.org/docs/evaluate/performance/): measured figures and the conditions of the tests
+- [Questions and answers](https://microrti.org/docs/evaluate/faq/): certification, HLA versions, platforms, licence, limits
 
 ## Learn HLA
 
 - [HLA in plain words](https://microrti.org/docs/learn/): what the High Level Architecture is for, with a short history
-- [Why HLA 4](https://microrti.org/docs/learn/why-hla-4/): what IEEE 1516-2025 changes from HLA Evolved
 - [The concepts of HLA, one by one](https://microrti.org/docs/learn/concepts/): federates, FOM modules, objects, interactions, ownership, regions, the Management Object Model
 - [Logical time, explained](https://microrti.org/docs/learn/time/): time management, lookahead, GALT, and the rules for repeatable runs
+- [Why HLA 4](https://microrti.org/docs/learn/why-hla-4/): what IEEE 1516-2025 changes from HLA Evolved
 - [Monte-Carlo runs and designs of experiments](https://microrti.org/docs/learn/monte-carlo/): running a federation many times
 - [Glossary](https://microrti.org/docs/learn/glossary/): HLA terms and the names MicroRTI uses
 
@@ -31,17 +40,19 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 - [Python client](https://microrti.org/docs/clients/python/): reference of the package microrti
 - [Java client](https://microrti.org/docs/clients/java/): the standard API hla.rti1516_2025, with the open-source FedProClient
 - [C++ client](https://microrti.org/docs/clients/cpp/): the standard API rti1516_2025, with the open-source FedProClient
-
-## Operations
-
-- [Configure the RTI](https://microrti.org/docs/server/configure/): every setting of the RID file and the command line, and check-config
-- [TLS and authorisation](https://microrti.org/docs/server/security/): certificates, passwords, tokens
-- [Watch and operate a federation](https://microrti.org/docs/server/operate/): microrti-cli commands and JSON output examples
-- [The administration page](https://microrti.org/docs/server/admin-page/): the page of the RTI for a browser: which federate is slow, lost or holds logical time back, and the trace of its calls
-- [Operate MicroRTI with an AI agent](https://microrti.org/docs/server/agents/): example prompts
 - [An RTI inside your process](https://microrti.org/docs/clients/embedded/): EmbeddedRti in Rust and Python, without a server
-- [Speed and footprint](https://microrti.org/docs/evaluate/performance/): measured figures and the conditions of the tests
-- [Questions and answers](https://microrti.org/docs/evaluate/faq/): certification, HLA versions, platforms, licence, limits
+
+## RTI server
+
+- [Server](https://microrti.org/docs/server/): the microrti binary, its transports and ports, and the pages of the section
+- [Configure the RTI](https://microrti.org/docs/server/configure/): every setting of the RID file and the command line, environment variables, and check-config
+- [FOM modules named by URL](https://microrti.org/docs/server/fom-urls/): which file:, http: and https: URLs the RTI reads, and its limits
+- [Federation saves](https://microrti.org/docs/server/federation-saves/): where the RTI keeps its part of a save
+- [TLS and authorisation](https://microrti.org/docs/server/security/): certificates, passwords, tokens
+- [The administration page](https://microrti.org/docs/server/admin-page/): the page of the RTI for a browser: which federate is slow, lost or holds logical time back, and the trace of its calls
+- [Watch and operate a federation with microrti-cli](https://microrti.org/docs/server/operate/): microrti-cli commands, JSON output examples, environment variables
+- [Operate MicroRTI with an AI agent](https://microrti.org/docs/server/agents/): example prompts
+- [Logs and troubleshooting](https://microrti.org/docs/server/logs-and-troubleshooting/): the server's log, and what to do when a federate cannot connect or a FOM module is refused
 
 ## Reference
 
