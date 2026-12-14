@@ -16,14 +16,16 @@ written in Rust, and its federate clients. If yours is not here,
 
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
 by a recognised authority (IEEE 1516.1-2025, 13.2). [Status and limits](/docs/evaluate/status-and-limits/#certification-and-testing)
-lists what exists instead: the tests, the campaigns of hostile input and the weekly interoperability runs
+lists what exists instead: the tests, the campaigns of hostile input and the interoperability runs
 with a third-party client.
 
 ## Which version of HLA does it implement?
 
 HLA 4 only: IEEE 1516-2025, IEEE 1516.1-2025 and IEEE 1516.2-2025. Every service of clauses 4 to 10 of
-1516.1 has an implementation, and so does the Management Object Model of clause 11. The
-[overview](/docs/reference/overview/) lists what is established and what is not.
+1516.1 has an implementation, and so does the Management Object Model of clause 11, with a few
+[documented deviations](/docs/evaluate/status-and-limits/#deviations-and-choices). The
+[state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists what is
+established and what is not.
 [Why HLA 4](/docs/learn/why-hla-4/) explains what this edition changes and why MicroRTI implements no
 earlier one.
 
@@ -47,42 +49,42 @@ models of IEEE 1516-2000 are refused. See [coming from HLA Evolved](/docs/start/
 
 ## Which operating systems are supported?
 
-macOS, Windows and Linux, each on x86-64 and ARM64: every release has binaries of `microrti` and
-`microrti-cli` for them, and the Python client has wheels for the same systems.
+macOS, Windows and Linux, each on x86-64 and ARM64. Every release since 0.5.1 has binaries of `microrti`
+and `microrti-cli` for them, and the Python client has wheels for the same systems.
 [Status and limits](/docs/evaluate/status-and-limits/#platforms-and-downloads) lists the archives and what
 continuous integration runs on each system.
 
 ## How fast is it?
 
 [Speed and footprint](/docs/evaluate/performance/) gives measured figures for MicroRTI 0.5.0, with the
-conditions of the tests. On one computer with 8 cores and 16 GB of memory, over loopback: a round trip
-between two federates through the RTI takes about 160 µs over TCP, the RTI delivers up to about 150 000
-interactions per second, 8 time-managed federates that each send one timestamped interaction per step
-make about 900 steps per second, and a fresh server takes 8.6 MB of memory. The engine runs behind one
-lock, so service calls are processed one at a time. Figures from another machine or another load can
-differ a lot: measure your own federation before you size it.
+conditions of the tests. They come from one Apple M1 computer with 8 cores and 16 GB of memory, over
+loopback. A round trip between two federates through the RTI takes about 160 µs over TCP. The RTI
+delivers up to about 150 000 interactions per second. Eight time-managed federates that each send one
+timestamped interaction per step make about 900 steps per second. A fresh server takes 8.6 MB of memory.
+The engine runs behind one lock, so service calls are processed one at a time. Figures from another
+machine or another load can differ a lot: measure your own federation before you size it.
 
 ## Can federates written in different languages share a federation?
 
 Yes. They all speak the Federate Protocol, and the RTI does not know in which language a federate is
 written. MicroRTI has clients in Rust and in Python (the Python client is a layer over the Rust one), and
-the Java and C++ clients are the open-source Pitch FedProClient library. A mixed federation has been
+the Java and C++ clients are the open-source Pitch FedProClient. A mixed federation has been
 checked: a C++ federate built on Pitch FedProClient took part in the chat room of the Rust `chat`
 federate, whichever started first. [Several languages in one federation](/docs/clients/#several-languages-in-one-federation)
 shows a run with a Rust, a Java and a C++ federate.
 
 The federates must load compatible FOM modules and encode values as the FOM's data types say (IEEE
-1516.2-2025, 4.14); each of these client libraries has encoding helpers. [Clients](/docs/clients/) compares the
+1516.2-2025, 4.14); each of these clients has encoding helpers. [Clients](/docs/clients/) compares the
 options.
 
 ## Can MicroRTI federates join another RTI?
 
-If that RTI serves the HLA 4 Federate Protocol, yes in principle: the Rust and Python clients speak only
-that protocol to a server, and connect to any `tcp://`, `tls://`, `ws://` or `wss://` RTI address where
-such an RTI listens.
+If that RTI serves the HLA 4 Federate Protocol, yes in principle. The Rust and Python clients speak only
+that protocol to a server. They connect to any `tcp://`, `tls://`, `ws://` or `wss://` address where such
+an RTI listens.
 [`interop/other-rti`](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md)
-describes a self-checking scenario of 24 steps for that case, with a 2010-format copy of its FOM module
-for an RTI that does not read the 2025 format.
+describes a self-checking scenario of 24 steps for that case. It comes with a 2010-format copy of its FOM
+module, for an RTI that does not read the 2025 format.
 
 Little has been checked so far. The repository records one successful run of the scenario against one
 other RTI; session resume, TLS, WebSocket, authorisation and more than two federates have not been tried
@@ -111,7 +113,8 @@ federate saves its own state when the RTI tells it to. By default the `microrti`
 memory, and they are lost when it stops. Set `save_directory` in the RID (or `--save-directory`) and each
 save becomes a file that a restore can read after a restart of the RTI; see
 [federation saves](/docs/server/federation-saves/). Since version 0.5.0 that file ends with a
-checksum, and a damaged file is refused; a file written by a 0.4 server cannot be restored by 0.5. The
+checksum, and a damaged file is refused. The format of the file has not changed since 0.5.0, so a save
+written by 0.5 restores in 0.7; a file written by a 0.4 server cannot be restored by 0.5 or later. The
 interoperability scenarios save and restore two federates. See
 [save and restore](/docs/learn/concepts/#save-and-restore).
 
@@ -120,9 +123,11 @@ interoperability scenarios save and restore two federates. See
 Yes, clause 11: the `HLAfederation` and `HLAfederate` objects with their attributes, the request,
 report, adjust and service interactions, and service reporting, sent to subscribers or written to one file
 per federate in the directory `service_report_directory` of the RID. The Java interoperability harness
-checks a large part of it with a third-party client. Where clause 11 leaves room for choice, or
-contradicts itself, the choices are listed in the
-[engine README](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/README.md). See
+checks a large part of it with a third-party client. A few points depart from clause 11, and where it
+leaves room for choice, or contradicts itself, MicroRTI made choices:
+[deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up, and the
+[engine README at 0.7.0](https://github.com/microrti/microrti/blob/v0.7.0/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+gives the details. See
 [the Management Object Model](/docs/learn/concepts/#the-management-object-model).
 
 ## Does it implement data distribution management?
@@ -147,19 +152,9 @@ processes cannot reach it. See
 ## Can I protect the RTI with TLS and a password?
 
 Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certificate or a self-signed one.
-Through the predefined authorizer `HLAauthorizer` (12.6), it can require a global password, and a password
-of its own for each federation execution you choose. The administration API, and the
+Through the predefined authorizer `HLAauthorizer` (12.6), it can require a global password. It can also
+require a password of its own for each federation execution you choose, an extension of 12.6. The administration API, and the
 [administration page](/docs/server/admin-page/) it serves to browsers, ask for a token. See [TLS and authorisation](/docs/server/security/).
-
-## Why is a tool refused with Unauthorized by an RTI that has no password?
-
-Because it sent one, often from a `MICRORTI_PASSWORD` left set in the shell: see
-[logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-tool-is-refused-with-unauthorized-by-an-rti-that-has-no-password).
-
-## Why is my FOM module refused with CouldNotOpenFOM?
-
-Because the federate gave the RTI a name instead of the content of the module, and the RTI could not or
-would not read it: see [logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-fom-module-is-refused-with-couldnotopenfom).
 
 ## Is there a Python client?
 
@@ -168,10 +163,9 @@ It has wheels for Linux, macOS and Windows, which include both the network clien
 and need no Rust. On other systems, pip builds the native extension from the source distribution with
 Rust 1.88 or later. See [Python client installation](/docs/clients/python/#installation).
 
-## Where do the logs go?
+## Troubleshooting
 
-The server writes its log to the standard error; [logs and troubleshooting](/docs/server/logs-and-troubleshooting/)
-explains it line by line.
+Logs, error messages and common problems are in [logs and troubleshooting](/docs/server/logs-and-troubleshooting/).
 
 ## How do I report a bug or ask a question?
 

@@ -261,3 +261,11 @@
 .mrti-landing-nav > ul {
   margin: 0;
 }
+
+/* Links in the text are underlined, so that they do not depend on colour alone; the theme underlines
+   them only under the pointer. Not the menu, the table of contents or the buttons, which are outside the
+   text or look like buttons, nor the "#" beside a heading. */
+.markdown a[href]:not(.anchor):not(.book-btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

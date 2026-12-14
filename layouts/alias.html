@@ -1,0 +1,40 @@
+{{- /*
+  The page left at an old address (front matter `aliases`, and the `aliases` of the pages made by
+  content/docs/reference/_content.gotmpl). Hugo's own page sends the reader to the new address without
+  the part after "#", which a server never sees: a script carries it over, and sends a section that moved
+  to another page there. Without JavaScript, the refresh and the link lead to the top of the new page.
+  Both kinds of address keep working: /docs/guides/configure/#no-url and /docs/guides/configure/.
+*/ -}}
+{{- /* Old address -> section ("#" left out) -> its new address. */ -}}
+{{- $fomURLs := dict
+  "no-url" "/docs/server/fom-urls/#no-url"
+  "one-directory" "/docs/server/fom-urls/#one-directory"
+  "every-url-the-default" "/docs/server/fom-urls/#every-url-the-default"
+  "limits-on-reading" "/docs/server/fom-urls/#limits-on-reading"
+  "mistakes-in-these-settings" "/docs/server/fom-urls/#mistakes-in-these-settings"
+  "fom-modules-named-by-url" "/docs/server/fom-urls/#fom-modules-named-by-url"
+  "federation-saves" "/docs/server/federation-saves/"
+-}}
+{{- $moved := dict "/docs/guides/configure/" $fomURLs -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ .Page.Title }} | {{ site.Title }}</title>
+<link rel="canonical" href="{{ .Permalink }}">
+<script>
+(function () {
+  var moved = {{ $moved | jsonify | safeJS }};
+  var hash = location.hash;
+  var sections = moved[location.pathname] || {};
+  var section = hash.slice(1);
+  try { section = decodeURIComponent(section); } catch (e) {}
+  location.replace(sections[section] || {{ .Permalink }} + hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+</head>
+<body>
+<p>This page moved to <a href="{{ .Permalink }}">{{ .Page.Title }}</a>.</p>
+</body>
+</html>

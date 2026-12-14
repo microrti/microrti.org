@@ -2,20 +2,24 @@
 title: "Status and limits"
 seoTitle: "MicroRTI status: version, platforms, limits, licence"
 weight: 10
-description: "Where MicroRTI stands: the current version and its versioning rules, platforms and binaries, what is and is not implemented, how it is tested, and its licence."
+description: "Where MicroRTI stands: its version and age, platforms, what is and is not implemented, deviations from the standard, how it is tested, support and licence."
 ---
 
 # Status and limits
 
 This page is for deciding whether MicroRTI fits a programme. It gives the current version and how
-versions change, the platforms with published binaries, what is implemented and what is not, how it is
-checked in place of a certification, and where to get help.
+versions change, and the platforms with published binaries. It says what is implemented and what is not,
+where it departs from the standard, how it is checked in place of a certification, and where to get help.
 
 ## Current version
 
 MicroRTI 0.7.0 was released on 11 December 2026. The Python client that goes with it is version 0.5.0,
-built on the 0.7.0 crates. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
+built on the 0.7.0 crates: the Python package has version numbers of its own, and its release notes name
+the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
+
+The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and
+0.7.0 is the thirteenth. Releases come often, and until 1.0 a minor release may break APIs.
 
 The project follows Semantic Versioning. Every crate of the repository has the same version, and a client
 and a server of the same version always work together. Before 1.0, an incompatible change raises the minor
@@ -26,7 +30,8 @@ number (0.6 to 0.7) and a compatible one the patch number. These count as incomp
 * the format of the files of [federation saves](/docs/server/federation-saves/): a save written by one
   format is not read by another, and there is no migration.
 
-The changelog marks each incompatible change as **Breaking**. 0.7.0 has several, most of them in the
+The changelog marks each incompatible change as **Breaking** (**Incompatible** in the entries of 0.5.0
+and earlier). 0.7.0 has several, most of them in the
 administration API. The Federate Protocol is fixed by the standard and does not change between versions.
 The crates need Rust 1.88 or later. A later release may raise that to a Rust version at least six months
 old, and the changelog says so.
@@ -61,12 +66,14 @@ transports of the Federate Protocol with session resume. It reads, checks and me
 
 The [compliance matrix](/docs/reference/compliance/) lists every service with its status and the tests
 that name it. It is a text search over the source tree, not a certificate. The
-[overview](/docs/reference/overview/) says what is established and what is not.
+[state of the implementation](/docs/reference/overview/#state-of-the-implementation) says what is
+established and what is not. A few points depart from the standard or settle what it leaves open:
+[deviations and choices](#deviations-and-choices) lists them.
 
 Around the RTI, the server has an HTTP [administration API](/docs/reference/admin-api/), the operator tool
 `microrti-cli` and an [administration page](/docs/server/admin-page/) for browsers. The project has
-clients in Rust and Python; for Java and C++, federates use the open-source Pitch FedProClient library
-([clients](/docs/clients/)).
+clients in Rust and Python; for Java and C++, federates use Pitch FedProClient, an open-source
+third-party client ([clients](/docs/clients/)).
 
 ## What is not implemented
 
@@ -84,10 +91,31 @@ clients in Rust and Python; for Java and C++, federates use the open-source Pitc
 * Parallel processing of service calls. The engine runs behind one lock and handles one call at a time
   ([speed and footprint](/docs/evaluate/performance/)).
 
-The [state of the implementation](https://github.com/microrti/microrti/blob/main/README.md#state-of-the-implementation)
-in the README of the repository, and the
-[engine README](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/README.md), list the
-remaining points, down to those where the standard is unclear.
+The [state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists the
+remaining points.
+
+## Deviations and choices
+
+These are the points where MicroRTI 0.7.0 departs from the standard or from its APIs, and the main
+readings it chose where the standard is silent or contradicts itself:
+
+* Management Object Model (clause 11). Service reporting gives a null callback model, in the first
+  record of a log and in the report of Connect: the Federate Protocol does not send it to the RTI
+  (12.13.3.2). `HLAfederateHost` is the IP address of the peer, not a host name.
+  `HLAreportServiceFile` follows the MIM document (Conditional) rather than Table 8 (Static).
+* MOM parameter `HLAuniversal`. Tables 9 and 20 of clause 11 have it, the MIM document does not. Annex G
+  and 11.6 disagree on which of the two prevails. MicroRTI follows the MIM document.
+* Read services of the switches (clause 10). All 14 answer during a save, as their subclauses say,
+  whereas the Java and C++ APIs of the standard declare `SaveInProgress` for them.
+* Connect over `tls://` and `wss://` (4.2). On the federate side, a `TLS_*` setting that cannot be used
+  makes Connect fail with `ConnectionFailed` when no trust anchors are set in code. Ignoring it could
+  silently drop the check of the RTI certificate.
+* Authorisation. A password per federation execution is an extension of the predefined authorizer
+  `HLAauthorizer` (12.6), which has one password.
+* Logical time. Only the two standard time types exist (see above).
+
+The [engine README at 0.7.0](https://github.com/microrti/microrti/blob/v0.7.0/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+gives every MOM choice in detail, with the points that are not verified.
 
 ## Certification and testing
 
@@ -102,13 +130,21 @@ test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This 
 * An audit of each clause against the standard, with tests that were checked by breaking the engine on
   purpose.
 * Scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four transports
-  and in C++ over TCP. A GitHub workflow runs them every Monday against a server built from the main
-  branch.
+  and in C++ over TCP. A GitHub workflow runs them against a server built from the main branch; its
+  [runs](https://github.com/microrti/microrti/actions/workflows/interop.yml) are public.
 * A scenario of 24 steps that the Rust client passed against MicroRTI and against one other RTI that
   serves the Federate Protocol ([`interop/other-rti`](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md)).
 
-The third-party scenarios use two federates at most, and leave some services out; the README of the
-repository lists which.
+The third-party scenarios use two federates at most, and leave some services out; the
+[state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists which.
+
+## Your federates are not tied to MicroRTI
+
+Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own Rust
+and Python ones included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
+join another RTI that serves that protocol, with its FOM modules. This has been tried once so far:
+one run of a 24-step scenario against one other RTI
+([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).
 
 ## Support
 
@@ -116,6 +152,10 @@ Questions and bug reports go to the
 [issue tracker on GitHub](https://github.com/microrti/microrti/issues); the repository has no discussion
 board. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/#report-a-problem) says what to put
 in a report.
+
+To report a vulnerability, do not open an issue: use the private reporting of GitHub, for
+[MicroRTI](https://github.com/microrti/microrti/security/advisories/new) or for
+[the Python client](https://github.com/microrti/microrti-python/security/advisories/new).
 
 ## Licence
 

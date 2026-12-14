@@ -8,9 +8,9 @@ description: "Measured figures for the MicroRTI 0.5.0 HLA 4 RTI: memory, start t
 
 # Speed and footprint
 
-These are measured figures for MicroRTI 0.5.0, the HLA 4 RTI: how much memory and CPU the `microrti`
-server takes, how long a message takes to go from one federate to another, how many messages it
-delivers per second, and how fast a time-managed federation can step. The conditions of the tests come
+These are measured figures for MicroRTI 0.5.0, the HLA 4 RTI. They say how much memory and CPU the
+`microrti` server takes and how long a message takes to go from one federate to another. They also say
+how many messages it delivers per second, and how fast a time-managed federation can step. The conditions of the tests come
 first, so that you can judge what the figures apply to.
 
 All the figures are from version 0.5.0 and have not been measured again since. The program that made the
@@ -18,8 +18,9 @@ measurements is not published, so they cannot be reproduced from the repository 
 
 ## Test conditions
 
-* One computer with 8 cores and 16 GB of memory, in normal use with other programs running. Everything
-  ran over the loopback interface (`127.0.0.1`).
+* One Apple M1 computer with 8 cores and 16 GB of memory, under macOS, measured on 2 December 2026. It
+  was in normal use with other programs running: the load average was about 8 when the tests started.
+  Everything ran over the loopback interface (`127.0.0.1`).
 * The server `microrti` 0.5.0, built in release mode by `cargo install microrti --version 0.5.0`.
 * Federates written in Rust on `microrti-client` 0.5.0, built in release mode, with the immediate callback
   model. The federates of a test all ran in one process, separate from the server, and shared the 8
@@ -55,7 +56,7 @@ No other RTI is measured on this page.
 | One federate on the Rust client | 2 threads and about 125 KB of memory |
 | 1 000 federates connecting and joining, one after the other | 1.0 s |
 
-Since 0.6.0 the server and `microrti-cli` have separate archives. For Linux x86-64 with musl, the
+Since 0.5.1 the server and `microrti-cli` have separate archives. For Linux x86-64 with musl, the
 archives of release 0.7.0 have 7.9 MB for `microrti` and 3.2 MB for `microrti-cli`; the binaries
 themselves were not measured again.
 
@@ -152,15 +153,15 @@ xychart-beta
   bar [4300, 2300, 900, 325]
 ```
 
-When the federates send timestamped interactions, the synchronisation was checked at every step and for
+When the federates send timestamped interactions, the synchronization was checked at every step and for
 every federate. An interaction stamped t arrived only while its receiver was asking to advance to t,
 never earlier and never after the grant. Each grant to t came with all the interactions stamped t that
 the other federates had sent. No federate was ever granted a time more than one step ahead of another.
 Each federate added up the values of the step, its own and those it received, and all of them found the
-same sum at every step. All of this held in every run. As a control, the same federates made
-time-regulating but not time-constrained wait for nobody: 4 federates over 500 steps then gave more than
-9 000 violations (interactions outside their step, grants without all the interactions of their step)
-and sums that differ.
+same sum at every step. All of this held in every run. As a control, the same federates were made
+time-regulating but not time-constrained, so that they wait for nobody. Then 4 federates over 500 steps
+gave more than 9 000 violations and sums that differ. A violation is an interaction outside its step, or
+a grant without all the interactions of its step.
 
 The federates do the work of a step at the same time. With 4 federates that each spend 1 ms of
 computation per step, the federation makes 684 steps per second, against 2 265 without the computation:
@@ -188,6 +189,8 @@ federates wait longer for the answer to each call and messages queue up, but non
 
 * Everything ran on one machine, over loopback. A real network adds its own latency to every pass
   through the RTI.
+* Everything ran under macOS. Loopback latency under macOS does not carry over to Linux, which was not
+  measured.
 * The federates and the RTI shared 8 cores; on separate machines the RTI would have them to itself.
 * Only interactions were measured: no attribute updates with regions, ownership transfers or saves.
 * Figures from another machine, another system or another load can differ a lot. Measure in your own

@@ -14,7 +14,7 @@
         "url" site.Home.Permalink
         "name" site.Title
         "description" .Description
-        "inLanguage" "en")
+        "inLanguage" site.Language.Locale)
       (dict
         "@type" "SoftwareApplication"
         "@id" (printf "%s#software" site.Home.Permalink)
@@ -37,9 +37,12 @@
         "license" "https://www.apache.org/licenses/LICENSE-2.0"))
   -}}
 {{- else -}}
-  {{- /* Google wants two pages or more in a trail, and does not need the home page there. */ -}}
+  {{- /* Google wants two pages or more in a trail, and does not need the home page there: it is left
+    out, except on a page just below it (/docs/), whose trail would otherwise be a single page. */ -}}
+  {{- $trail := .Ancestors.Reverse | append . -}}
+  {{- if gt (len $trail) 2 }}{{ $trail = $trail | after 1 }}{{ end -}}
   {{- $items := slice -}}
-  {{- range $i, $page := .Ancestors.Reverse | append . | after 1 -}}
+  {{- range $i, $page := $trail -}}
     {{- $items = $items | append (dict
       "@type" "ListItem"
       "position" (add $i 1)

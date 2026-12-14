@@ -1,0 +1,37 @@
+{{- /*
+  Sections that left a page which still exists, or changed their name on it: an old link to one of them
+  (/docs/start/#see-it-work-in-five-minutes) is sent to its new address. A server never sees the part
+  after "#", hence the script, written only into the pages that lost a section. Without JavaScript the
+  reader stays at the top of the page, which links to the new one. A page that leads nowhere stops the
+  build.
+*/ -}}
+{{- $tour := "/docs/start/tour/" -}}
+{{- $moved := dict
+  "/docs/start/" (dict
+    "see-it-work-in-five-minutes" $tour
+    "terminal-1-the-rti" (printf "%s#terminal-1-the-rti" $tour)
+    "terminals-2-and-3-alice-and-bob" (printf "%s#terminals-2-and-3-alice-and-bob" $tour)
+    "terminal-4-microrti-cli" (printf "%s#terminal-4-microrti-cli" $tour)
+    "talk" (printf "%s#talk" $tour)
+    "what-you-just-saw-in-hla-terms" (printf "%s#what-you-just-saw-in-hla-terms" $tour)
+    "stop-everything" (printf "%s#stop-everything" $tour)
+    "one-more-the-restaurant-sample" (printf "%s#one-more-the-restaurant-sample" $tour)
+    "the-path" "/docs/start/#choose-your-path")
+  "/docs/clients/rust/" (dict "an-rti-in-your-process" "/docs/clients/rust/#an-rti-inside-your-process")
+  "/docs/clients/python/" (dict "the-rti-inside-the-process" "/docs/clients/python/#an-rti-inside-your-process")
+-}}
+{{- with index $moved .RelPermalink }}
+  {{- range $section, $target := . }}
+    {{- if not (site.GetPage (index (split $target "#") 0)) }}
+      {{- errorf "layouts/_partials/moved-sections.html: no page at %s" $target }}
+    {{- end }}
+  {{- end }}
+<script>
+(function () {
+  var moved = {{ . | jsonify | safeJS }};
+  var section = location.hash.slice(1);
+  try { section = decodeURIComponent(section); } catch (e) {}
+  if (moved[section]) location.replace(moved[section]);
+})();
+</script>
+{{- end }}

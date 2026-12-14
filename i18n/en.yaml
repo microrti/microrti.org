@@ -1,14 +1,14 @@
 # The options of the theme's search (themes/hugo-book/assets/search.js), merged into its own (each key
-# replaces the theme's). The menu title of a page is searched too (assets/search-data.json), with the same
-# weight as the full title. The fuzzy match is tighter than the theme's 0.2: MiniSearch allows
-# round(0.1 x length) typing errors, so none in a term of up to four letters ("RID", "CLI", "MOM") and one
-# up to fourteen letters.
+# replaces the theme's). The menu title of a page and its `keywords` are searched too
+# (assets/search-data.json), with the same weight as the full title. The fuzzy match is tighter than the
+# theme's 0.2: MiniSearch allows round(0.1 x length) typing errors, so none in a term of up to four
+# letters ("RID", "CLI", "MOM") and one up to fourteen letters.
 - id: bookSearchConfig
   translation: |
     {
-      fields: ['title', 'menu', 'content'],
+      fields: ['title', 'menu', 'keywords', 'content'],
       searchOptions: {
-        boost: { title: 2, menu: 2 },
+        boost: { title: 2, menu: 2, keywords: 2 },
         prefix: true,
         fuzzy: 0.1,
         combineWith: 'AND'

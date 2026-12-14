@@ -1,0 +1,10 @@
+{{- /* The theme's brand (themes/hugo-book/layouts/_partials/docs/brand.html), with an empty text for the
+  logo: the name of the site follows it in the same link, and a screen reader would say "Logo" first. */ -}}
+<div class="book-brand">
+  <a class="flex align-center" href="{{ partial "docs/links/home" . }}">
+    {{- with .Site.Params.BookLogo -}}
+    <img src="{{ . | relURL }}" alt="" />
+    {{- end -}}
+    <span>{{ .Site.Title }}</span>
+  </a>
+</div>

@@ -20,7 +20,7 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 ## Evaluate
 
 - [Evaluate MicroRTI](https://microrti.org/docs/evaluate/): the pages for choosing an RTI
-- [Status and limits](https://microrti.org/docs/evaluate/status-and-limits/): current release, version policy, platforms, what is and is not implemented, how it is tested, support
+- [Status and limits](https://microrti.org/docs/evaluate/status-and-limits/): current release and age of the project, version policy, platforms, what is and is not implemented, deviations from the standard, how it is tested, support, reporting a vulnerability
 - [Speed and footprint](https://microrti.org/docs/evaluate/performance/): measured figures and the conditions of the tests
 - [Questions and answers](https://microrti.org/docs/evaluate/faq/): certification, HLA versions, platforms, licence, limits
 
