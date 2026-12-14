@@ -3,13 +3,13 @@ title: "C++ client"
 linkTitle: "C++"
 seoTitle: "HLA 4 C++ client: rti1516_2025 example | MicroRTI"
 weight: 40
-description: "Build the open-source FedProClient C++ library and write an HLA 4 federate with the standard rti1516_2025 API that joins MicroRTI over plain TCP."
+description: "Build the open-source FedProClient C++ client and write an HLA 4 federate with the standard rti1516_2025 API that joins MicroRTI over plain TCP."
 ---
 
 # C++ client
 
 The C++ half of the open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient)
-(Apache License 2.0), a library that MicroRTI did not write, is the C++ client for HLA 4 federates on
+(Apache License 2.0), a client that MicroRTI did not write, is the C++ client for HLA 4 federates on
 MicroRTI. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
 `rti1516_2025`, on top of the Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
 CMake and runs it against a local `microrti`.
@@ -22,12 +22,12 @@ CMake and runs it against a local `microrti`.
 ## What has been tested
 
 The repository's [C++ interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro-cpp/README.md)
-runs scripted scenarios with v2.1.1 against `microrti` over TCP: federation management, objects and
+runs scripted scenarios with v2.1.1 against `microrti` over TCP. They cover federation management, objects and
 interactions, time management with both standard time representations, synchronization points,
 ownership and part of the Management Object Model, with both callback models and two federates at most.
-It does not prove conformance. It ran by hand on macOS (arm64, Apple clang 21, CMake 4.5.1), and a
-GitHub workflow of the repository builds it with GCC and runs it every week on Ubuntu 24.04. Windows has
-not been tried. The federate on this page was built and run on macOS.
+It does not prove conformance. It ran by hand on macOS (arm64, Apple clang 21, CMake 4.5.1). A GitHub workflow of the repository builds
+it with GCC and runs it on Ubuntu 24.04; [its runs](https://github.com/microrti/microrti/actions/workflows/interop.yml)
+show when it last ran and with what result. Windows has not been tried. The federate on this page was built and run on macOS.
 
 ## What you need
 
@@ -65,10 +65,10 @@ protobuf 3.21 declares.
 git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
 ```
 
-The C++ library is in `FedProClient/cpp`. Its own build (see `cpp/README.md` there) uses CMake presets
+The C++ client is in `FedProClient/cpp`. Its own build (see `cpp/README.md` there) uses CMake presets
 that want Ninja and, on macOS, build for two processor architectures at once, which needs a protobuf
-built the same way. The shorter route below builds the library inside your own CMake project, from the
-library's own source list. It is the route the repository's harness takes.
+built the same way. The shorter route below builds the client inside your own CMake project, from its
+own source list. It is the route the repository's harness takes.
 
 ## A federate and its CMake file
 
@@ -233,8 +233,8 @@ cmake --build build --parallel
 
 On the Mac this was tested on, protobuf and then the client with the federate took under a minute
 each. With GCC 13 or later, the `if` block of `CMakeLists.txt` is needed: it gives every file of the
-library `<cstdint>`. The repository's harness has the same block and is built with GCC every week on
-Ubuntu 24.04; the federate of this page was built with Apple clang only.
+client `<cstdint>`. The repository's harness has the same block and is built with GCC on Ubuntu 24.04
+by that workflow; the federate of this page was built with Apple clang only.
 
 Start an RTI in a terminal of its own:
 

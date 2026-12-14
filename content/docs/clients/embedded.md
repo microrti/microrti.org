@@ -8,15 +8,15 @@ description: "Run the MicroRTI HLA 4 RTI inside a Rust or Python program, with n
 
 # An RTI inside your process
 
-With the cargo feature `embedded`, the Rust client `microrti-client` carries the MicroRTI engine, the
-HLA 4 RTI itself. Your program then creates an RTI in its own memory, and its federates connect to it
+An RTI inside your process is the MicroRTI engine, the HLA 4 RTI itself, run in your own program. The
+Rust client `microrti-client` carries it with the cargo feature `embedded`, and the Python package has
+it as `EmbeddedRti`. Your program creates the RTI in its own memory, and its federates connect to it
 with plain function calls. There is no `microrti` server to start and no port to choose, and the
-Federate Protocol is not used. The Python package has the same thing, `EmbeddedRti`.
-This page shows both, and what changes compared with a server.
+Federate Protocol is not used. This page shows both clients, and what changes compared with a server.
 
 ## When to use it
 
-An embedded RTI fits when every federate runs in one process:
+An RTI inside your process fits when every federate runs in that process:
 
 * tests, where each test can have an RTI of its own, with nothing to start or stop around it and no
   port to pick;
@@ -26,9 +26,9 @@ An embedded RTI fits when every federate runs in one process:
 * demos that must run from one binary. The repository's `restaurant demo` does this: it runs a waiter
   and a guest federate on an RTI inside its process unless you give it an RTI address with `--rti`.
 
-When federates run in other processes or on other machines, or are written in Java or C++, they need a
-server they can reach over the network: the `microrti` binary, or the same server started from your
-Rust program (see [when other processes must reach it](#when-other-processes-must-reach-it)).
+Federates in other processes or on other machines, or written in Java or C++, need a server they can
+reach over the network. That is the `microrti` binary, or the same server started from your Rust
+program (see [when other processes must reach it](#when-other-processes-must-reach-it)).
 
 ## Rust
 
@@ -67,7 +67,7 @@ fn main() -> RtiResult<()> {
     // The RTI lives in this process, as long as a handle to it does.
     let embedded = EmbeddedRti::new(RtiConfig::default());
 
-    // First federate: an ambassador made by the embedded RTI itself.
+    // First federate: an ambassador made by the RTI itself.
     let speaker = embedded.ambassador();
     speaker.connect(NullFederateAmbassador, CallbackModel::Evoked)?;
     speaker.create_federation_execution("Hello", &FomModule::content("Hello.xml", FOM))?;
@@ -138,8 +138,8 @@ Everything after Connect is the same API as with a server, callbacks and both ca
 
 ### Settings
 
-`RtiConfig` holds the settings of the engine, which today means the authorisation. An embedded RTI with
-a password refuses federates without it, as a server would:
+`RtiConfig` holds the settings of the engine, which today means the authorisation. An RTI inside your
+process with a password refuses federates without it, as a server would:
 
 ```rust
 use std::time::Duration;
@@ -168,8 +168,8 @@ with the password: connected = true
 
 `EmbeddedRti::with_tick_period` sets the period of the tick thread (see below); `EmbeddedRti::new` uses
 100 ms. `EmbeddedRti::from_rti` takes an engine (`microrti_client::embedded::Rti`) that you built
-yourself, for example with an authorisation service of your own (`Rti::with_authorizer`), and
-`with_rti` runs a closure on the engine.
+yourself and a tick period. Build the engine yourself, for example, to give it an authorisation service
+of your own (`Rti::with_authorizer`). `with_rti` runs a closure on the engine.
 
 If the program never talks to a server, you can leave the Federate Protocol out of the build. With
 `default-features = false` the client has no network link and does not pull in Tokio; the first program
@@ -180,12 +180,12 @@ above builds and runs unchanged with:
 microrti-client = { version = "0.7", default-features = false, features = ["embedded"] }
 ```
 
-Since version 0.5.0 such a build still has an HTTP client (ureq, with rustls), which the embedded RTI
-uses to read FOM modules named by `http:` and `https:` URLs.
+Since version 0.5.0 such a build still has an HTTP client (ureq, with rustls), which the RTI uses to
+read FOM modules named by `http:` and `https:` URLs.
 
 ### FOM modules named by URL
 
-An embedded RTI reads the FOM modules that its federates name by URL as the `microrti` server does by
+An RTI inside your process reads the FOM modules that its federates name by URL as the `microrti` server does by
 default: every `file:` URL of an absolute path, and every `http:` and `https:` URL. A name without a
 scheme is refused, here `FomModule::url("Chat.xml")`:
 
@@ -300,21 +300,21 @@ reader the policy you want.
 The engine is the same one the `microrti` server runs, so the services behave the same. What surrounds
 the engine differs:
 
-| | `microrti` server | Embedded RTI |
+| | `microrti` server | RTI inside your process |
 | --- | --- | --- |
 | How federates reach it | Federate Protocol over TCP, TLS, WebSocket or secure WebSocket | a function call under one lock; no network |
 | Who can join | any federate that can reach a listener, in any language | federates of this process only |
 | Sessions | heartbeats, timeouts, resume after a broken connection | none: there is no connection to break |
 | Settings | RID file and command line | `RtiConfig` (authorisation), the tick period and the FOM URL policy, in code |
 | TLS, message size limit | yes | not applicable |
-| Log | `info` lines for sessions, joins and resigns | none of its own |
+| Log | `info` lines for sessions, joins and resigns | no session lines; only the failure of the tick thread, through `tracing` |
 | MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
 | Federation saves | in memory, or files in `save_directory` | in memory, unless you give the engine a store of your own (`Rti::set_snapshot_store`) |
 | FOM modules named by URL | `file:`, `http:` and `https:` URLs read by default; `fom_urls` or `fom_url_directory` restrict them | the same by default; `set_fom_url_policy` restricts them |
 | Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
 
 [Section 7 of the architecture page](/docs/reference/architecture/#7-client-microrti-client) draws the
-embedded RTI next to the network link.
+RTI inside your process next to the network link.
 
 ### The tick thread
 
@@ -379,7 +379,7 @@ no administration API.
 
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the
 default, `None` or `Directory(path)`), and added `fom_url_timeout` and `fom_url_root_certificates` to
-`ServerSettings` and to `Rid`: code that builds either with a struct literal, without
+`ServerSettings` and to `Rid`. Code that builds either with a struct literal, without
 `..ServerSettings::default()` or `..Rid::default()`, must set them.
 
 ```rust

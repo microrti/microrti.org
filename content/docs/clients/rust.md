@@ -15,7 +15,7 @@ Federate Protocol (12.13), so it is not tied to the MicroRTI server. This page i
 first program, follow [Your first federate in Rust](/docs/start/first-federate-rust/), and for the terms
 used here, [The concepts of HLA, one by one](/docs/learn/concepts/).
 
-## Add the crate
+## Installation
 
 ```toml
 [dependencies]
@@ -145,8 +145,7 @@ ConfigurationResult { configuration_used: false, address_used: true, additional_
 ```
 
 Check the result code if a mistyped setting matters to you. There is one exception, a deliberate
-departure from 4.2: on a
-`tls://` or `wss://` address, when no trust anchors are set in code, a `TLS_` line the client cannot use
+departure from 4.2. On a `tls://` or `wss://` address, when no trust anchors are set in code, a `TLS_` line the client cannot use
 (an unknown key, an empty value, a line without `=`) fails Connect with `ConnectionFailed`. Such a line
 may be the trust anchors written wrong, and connecting anyway would skip the check of the RTI's
 certificate that you asked for:
@@ -204,17 +203,13 @@ use `tls://` or `wss://`. `Credentials::new(type, data)` builds credentials of a
 * When the session cannot be resumed within `FED_TIMEOUT_RECONNECT`, or the RTI has dropped it, services
   fail with `NotConnected` and the federate ambassador receives Connection Lost (4.4).
 
-The methods of `RtiAmbassador` block. The Federate Protocol link runs its own small I/O runtime on one
-thread, and its methods must not be called from inside an asynchronous task: in an async program, call
-the RTI from a thread of its own.
-
 ### Closing without Disconnect
 
 `rti.close()` ends the connection whatever state the federate is in. The Federate Protocol session is
 terminated, and if the federate is still joined, the RTI resigns it with its Automatic Resign Directive,
 as it does for a lost federate (4.1.6). `close` cannot fail, does nothing when the ambassador is not
 connected, and, unlike Disconnect, may be called from inside a callback. Dropping the last clone of an
-ambassador does the same. It is an extension of this library, not a service of the standard. A federate
+ambassador does the same. It is an extension of this client, not a service of the standard. A federate
 that joined as `carol` and then called `close` was logged by the server as:
 
 ```text
@@ -250,7 +245,7 @@ The RTI may still carry out a service that was given up, so do not simply call i
 is dropped, never taken for the answer of another call. The calls of one federate are carried out in
 order: in this run the next call of the same federate waited until the RTI had finished with the first,
 30 seconds later. Evoke Callback, Evoke Multiple Callbacks, Enable Callbacks and Disable Callbacks have no
-time limit, and an embedded RTI answers within the call and ignores it.
+time limit, and an RTI inside your process answers within the call and ignores it.
 
 ## Callbacks
 
@@ -269,7 +264,7 @@ In both models the callbacks of one federate never run concurrently. `disable_ca
 `evoke_callback_counted` and `evoke_multiple_callbacks_counted` are the same two services, but return an
 `EvokeOutcome` with the number of callbacks delivered as well as the pending flag; an idle federate got
 `EvokeOutcome { delivered: 0, pending: false }`. With it, a long wait can be split into short ones
-without ever taking two callbacks where Evoke Callback takes one. This too is an extension of the library.
+without ever taking two callbacks where Evoke Callback takes one. This too is an extension of the client.
 
 ### The FederateAmbassador trait
 
@@ -385,8 +380,8 @@ any kind of handle. The enumerations of the API, such as `ResignAction` and `Ord
 A FOM module is designated by `FomModule::file(path)` (read when the service is called),
 `FomModule::content(name, text)`, `FomModule::compressed(zip_bytes)` or `FomModule::url(url)`. The
 first three send the module itself. With `url`, the RTI reads the module: a `file:` URL on its own
-machine, an `http:` or `https:` URL from the network. The `microrti` server and an embedded RTI read all
-three schemes by default, and their operator can restrict them
+machine, an `http:` or `https:` URL from the network. The `microrti` server and an RTI inside your process
+read all three schemes by default, and their operator can restrict them
 ([FOM modules named by URL](/docs/server/fom-urls/)). A name without a scheme,
 such as `FomModule::url("Chat.xml")`, is not a URL and is refused with `CouldNotOpenFOM`; for a file of
 the federate's machine, use `FomModule::file`.
@@ -414,7 +409,7 @@ the joined federation execution uses. On MicroRTI, a federation execution create
 representation uses `HLAfloat64Time`. [Logical time, explained](/docs/learn/time/) covers the time
 services.
 
-## Encode and decode values
+## Data encoding
 
 The RTI moves attribute and parameter values as bytes; the federates agree on their layout through the
 data types of the FOM, whose encodings are defined by IEEE 1516.2.
@@ -488,7 +483,7 @@ This prints `"Hello"`. The administration API of the `microrti` server uses the 
 values that `microrti-cli federation watch` and `federation object` show (see
 [Watch and operate a federation](/docs/server/operate/)).
 
-## Errors
+## Errors and exceptions
 
 Every service returns `RtiResult<T>`, a `Result<T, RtiError>`. An `RtiError` has a `kind`, of type
 `ExceptionKind`, that names the standard exception, and a `message` for humans. `error.name()` gives the
@@ -528,7 +523,7 @@ The exceptions you are most likely to meet first, each produced by a test progra
 | `FederatesCurrentlyJoined` | Destroy Federation Execution while federates are still joined |
 
 `ExceptionKind` lists every exception of the standard; [Compliance](/docs/reference/compliance/) lists
-which services MicroRTI implements. The error types of the libraries themselves, such as `LinkError` and
+which services MicroRTI implements. The error types of the crates themselves, such as `LinkError` and
 `LinkState` here and `FedProError` in `microrti-fedpro`, are `#[non_exhaustive]` since version 0.5.0, so
 that later versions can add variants: a `match` on them needs a `_` arm. `ExceptionKind` and the
 enumerations that the standard or the Federate Protocol fix stay exhaustive.
@@ -561,11 +556,11 @@ crate. `cargo install microrti-examples` installs the programs `chat` and `resta
 
 | Example | What it shows | Command |
 | --- | --- | --- |
-| [`minimal_federate`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/examples/minimal_federate.rs) | a whole federate in about thirty lines: joins the chat room, says hello, prints what it hears | `cargo run -p microrti-examples --example minimal_federate -- tcp://127.0.0.1:15164 10` |
+| [`minimal_federate`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/examples/minimal_federate.rs) | a whole federate in about forty lines: joins the chat room, says hello, prints what it hears | `cargo run -p microrti-examples --example minimal_federate -- tcp://127.0.0.1:15164 10` |
 | [`chat`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/src/bin/chat.rs) | interactions, plus one object instance per participant (Discover and Remove Object Instance) | `cargo run -p microrti-examples --bin chat -- --rti tcp://127.0.0.1:15164 --name alice` |
 | [`restaurant`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/src/bin/restaurant.rs) | the Restaurant sample FOM of IEEE 1516.2-2025: objects, attribute updates, and values encoded as integers, floats, enumerations, strings, a fixed record and a variant record | `cargo run -p microrti-examples --bin restaurant -- demo` |
 
-`restaurant demo` runs a waiter and a guest on an RTI inside the process and checks that the guest saw
+`restaurant demo` runs a waiter and a guest on an RTI inside its own process and checks that the guest saw
 everything the waiter sent. It ends with:
 
 ```text
@@ -585,6 +580,37 @@ documentation of the exact versions your project uses, offline:
 ```sh
 cargo doc -p microrti-client --no-deps --open
 ```
+
+## What has been tested
+
+* The crate lives in the MicroRTI repository. On every push to the main branch and every pull request,
+  continuous integration runs `cargo fmt`, `cargo clippy` and all the tests of the workspace on
+  Ubuntu 24.04. It also checks that the workspace builds with Rust 1.88, the minimum version.
+* The tests of the server crate drive federates of this client against a real `microrti` server over
+  TCP, TLS, WebSocket and secure WebSocket, with authorisation and certificate checks. They also drive
+  them against an RTI inside your process.
+* The tests of the [Python client](/docs/clients/python/#what-has-been-tested), which is built on this
+  crate, put a Python federate and the Rust `chat` example in one room.
+* The `interop_scenario` example plays two federates through this client against any RTI that serves
+  the Federate Protocol. Its
+  [README](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md) records one
+  successful run against one other RTI. Session resume, TLS, WebSocket, authorisation and more than two
+  federates have not been tried against another RTI.
+* Continuous integration runs these tests on Ubuntu 24.04 (x86-64) only. On macOS, Windows and Linux
+  ARM64 it builds and starts the server, without running the tests.
+
+## Limits
+
+* Services block. The Federate Protocol link runs its own small I/O runtime on one thread, so its
+  methods must not be called from inside an asynchronous task. In an async program, call the RTI from a
+  thread of its own.
+* Logical time is limited to the two representations of the standard, `HLAinteger64Time` and
+  `HLAfloat64Time`.
+* The API follows the services of IEEE 1516.1-2025, but it is not the standard Java or C++ API.
+* MicroRTI, this client included, is not certified and has not been through a formal conformance test.
+* Until version 1.0, a minor release may break the API. The
+  [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md) marks such changes
+  "Breaking" (older entries say "Incompatible").
 
 ## Next steps
 

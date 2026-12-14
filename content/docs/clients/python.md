@@ -43,12 +43,16 @@ Install [`microrti` from PyPI](https://pypi.org/project/microrti/).
 python -m pip install microrti
 ```
 
-The package requires CPython 3.11 or later, and continuous integration tests CPython 3.11 through 3.15.
-pip selects a wheel on Linux (x86-64 and ARM64, glibc 2.28 or later or musl 1.2 or later), macOS
-(Apple Silicon and Intel) and Windows (x86-64 and ARM64). The wheels use the stable ABI of CPython 3.11
+The package requires CPython 3.11 or later. pip selects a wheel on Linux (x86-64 and ARM64, glibc 2.28
+or later or musl 1.2 or later), macOS (Apple Silicon and Intel) and Windows (x86-64 and ARM64). The wheels use the stable ABI of CPython 3.11
 and include the network client and `EmbeddedRti`. Installing a wheel requires no Rust toolchain, and
-`EmbeddedRti` runs without a separate RTI server. Each wheel is built on a machine of its platform,
-which then runs the examples and the tests with it on the oldest and the newest CPython it has.
+`EmbeddedRti` runs without a separate RTI server.
+
+Each wheel is built on a machine of its platform; the Linux wheels are built inside the PyPA image of
+theirs. Every wheel then runs the examples `two_federates.py` and `time_management.py` with the oldest
+and the newest CPython at hand. Only the macOS and Windows wheels also run the tests. Their network tests
+are skipped there, because no `microrti` server is installed. The tests with a server run in continuous
+integration ([What has been tested](#what-has-been-tested)).
 
 On other systems, pip builds the native extension from the source distribution and requires
 [Rust](https://rustup.rs/) 1.88 or later.
@@ -172,7 +176,7 @@ Against a server that requires a password, a wrong one raises `Unauthorized` wit
 in the clear inside the connection, so use `tls://` or `wss://`. Setting up the server side is in
 [TLS and authorisation](/docs/server/security/).
 
-### Losing the connection
+### When the connection breaks
 
 When the connection breaks, the session layer of the Federate Protocol reconnects and resumes the
 session without the federate noticing. When that has not worked within `FED_TIMEOUT_RECONNECT`, the
@@ -235,8 +239,8 @@ the counted evocations are extensions of MicroRTI, not services of the standard.
 ### An RTI inside your process
 
 `EmbeddedRti()` is an RTI in your Python process, and `embedded.ambassador()` gives an RTI ambassador
-connected to it by function calls. Any number of ambassadors can share one embedded RTI, from one thread
-or many. The constructor takes two keyword arguments: `password`, to require
+connected to it by function calls. Any number of ambassadors can share it, from one thread or
+many. The constructor takes two keyword arguments: `password`, to require
 `Credentials.plain_text_password(password)` at Connect, and `tick_period`, the period in seconds of the
 RTI's work driven by the wall clock.
 
@@ -418,11 +422,11 @@ b'\x00\x03\x00\x04\x00\x00\x00\x02'
 examples), so a generic federate can decode values it did not know in advance. The docstring of
 `microrti.encoding` lists how each kind of data type maps to Python.
 
-Errors are specific: a value that does not fit raises `CouldNotEncode` (`70000 is outside the range
--32768..=32767 of HLAinteger16BE`), malformed bytes raise `CouldNotDecode` (`truncated input: 4
+Errors are specific. A value that does not fit raises `CouldNotEncode` (`70000 is outside the range
+-32768..=32767 of HLAinteger16BE`). Malformed bytes raise `CouldNotDecode` (`truncated input: 4
 octet(s) needed at offset 0, 1 remaining`), and an unknown data type name raises `KeyError`.
 
-## Exceptions
+## Errors and exceptions
 
 Each exception of the standard is a class in the `microrti` module, a subclass of `microrti.RtiError`.
 `str(error)` is the detail message, and the class attribute `exception_name` is the name in the
@@ -478,7 +482,7 @@ repository (`git clone https://github.com/microrti/microrti-python.git`), with t
 
 ### two_federates.py
 
-Two federates in one script on the embedded RTI. A publisher registers an object instance and updates
+Two federates in one script, on an RTI inside your process. A publisher registers an object instance and updates
 its `Name` attribute; a subscriber written as a `FederateAmbassador` subclass discovers the instance and
 reflects the update.
 
@@ -494,7 +498,8 @@ done
 
 ### time_management.py
 
-Time management (clause 8) with two federates on two threads, `IMMEDIATE` callbacks and an embedded RTI.
+Time management (clause 8) with two federates on two threads, `IMMEDIATE` callbacks and an RTI inside your
+process.
 The time-regulating `clock` sends one timestamped interaction per step and advances its logical time by
 one each time. The time-constrained `follower` asks for time 5 at once; the RTI delivers each `tick` in
 timestamp order and grants the follower time 5 only when the clock's progress allows it.
@@ -562,7 +567,7 @@ transcripts were the same as above. They were the same again with two Python par
 ## Relation to the Rust client
 
 The package wraps the Rust crate `microrti-client` and lets it do the work: the Federate Protocol
-session, reconnection, the embedded RTI and the HLA encoding are Rust code shared with Rust federates.
+session, reconnection, `EmbeddedRti` and the HLA encoding are Rust code shared with Rust federates.
 The Python layer converts values, carries callbacks into Python and keeps the interpreter lock out of the
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
@@ -573,6 +578,18 @@ federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
 TLS connection with a password of [TLS and authorisation](/docs/server/security/).
 
+## What has been tested
+
+* On every push to the main branch and every pull request, continuous integration runs the test suite
+  on Ubuntu 24.04 with CPython 3.11, 3.12, 3.13, 3.14 and 3.15. It also runs ruff, and mypy on the
+  package, the examples and the tests against the stubs.
+* Those tests include network tests against the `microrti` server of MicroRTI 0.7.0, built from its
+  repository. Python federates connect over every transport, with a password, and are told when the
+  server goes away. A Python federate also shares a room with the Rust `chat` example.
+* Each wheel of a release runs two examples, and the macOS and Windows wheels the tests as well
+  ([Installation](#installation)).
+* No run of the Python client against another RTI is recorded.
+
 ## Limits
 
 * Services block. There is no `asyncio` interface; call them from a worker thread, for example with
@@ -580,6 +597,9 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
 * Ctrl-C interrupts the evoke calls, but not a service waiting for an RTI that has gone silent: that call
   ends when the connection is declared lost (see `FED_TIMEOUT_RECONNECT`).
 * Logical time is limited to `HLAinteger64Time` and `HLAfloat64Time`.
+* Until version 1.0, a minor release may break the API. The
+  [changelog](https://github.com/microrti/microrti-python/blob/main/CHANGELOG.md) marks such changes
+  "Incompatible".
 * The regions conveyed with a callback arrive as a `list` of `dict`, because a `dict` cannot be a member
   of a `set`.
 * An ambassador still connected when the interpreter exits is not disconnected for you, and the RTI sees

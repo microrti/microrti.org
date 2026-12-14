@@ -9,16 +9,16 @@ description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025
 # Java client
 
 The open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache
-License 2.0), a library that MicroRTI did not write, is the Java client for HLA 4 federates on
+License 2.0), a client that MicroRTI did not write, is the Java client for HLA 4 federates on
 MicroRTI. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
-top of the Federate Protocol of IEEE 1516.1-2025. This page gets the library, writes a small federate against the standard API and runs
+top of the Federate Protocol of IEEE 1516.1-2025. This page gets the client, writes a small federate against the standard API and runs
 it against a local `microrti`.
 
 ## What has been tested
 
 The repository's [Java interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
 runs scripted scenarios with FedProClient v2.1.1 against `microrti` over TCP, TLS, WebSocket and secure
-WebSocket: federation management, publication and subscription, objects and interactions, ownership,
+WebSocket. They cover federation management, publication and subscription, objects and interactions, ownership,
 time management, data distribution management, synchronization points, save and restore and much of the
 Management Object Model, with two federates at most. It does not prove conformance, and its README lists
 what it leaves out. The federate on this page was run with v2.1.1 built from source and with v2.1.0 from
@@ -27,7 +27,7 @@ Maven Central, on macOS with JDK 11.
 ## What you need
 
 * JDK 11 or later.
-* Maven, or Git to build the library from source.
+* Maven, or Git to build the client from source.
 * A `microrti` server: see [Install and run the RTI](/docs/start/install/).
 
 ## Get FedProClient
@@ -64,7 +64,7 @@ Other build tools that read Maven Central take the same coordinates.
 Maven Central has 2.1.0; tag v2.1.1, the version the interoperability harness uses, is only on GitHub.
 The project's own build uses Gradle and needs JDK 17 (see its `java/README.md`). Plain `javac` needs only
 JDK 11 and builds what a federate uses, the HLA 4 API and the client, from about 1,300 source files. It
-took 20 seconds on a laptop:
+took under a minute on a laptop:
 
 ```sh
 git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
