@@ -127,7 +127,7 @@ HLA interactions.
 * Federates that advance in logical time. A federate written for real time, paced by the wall clock, has
   to be changed to advance with Time Advance Request (8.8) or its variants.
 * Certification. MicroRTI has not been through a formal conformance test
-  ([questions and answers](/docs/evaluate/faq/#is-microrti-certified)).
+  ([questions and answers](/docs/evaluate/status-and-limits/#certification-and-testing)).
 
 ## Next steps
 

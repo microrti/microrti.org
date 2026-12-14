@@ -2,12 +2,13 @@
 title: "Federation saves"
 seoTitle: "HLA federation save and restore on the RTI | MicroRTI"
 weight: 14
-description: "Where the MicroRTI HLA 4 RTI keeps its part of a federation save: in memory or in a directory, the file format, its version, and what a restore reads back."
+description: "Where the MicroRTI HLA 4 RTI keeps its part of a federation save: in memory or in files, their names and checksum, and why a restore can be refused."
 ---
 
 # Federation saves
 
-A federate can ask the RTI to save the whole federation execution under a label, and later to restore it
+This page explains where the `microrti` server keeps its part of a federation save, and what a restore
+needs. A federate can ask the RTI to save the whole federation execution under a label, and later to restore it
 (4.19 to 4.35, see [save and restore](/docs/learn/concepts/#save-and-restore)). Where the RTI keeps its
 part of the save depends on `save_directory`.
 
@@ -43,9 +44,10 @@ microrti: invalid setting `save_directory`: cannot create the directory ro/saves
 microrti: invalid setting `save_directory`: afile is not a directory
 ```
 
-The file name is made of the federation execution name and the label (their letters, digits, `-` and
-`_` only, cut to 40 characters), followed by a SHA-256 of both, so a name chosen by a federate never
-becomes a path. The RTI writes a temporary file and renames it once complete. A new save with the same
+The file name is made of the federation execution name and the label, each cut to 40 characters, with
+every character other than an ASCII letter, a digit, `-` and `_` replaced by `_`. A SHA-256 of both
+follows, so a name chosen by a federate never becomes a path, and two names that look the same once
+replaced still get two files. The RTI writes a temporary file and renames it once complete. A new save with the same
 name and label replaces the file; the RTI never deletes a save.
 
 Here a small test federate saved the federation execution `Lunch` under the label `before-lunch`, on an

@@ -321,7 +321,7 @@ library itself (rustls) are kept out of the default log: they are `debug` lines 
 ### Rust
 
 The TLS settings go in the additional settings of the `RtiConfiguration`, one `KEY=VALUE` per line, and
-the password goes in `Credentials`. This program was built against `microrti-client` 0.5.0:
+the password goes in `Credentials`. This program was built against `microrti-client` 0.7.0:
 
 ```rust
 use microrti_client::{
@@ -383,7 +383,7 @@ page lists the other settings.
 ### Python
 
 The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. The
-following example ran with version 0.3.0. See [Python client installation](/docs/clients/python/#installation).
+following example ran with version 0.5.0 of the package. See [Python client installation](/docs/clients/python/#installation).
 
 ```python
 import os

@@ -232,7 +232,7 @@ is an IP address to bind with an optional port.
 The address accepts `0.0.0.0:15164` (every IPv4 interface), `[::]:15164` (IPv6, brackets when a port
 follows), `127.0.0.1` and `localhost:15164`, which is read as `127.0.0.1:15164`. A host name such as
 `rti.example.org` is refused, because the RTI binds addresses and does not resolve names. Port 0 lets
-the system choose a free port; the RTI prints the port it got (see [the `listening on` lines](#logging)).
+the system choose a free port; the RTI prints the port it got (see [the `listening on` lines](/docs/server/logs-and-troubleshooting/#where-the-log-goes)).
 
 With no `[[listener]]` at all, the RTI listens for TCP on `0.0.0.0:15164`, and also for TLS on
 `0.0.0.0:15165` when a certificate is configured.
@@ -349,58 +349,16 @@ Which FOM modules and MIMs named by URL the RTI reads (`fom_urls`, `fom_url_dire
 
 ### Logging
 
-The log goes to the standard error. `log_level` is `error`, `warn`, `info` (the default), `debug` or
-`trace`. At `info` you see listeners, sessions opened, closed and lost, federation executions created
-and destroyed, federates joined, resigned and lost (by federate name and federate type), federation saves
-written and read, the URLs of the FOM modules a call reads, and failed TLS handshakes with the address of
-the peer. The same handshake failure from
-the same address is logged at `info` once a minute; its repetitions within the minute are `debug` lines
-with `repeated=true`. Services refused by the authorisation service, WebSocket handshakes refused for
-their origin and federation restores that failed are warnings, with the address of the peer or the
-reason, so `warn` keeps them.
-[Watch and operate a federation](/docs/server/operate/#the-servers-log) has examples of each.
+The log goes to the standard error. Two settings choose what it holds:
 
-`debug` adds the repeated TLS handshake failures, the messages of the TLS library (target `rustls`; its
-own detailed messages are at `trace`), and every service call that raised an exception, which helps while
-you write a federate:
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `log_level`, `--log-level` | `info` | `error`, `warn`, `info`, `debug` or `trace` |
+| the environment variable `RUST_LOG` | not set | a filter that selects a level per module, for example `microrti=info,microrti_fedpro=warn`; when it is valid, it takes over from `log_level` |
 
-```text
-DEBUG microrti::service: service raised an exception session=8853f96d9aee8026 service="Destroy Federation Execution" exception=FederatesCurrentlyJoined details=federation execution 'Chat' has joined federates: alice
-```
-
-The environment variable `RUST_LOG`, when set, takes over and selects a level per module. This command
-keeps the RTI's own lines at `info` and shows only warnings and errors from the Federate Protocol layer:
-
-```sh
-RUST_LOG=microrti=info,microrti_fedpro=warn microrti
-```
-
-Apart from the log, the RTI writes one `listening on <address>` line per listener on the standard
-output once it accepts connections. Scripts read the port from there when they start the RTI on port 0:
-
-```text
-listening on tcp://0.0.0.0:15164
-listening on ws://0.0.0.0:8080
-```
-
-A thread of its own writes the log, so the RTI never waits for it. If nobody reads the standard error
-(a pipe whose reader is stuck, for example), up to 4096 lines wait; beyond that, lines are dropped and the
-federates are served as usual. At shutdown the RTI logs how many were lost, if the stream can be written
-again by then. With the log going to a pipe that was not read during 1 000 Federate Protocol sessions
-(`microrti-cli ping --fedpro` with `--count 1000`), the end of the log was:
-
-```text
-2026-12-09T23:45:00.207653Z  INFO microrti: shutdown requested signal="SIGTERM"
-2026-12-09T23:45:00.208170Z  INFO microrti::server: RTI stopped
-2026-12-09T23:45:00.208215Z  INFO microrti: microrti stopped sessions=1000 calls=2000 callbacks=0
-2026-12-09T23:45:00.208345Z  WARN microrti: log lines were dropped: the standard error stream was not read fast enough lost=1337
-```
-
-The administration API keeps a record of events of its own, apart from this log
-([the event log](/docs/server/operate/#the-event-log-events)).
-
-[Watch and operate a federation](/docs/server/operate/#the-servers-log) explains the log lines one by
-one.
+The log has no setting for its format or its destination: redirect the standard error to keep it in a
+file. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/) explains what each level shows,
+the lines from start to stop, and what happens when nobody reads the log.
 
 ### TLS
 
@@ -629,7 +587,22 @@ Examples:
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
 ```
 
-Ctrl-C or `SIGTERM` stops the RTI. Federates still joined at that moment are lost for their federation
+## Environment variables
+
+The server reads three environment variables of its own:
+
+| Variable | Meaning |
+| --- | --- |
+| `MICRORTI_CONFIG` | the RID file, when `--config` is not given |
+| `MICRORTI_TOKEN_DIRECTORY` | the directory where the RTI leaves the admin token it generates, in place of `.microrti/tokens` in the home directory (`microrti\tokens` in the local application data on Windows); set it for `microrti-cli` too |
+| `RUST_LOG` | a log filter per module, which takes over from `log_level` ([logging](#logging)) |
+
+The variables that `password_env`, `reader_token_env`, `admin_token_env` and the `_env` keys of
+`[authorization.federation_passwords]` name are read as well, under the names you choose.
+
+## Stopping the RTI
+
+Ctrl-C, `SIGTERM` or `microrti-cli server shutdown --yes` stop the RTI. Federates still joined at that moment are lost for their federation
 execution, and federation executions are not kept from one run to the next. Federation saves are, when
 `save_directory` is set.
 
@@ -737,6 +710,6 @@ sessions over and over. The RTI sees every federate as coming from the proxy, so
 ## Next steps
 
 * [TLS and authorisation](/docs/server/security/): certificates and passwords.
-* [Watch and operate a federation](/docs/server/operate/): the administration API, `microrti-cli` and
-  the server's log.
+* [Watch and operate a federation](/docs/server/operate/): the administration API and `microrti-cli`.
+* [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/): the server's log, line by line.
 * [Install and run the RTI](/docs/start/install/), if you have not started it yet.

@@ -3,7 +3,7 @@ aliases: ["/docs/guides/faq/"]
 title: "Questions and answers"
 seoTitle: "MicroRTI FAQ: HLA versions, licence, platforms, speed"
 weight: 30
-description: "Short answers about MicroRTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, save and restore, MOM, logs."
+description: "Short answers for choosing an HLA 4 RTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, MOM, security."
 ---
 
 # Questions and answers
@@ -15,20 +15,9 @@ written in Rust, and its federate clients. If yours is not here,
 ## Is MicroRTI certified?
 
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
-by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
-
-* more than 2 000 tests that drive the engine through its public API and the server over TCP and WebSocket;
-* among them, campaigns of generated hostile input: broken Federate Protocol streams, service requests
-  built from the protobuf schema, damaged FOM modules, encoded values and save files, none of which may
-  make MicroRTI panic or wait without end;
-* an audit of each clause against the standard, with tests that were checked by breaking the engine on
-  purpose;
-* scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four
-  transports ([Java client](/docs/clients/java/)) and in C++ over TCP
-  ([C++ client](/docs/clients/cpp/)). A GitHub workflow runs them every week against a server built
-  from the main branch;
-* the [compliance matrix](/docs/reference/compliance/), which lists every service with the tests that name
-  it. It is a text search over the source tree, not a certificate.
+by a recognised authority (IEEE 1516.1-2025, 13.2). [Status and limits](/docs/evaluate/status-and-limits/#certification-and-testing)
+lists what exists instead: the tests, the campaigns of hostile input and the weekly interoperability runs
+with a third-party client.
 
 ## Which version of HLA does it implement?
 
@@ -41,45 +30,27 @@ earlier one.
 ## Can I use a federate written for HLA Evolved (1516-2010) or older?
 
 It depends on the library the federate is linked to. MicroRTI speaks only the HLA 4 Federate Protocol
-and provides no library for the older APIs, so a federate joins it through a library that speaks that
-protocol.
-
-For HLA Evolved, such a library exists: Pitch FedProClient also comes in an HLA Evolved variant, which
-implements the Java API `hla.rti1516e` and the C++ API of IEEE 1516-2010 over the Federate Protocol. In
-one test, the HLA Evolved chat sample of FedProClient 2.1.1, in Java and unchanged, shared a federation
-on MicroRTI with the Rust `chat` program. Nothing more than that sample has been tried, and the C++
-variant has not been tried at all.
-
-The other way is to port the federate to an HLA 4 client: the [Rust](/docs/clients/rust/) or
-[Python](/docs/clients/python/) client of this project, or Pitch FedProClient for the HLA 4
-[Java](/docs/clients/java/) API (`hla.rti1516_2025`) and [C++](/docs/clients/cpp/) API (namespace
-`rti1516_2025`). Federates written for IEEE 1516-2000 or HLA 1.3 have to be ported.
+and provides no library for the older APIs. An HLA Evolved federate can join through a library that
+implements its API over that protocol, such as the HLA Evolved variant of Pitch FedProClient, or be ported
+to an HLA 4 client. Federates written for IEEE 1516-2000 or HLA 1.3 have to be ported. See
+[coming from HLA Evolved](/docs/start/from-hla-evolved/).
 
 ## Can I use FOM modules in the 2010 format?
 
 Yes. MicroRTI reads FOM modules in the 2025 namespace and in the 2010 namespace, which it maps onto the
-2025 model: dimensions listed per attribute become dimensions of the class that declares the attribute,
-the 2010 time representation entries become the logical time types, and the `conveyProducingFederate`
-switch, which HLA 4 does not have, is dropped. The repository has the same module in both formats,
+2025 model. The repository has the same module in both formats,
 [`Interop.xml`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/fom/Interop.xml)
 and
 [`Interop-2010.xml`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/fom/Interop-2010.xml),
-and the 24 steps of its interoperability scenario pass with either.
-
-Only XML documents in one of those two namespaces are read, so FED files of HLA 1.3 and object models of
-IEEE 1516-2000 are refused.
+and the 24 steps of its interoperability scenario pass with either. FED files of HLA 1.3 and object
+models of IEEE 1516-2000 are refused. See [coming from HLA Evolved](/docs/start/from-hla-evolved/).
 
 ## Which operating systems are supported?
 
-GitHub releases provide `microrti` and `microrti-cli` for macOS (Intel and Apple Silicon), Windows
-(x86-64 and ARM64), and Linux (x86-64 and ARM64, with glibc or statically linked with musl).
-[Install and run the RTI](/docs/start/install/) lists the installers and archives. The Python client
-has wheels for the same systems ([Is there a Python client?](#is-there-a-python-client)).
-
-Continuous integration runs the full workspace tests on Ubuntu 24.04 and checks that it still
-compiles with Rust 1.88. It also starts the server and checks that `microrti-cli` can reach it on
-Intel and ARM Macs, x86-64 and ARM64 Windows, and ARM64 Linux. The weekly interoperability workflow
-runs on Ubuntu 24.04.
+macOS, Windows and Linux, each on x86-64 and ARM64: every release has binaries of `microrti` and
+`microrti-cli` for them, and the Python client has wheels for the same systems.
+[Status and limits](/docs/evaluate/status-and-limits/#platforms-and-downloads) lists the archives and what
+continuous integration runs on each system.
 
 ## How fast is it?
 
@@ -162,13 +133,9 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 
 ## What does MicroRTI not do?
 
-* Logical time of your own: only `HLAinteger64Time` and `HLAfloat64Time`.
-* Authorisation beyond one global password: no user accounts, no roles, no client certificates.
-* There is no graphical tool.
-
-The [overview](/docs/reference/overview/) and the
-[engine README](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/README.md) list the
-rest, down to the points where the standard is unclear.
+It has no logical time types of your own, no user accounts or roles for federates, and no library for
+the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
+the full list, with links to the points where the standard is unclear.
 
 ## Do I need the server, or can everything run in one process?
 
@@ -179,53 +146,20 @@ processes cannot reach it. See
 
 ## Can I protect the RTI with TLS and a password?
 
-Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certificate or a self-signed one,
-and can require one global password through the predefined authorizer `HLAauthorizer` (12.6). See
-[TLS and authorisation](/docs/server/security/).
+Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certificate or a self-signed one.
+Through the predefined authorizer `HLAauthorizer` (12.6), it can require a global password, and a password
+of its own for each federation execution you choose. The administration API, and the
+[administration page](/docs/server/admin-page/) it serves to browsers, ask for a token. See [TLS and authorisation](/docs/server/security/).
 
 ## Why is a tool refused with Unauthorized by an RTI that has no password?
 
-Because it sent one. An RTI without authorisation refuses any credentials (12.5), and `chat`,
-`restaurant` and `microrti-cli ping --fedpro` send a password whenever the environment variable
-`MICRORTI_PASSWORD` is set. The tools say so:
-
-```text
-microrti-cli: cannot connect to the RTI at wss://localhost:62372: Unauthorized: this RTI is not configured for authorization but credentials were supplied
-hint: the password comes from --password or from the environment variable MICRORTI_PASSWORD; this RTI does not require authorization and refuses every password (IEEE 1516.1-2025, 12.5), so leave both out
-```
-
-Unset the variable (`unset MICRORTI_PASSWORD`) or drop `--password`.
+Because it sent one, often from a `MICRORTI_PASSWORD` left set in the shell: see
+[logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-tool-is-refused-with-unauthorized-by-an-rti-that-has-no-password).
 
 ## Why is my FOM module refused with CouldNotOpenFOM?
 
-Because the federate did not send the module: it gave a name, and the RTI could not, or would not, read
-what the name designates. The MicroRTI clients send the content with `FomModule::file` in Rust and with a
-path in Python: they read the file on the federate's machine. Only `FomModule::url` in Rust and
-`FomModule.url` in Python send a designator for the RTI to read, and the RTI refuses it in three cases:
-
-* The designator is not a URL. Since version 0.5.0, a file name or a path without a scheme, such as
-  `Chat.xml`, is refused by the server whatever its settings, and by an RTI inside your process too. A
-  module must be named by a `file:`, `http:` or `https:` URL.
-* Its operator restricted the reading, with `fom_urls = "none"` or with `fom_url_directory` and a URL
-  outside that directory. The message then says that the RTI reads a module named by URL only from the
-  files its operator makes available.
-* The URL leads nowhere the RTI can read: a missing file, an HTTP error status, a server that does not
-  answer within `fom_url_timeout`.
-
-Pitch FedProClient, in Java and in C++, reads the file when it finds it where the federate runs and
-sends its content. When it does not find it (nor, in Java, on the class path), it passes the name on to
-the RTI. The Java federate of the [Java client](/docs/clients/java/) page, started in a directory without
-`Chat.xml`, stopped with:
-
-```text
-Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
-```
-
-Run the federate where the file is, or give it the full path of the file. If the modules have to live
-on the RTI's machine, give the federate a URL instead of a name: with the RTI started with
-`--fom-url-directory foms` and `Chat.xml` in `foms`, the Java and the C++ federates of this site created
-their federation execution with the designator `file:Chat.xml`. See
-[FOM modules named by URL](/docs/server/fom-urls/).
+Because the federate gave the RTI a name instead of the content of the module, and the RTI could not or
+would not read it: see [logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-fom-module-is-refused-with-couldnotopenfom).
 
 ## Is there a Python client?
 
@@ -236,35 +170,13 @@ Rust 1.88 or later. See [Python client installation](/docs/clients/python/#insta
 
 ## Where do the logs go?
 
-The server writes its log to the standard error, and one `listening on <address>` line per listener to
-the standard output. Set the level with `log_level` in the RID or `--log-level` (`error`, `warn`, `info`,
-`debug`, `trace`; `info` by default); `RUST_LOG`, when set, selects levels per module. At `info` you get
-listeners, sessions opened, closed and lost, federation executions created and destroyed, federates joined,
-resigned and lost (with their federate name and type), and failed TLS handshakes (the same failure
-from the same address once a minute); services refused by the authorisation service and failed
-federation restores are warnings. `debug` adds every service call that raised an exception and the
-messages of the TLS library. Two lines from runs of the chat:
-
-```text
-2026-12-01T20:14:19.849490Z  INFO microrti::service: federate joined session=2cd328090fc53548 federation=Chat federate=bob federate_type=chat
-2026-12-01T20:22:12.533759Z  WARN microrti::service: federate lost session=89a0a27b92187947 federation=Chat federate=bob federate_type=chat
-```
-
-The log is written by a thread of its own: if nobody reads the standard error, the RTI drops log lines
-rather than keep federates waiting, and logs how many at shutdown.
-
-MOM service reports go to the subscribers of `HLAreportServiceInvocation`, or, when a federate's Send
-Service Reports To File switch is on, to a file per federate in `service_report_directory`
-(`microrti-service-reports` by default).
-
-On the federate side, the Rust client logs through the `tracing` crate: nothing is printed unless your
-program installs a subscriber, for example with `tracing-subscriber`.
+The server writes its log to the standard error; [logs and troubleshooting](/docs/server/logs-and-troubleshooting/)
+explains it line by line.
 
 ## How do I report a bug or ask a question?
 
-Open an issue in the [issue tracker on GitHub](https://github.com/microrti/microrti/issues), for
-questions too: the repository has no discussion board. Give the version (`microrti --version`), the
-effective settings (`microrti check-config` with your RID file), the log at `debug` level around the
-problem, the FOM modules, and the smallest federate that shows it, with the client library and its
-version. A bug in Pitch FedProClient belongs to its own repository. To change the code yourself, read
-[the rules for contributors](/docs/reference/contributing/).
+Open an issue in the [issue tracker on GitHub](https://github.com/microrti/microrti/issues), for questions
+too: the repository has no discussion board. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/#report-a-problem)
+says what to put in it. A bug in Pitch FedProClient belongs to its own repository. To change the code
+yourself, read [the rules for contributors](/docs/reference/contributing/).
+

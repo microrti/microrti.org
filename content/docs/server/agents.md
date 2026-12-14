@@ -79,3 +79,11 @@ is right, but they are not faults. Actions such as `federate resign` and `federa
 `--yes` and the admin token, which the agent has unless you gave it a reader token; leave them out of a
 prompt unless you want the agent to take them. For more commands, output examples and the format of the
 API, see [Watch and operate a federation](/docs/server/operate/).
+
+## Next steps
+
+* [Watch and operate a federation](/docs/server/operate/): every command of `microrti-cli`, with its output.
+* [The administration API](/docs/reference/admin-api/): the operations and the format behind `--json`.
+* [TLS and authorisation](/docs/server/security/#protect-the-administration-api): tokens for an agent that
+  must only read.
+* [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/): what the server's own log says.

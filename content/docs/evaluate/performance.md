@@ -13,6 +13,9 @@ server takes, how long a message takes to go from one federate to another, how m
 delivers per second, and how fast a time-managed federation can step. The conditions of the tests come
 first, so that you can judge what the figures apply to.
 
+All the figures are from version 0.5.0 and have not been measured again since. The program that made the
+measurements is not published, so they cannot be reproduced from the repository as it stands.
+
 ## Test conditions
 
 * One computer with 8 cores and 16 GB of memory, in normal use with other programs running. Everything
@@ -24,11 +27,12 @@ first, so that you can judge what the figures apply to.
 * A FOM module with three interaction classes, each carrying one parameter of type `HLAopaqueData`: two
   in receive order for latency and throughput, one in timestamp order for logical time.
 * The whole series of tests ran three times, each time against a freshly started server, and the page
-  gives the median of the three runs. A latency figure comes from 10 000 exchanges (2 000 for 64 KiB
+  gives the median of the three runs, except for memory. A latency figure comes from 10 000 exchanges (2 000 for 64 KiB
   messages), after 1 000 exchanges of warm-up (500 under load), and is given as the median (p50) and the
   99th percentile (p99).
 * Memory is the resident size the system reports for the server process, one second after the start or
-  after the last federate joined, on a server started for that measurement alone.
+  after the last federate joined, on a server started for that measurement alone. It comes from one run,
+  not from a median of three.
 
 Two references were measured in the same conditions, so that the figures have something to stand next
 to:
@@ -43,13 +47,17 @@ No other RTI is measured on this page.
 
 | What | Measured |
 | --- | --- |
-| Server binary for Linux x86-64 (static, musl, no shared library needed) | 16.3 MB; 8.6 MB as the release archive, with `microrti-cli` |
+| Server binary for Linux x86-64 (static, musl, no shared library needed) | 16.3 MB; 8.6 MB as the release archive of 0.5.0, which also held `microrti-cli` |
 | From start to listening on all four transports, with a self-signed TLS certificate made at start | 14 ms |
 | Fresh server | 8.6 MB of memory, 7 threads |
 | With 10, 100, 500 and 1 000 federates joined | 15.8, 21.9, 48.6 and 82.0 MB of memory; still 7 threads |
 | CPU while 1 000 joined federates are idle | 0.04 s of CPU time in 10 s |
 | One federate on the Rust client | 2 threads and about 125 KB of memory |
 | 1 000 federates connecting and joining, one after the other | 1.0 s |
+
+Since 0.6.0 the server and `microrti-cli` have separate archives. For Linux x86-64 with musl, the
+archives of release 0.7.0 have 7.9 MB for `microrti` and 3.2 MB for `microrti-cli`; the binaries
+themselves were not measured again.
 
 The server's threads do not grow with the number of federates, and its memory grows by about 67 KB per
 joined federate. A connect takes 200 µs and a join 81 µs (medians of 200).

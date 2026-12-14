@@ -2,12 +2,13 @@
 title: "FOM modules named by URL"
 seoTitle: "HLA FOM modules by URL: what the RTI reads | MicroRTI"
 weight: 12
-description: "Which FOM modules and MIMs named by file:, http: or https: URL the MicroRTI HLA 4 RTI reads: every URL, none, or one directory, with limits, time-outs and error messages."
+description: "Which FOM modules and MIMs named by URL the MicroRTI HLA 4 RTI reads: every URL, none, or one directory, with limits, time-outs and error messages."
 ---
 
 # FOM modules named by URL
 
-Create Federation Execution and Join Federation Execution take FOM modules, and Create also takes a MIM.
+This page is for the operator of a `microrti` server who decides which FOM modules federates may have
+the RTI read, and where from. Create Federation Execution and Join Federation Execution take FOM modules, and Create also takes a MIM.
 Over the Federate Protocol a federate gives each module in one of three ways (12.13.3.3): its content, a
 Zip archive of it, or a URL. The MicroRTI clients send the content: `FomModule::file` in Rust and a path
 in Python read the file on the federate's machine. A federate that names a module by URL instead
@@ -25,7 +26,7 @@ A command line option replaces the choice of the file: `--fom-urls none` on a RI
 `fom_url_directory` gives `fom_urls = "none"`, and the reverse works too. Giving both options on one
 command line is an error.
 
-### Every URL (the default)
+## Every URL (the default)
 
 By default the RTI reads what the URL names: a file of its own machine, or a document that it downloads.
 The log says so at start, as an `info` line on a loopback listener and as a warning on a listener that
@@ -82,7 +83,7 @@ names other certificates. With a certificate authority made for the test, given 
 `--fom-url-root-certificates ca.pem`, a module served over `https:` with a certificate it had signed was
 read.
 
-### Limits on reading
+## Limits on reading
 
 Reading by URL is bounded, and it never holds up the RTI: other federates are served while a call waits
 for its modules.
@@ -103,7 +104,7 @@ for its modules.
 Calls of one federate are carried out in order, so a call that waits for its modules also delays the
 next call of that federate.
 
-### No URL
+## No URL
 
 `fom_urls = "none"` (or `--fom-urls none`) refuses every module named by URL, and every federate has to
 send its modules by content. This was the default of versions 0.4.0 and 0.4.1. The answer is the same
@@ -119,7 +120,7 @@ The log says at start:
 INFO microrti::server: FOM modules and MIMs named by URL are refused, federates send their content
 ```
 
-### One directory
+## One directory
 
 To let federates name modules that live next to the RTI, and nothing else, put the files in one
 directory and give it to the RTI:
@@ -158,7 +159,7 @@ resolved, and the start of the log has the same path in the `directory` field:
 INFO microrti::server: FOM modules and MIMs named by file: URL are read from this directory only directory=/srv/fom
 ```
 
-### Mistakes in these settings
+## Mistakes in these settings
 
 Each of these stops `microrti` and `check-config` with exit status 2:
 

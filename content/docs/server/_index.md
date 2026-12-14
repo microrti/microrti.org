@@ -1,26 +1,56 @@
 ---
 aliases: ["/docs/guides/"]
 title: "Server"
-seoTitle: "HLA RTI how-to guides: configure, secure, watch | MicroRTI"
+seoTitle: "The MicroRTI server: run, secure and watch an HLA 4 RTI"
 weight: 40
-description: "Task guides for the MicroRTI HLA 4 RTI: configuration, TLS and passwords, watching a federation through the administration API, and an RTI inside your process."
+description: "The microrti server of the MicroRTI HLA 4 RTI: what it is, its transports and ports, and the pages on configuration, security, saves, logs and microrti-cli."
 ---
 
-# Guides
+# Server
 
-Each guide takes one job on the MicroRTI HLA 4 RTI or its federates and walks through it with commands
-that were run against MicroRTI 0.7.0 (or an earlier version, where nothing has changed since), with their
-real output. They assume you have the RTI installed
-([install and run the RTI](/docs/start/install/)) and know what a federate and a federation execution
-are ([HLA in plain words](/docs/learn/)).
+This section is for whoever runs the RTI. `microrti` is the server of MicroRTI: one program that hosts one
+HLA 4 Run-Time Infrastructure (IEEE 1516.1-2025) and serves federates over the standard Federate Protocol.
+It reads its settings from a TOML file, the RID, and from its command line, and writes a log on the
+standard error. With its administration API turned on, it also answers `microrti-cli` and a page for your
+browser. [Install and run the RTI](/docs/start/install/) gets it on your machine.
 
-| Guide | What you do there |
+## Two ways to run the RTI
+
+* **A server of its own.** `microrti` runs as a separate process, on your machine or on a shared one.
+  Federates in any language and on any machine that reaches it connect over the network. This section is
+  about that server.
+* **Inside your process.** `EmbeddedRti` runs the same RTI inside a Rust or Python program, for tests,
+  scripts and notebooks. Only the federates of that process can reach it. See
+  [an RTI inside your process](/docs/clients/embedded/).
+
+## Transports and ports
+
+The server listens on any of the four transports of the Federate Protocol. Without settings, it opens one
+TCP listener on `0.0.0.0:15164`.
+
+| Transport | Address federates use | Port when you give none |
+| --- | --- | --- |
+| TCP | `tcp://host:port` | 15164 |
+| TLS 1.3 | `tls://host:port` | 15165 |
+| WebSocket | `ws://host:port` | 80 |
+| Secure WebSocket | `wss://host:port` | 443 |
+
+With a certificate and no listener in the settings, the server listens on TCP port 15164 and TLS port
+15165. The administration API is off until you turn it on; its port is 15170 when you give none.
+[Configure the RTI](/docs/server/configure/#listeners) explains the listeners.
+
+## Pages of this section
+
+| Page | What you do there |
 | --- | --- |
-| [Configure the RTI](/docs/server/configure/) | write a RID file, check it with `microrti check-config`, choose listeners, timeouts, logging, the administration API, where federation saves go and which FOM files federates may name |
+| [Configure the RTI](/docs/server/configure/) | write a RID file, check it with `microrti check-config`, choose listeners, timeouts, logging and the administration API |
+| [FOM modules named by URL](/docs/server/fom-urls/) | decide which FOM modules federates may have the RTI read: every URL, none, or one directory |
+| [Federation saves](/docs/server/federation-saves/) | keep federation saves in files that outlive the RTI, and see why a restore is refused |
 | [TLS and authorisation](/docs/server/security/) | give the RTI a certificate, require a password, protect the administration API, and connect tools and federates to it |
-| [Watch and operate a federation](/docs/server/operate/) | turn on the administration API, list federation executions and federates, watch the traffic decoded, read the event log and the server log, resign a federate or destroy a federation execution with `microrti-cli` |
-| [The administration page](/docs/server/admin-page/) | open the page of the RTI in a browser, see which federate is slow, lost or holds the others back, and trace the calls of a federate you are debugging |
-| [Operate MicroRTI with an AI agent](/docs/server/agents/) | let an agent use `microrti-cli` and its JSON output to check an RTI, list federates, and observe traffic within a time limit |
-| [An RTI inside your process](/docs/clients/embedded/) | run the RTI and its federates in one Rust or Python program, for tests, notebooks and demos |
-| [Speed and footprint](/docs/evaluate/performance/) | see how much memory the RTI takes and how fast it delivers interactions and advances logical time, measured on MicroRTI 0.5.0, with the conditions of the tests |
-| [Questions and answers](/docs/evaluate/faq/) | short answers about certification, HLA versions, platforms, speed, other languages and licences |
+| [The administration page](/docs/server/admin-page/) | open the page of the RTI in a browser, see which federate is slow, lost or holds the others back, and trace the calls of a federate |
+| [Watch and operate a federation](/docs/server/operate/) | list federation executions and federates, watch the traffic decoded, read the event log, resign a federate or destroy a federation execution with `microrti-cli` |
+| [Operate MicroRTI with an AI agent](/docs/server/agents/) | let an agent use `microrti-cli` and its JSON output to check an RTI, list federates and observe traffic |
+| [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/) | read the server's log, choose its level, and find out why a federate cannot connect or a FOM module is refused |
+
+The HTTP administration API itself, operation by operation, is in the reference:
+[administration API](/docs/reference/admin-api/).

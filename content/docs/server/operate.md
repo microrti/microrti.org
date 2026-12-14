@@ -7,15 +7,14 @@ weight: 32
 description: "Watch a running HLA federation with microrti-cli and the MicroRTI administration API: list federates, read decoded traffic and events, resign a federate."
 ---
 
-# Watch and operate a federation
+# Watch and operate a federation with microrti-cli
 
 `microrti-cli` is the operator tool of MicroRTI, the HLA 4 RTI. It is a client of the HTTP administration
 API of the `microrti` server: it reads what the server knows (federation executions, federates, object
 instances with the last value of each attribute, logical time, sessions, the event log), streams the
 traffic of a federation execution decoded with its FOM, and runs a few actions such as resigning a
 federate. It never joins a federation execution, so it does not appear among the federates and cannot
-slow a federation down. This page runs each command against two `chat` federates, then explains what the
-`microrti` server writes in its own log.
+slow a federation down. This page runs each command against two `chat` federates.
 
 > [!NOTE]
 > Coming from 0.5? Version 0.6.0 rewrote `microrti-cli`. `monitor`, `list`, `members` and `send` joined
@@ -82,6 +81,18 @@ Every command takes the same options:
 | `--timeout SECONDS` | how long to wait for an answer, or for a stream to start; default 10 |
 | `--tls-trust-anchors FILE` | PEM file the certificate of an `https://` server must chain to (and, with `ping --fedpro`, that of a `tls://` or `wss://` listener) |
 | `--tls-insecure` | accept any certificate of an `https://` server, for self-signed certificates on a test bench |
+
+`microrti-cli` also reads these environment variables (`microrti-cli describe` lists them):
+
+| Variable | Meaning |
+| --- | --- |
+| `MICRORTI_RTI` | the URL of the administration API, when `--rti` is not given |
+| `MICRORTI_TOKEN` | the token itself, when `--token-file` is not given |
+| `MICRORTI_TOKEN_DIRECTORY` | the directory where the servers of this host leave the tokens they generate, in place of `~/.microrti/tokens` (`%LOCALAPPDATA%\microrti\tokens` on Windows) |
+| `MICRORTI_CLI_FORMAT` | `json` for JSON output, as `--json`; `text`, or empty, for text |
+| `MICRORTI_PASSWORD` | the password of `ping --fedpro`, when `--password` is not given |
+| `MICRORTI_NO_UPDATE_CHECK` | any value other than empty or `0` turns the update check off |
+| `CI` | when set, to any value, the update check is skipped |
 
 Errors go to the standard error as one line, `microrti-cli: <message>`, often followed by a `hint:` line,
 and by a `command:` line when another command helps.
@@ -201,14 +212,15 @@ register    object=4 name=carol class=HLAobjectRoot.Participant federate=4
 delete      object=4 federate=4
 ```
 
-With `--json`, each record is one line that a script can read. Here is the interaction of the operator:
+With `--json`, each record is one line that a script can read. Here is the interaction of the operator,
+from another run of the same session (`microrti-cli federation watch Chat --json --kind interaction --count 1`):
 
 ```text
-{"seq":"5","kind":"interaction","time":"2026-12-09T23:38:30.244Z","federation":"Chat","federate":3,"class":"HLAinteractionRoot.Communication","tag":"","values":{},"parameters":{"Message":{"raw":"0000000e006c0075006e00630068002000690073002000720065006100640079","decoded":{"text":"lunch is ready"}},"Sender":{"raw":"00000008006f00700065007200610074006f0072","decoded":{"text":"operator"}}}}
+{"seq":"3","kind":"interaction","time":"2026-12-14T17:01:50.844Z","federation":"Chat","federate":3,"class":"HLAinteractionRoot.Communication","tag":"","values":{},"parameters":{"Message":{"raw":"0000000e006c0075006e00630068002000690073002000720065006100640079","decoded":{"text":"lunch is ready"}},"Sender":{"raw":"00000008006f00700065007200610074006f0072","decoded":{"text":"operator"}}},"federate_name":"operator"}
 ```
 
-Each value has its bytes in hexadecimal (`raw`) and, when the FOM data type could decode them, the
-decoded value (`decoded`); [for scripts and agents](#for-scripts-and-agents) explains the format. When
+`federate_name` is the name of the federate behind the handle in `federate`. Each value has its bytes in
+hexadecimal (`raw`) and, when the FOM data type could decode them, the decoded value (`decoded`); [for scripts and agents](#for-scripts-and-agents) explains the format. When
 the reader falls behind, the server drops records rather than wait, and the stream says how many with a
 record `{"kind": "dropped", "count": n}`.
 
@@ -471,7 +483,7 @@ ID                TRANSPORT  PEER             STATE   CONNECTED  FEDERATION  FED
 6156d681003db5d7  tcp        127.0.0.1:62254  active  true       Chat        bob (2)    2026-12-09T23:38:37.099Z
 ```
 
-The id is the one the server's log uses. It is derived from the session identifier of the Federate
+The id is the one the [server's log](/docs/server/logs-and-troubleshooting/) uses. It is derived from the session identifier of the Federate
 Protocol, which is never shown, since whoever holds it can resume the session. `sessions show ID` adds the
 counters of messages, bytes, calls, callbacks and heartbeats, and the queue of the session.
 `sessions close ID --yes` ends a session the way `rti_timeout_purge` would: a federate still joined on it
@@ -677,98 +689,15 @@ it leaves out the answer of the operation that returns a FOM module as XML. For 
 
 ## The server's log
 
-`microrti` logs to the standard error. At the default level, `info`, each line holds a UTC timestamp,
-the level, the part of the server that wrote it and a message with its fields. This is alice arriving in
-the session above:
-
-```text
-2026-12-09T23:38:19.898128Z  INFO microrti_fedpro::server: session created session=358acdad28abec8f peer=Some(127.0.0.1:62253) transport=tcp
-2026-12-09T23:38:19.898305Z  INFO microrti::service: session opened session=358acdad28abec8f connection=1
-2026-12-09T23:38:19.898634Z  INFO microrti::service: federate connected session=358acdad28abec8f
-2026-12-09T23:38:19.916592Z  INFO microrti::service: federation execution created session=358acdad28abec8f federation=Chat
-2026-12-09T23:38:19.928827Z  INFO microrti::service: federate joined session=358acdad28abec8f federation=Chat federate=alice federate_type=chat
-```
-
-and leaving, when the `federation destroy --force` above resigned her:
-
-```text
-2026-12-09T23:39:08.323525Z  INFO microrti::service: federate resigned by the RTI session=358acdad28abec8f federation=Chat federate=alice federate_type=chat
-2026-12-09T23:39:08.323671Z  INFO microrti::service: federation execution destroyed by the administrator federation=Chat
-2026-12-09T23:39:08.323988Z  INFO microrti::service: federate disconnected session=358acdad28abec8f
-2026-12-09T23:39:08.324409Z  INFO microrti_fedpro::server: session ended session=358acdad28abec8f reason=terminated by the federate
-2026-12-09T23:39:08.324566Z  INFO microrti::service: session closed by the federate session=358acdad28abec8f
-```
-
-The `session` field ties the lines of one federate together, and is the id that `sessions list` shows.
-These are the messages you will see:
-
-| Message | When |
-| --- | --- |
-| `administration API listening` | at start, when the API is on; `endpoint` is its URL |
-| `no token is configured for the administration API: one was generated` | at start, when the settings give the API no token; `file` is [where the token is](/docs/server/security/#the-token-the-rti-generates) |
-| `the administration API is open to other hosts over plain HTTP` (WARN) | at start: its address can be reached from other machines and is not `https://`, so the tokens cross the network in clear |
-| `session created`, `session opened` | a federate opened a Federate Protocol session; `peer` is its address and port |
-| `federate connected`, `federate disconnected` | the Connect and Disconnect services |
-| `federation execution created`, `federation execution destroyed` | Create and Destroy Federation Execution |
-| `federation execution destroyed by the administrator` | `federation destroy` through the administration API |
-| `federate joined`, `federate resigned` | Join and Resign Federation Execution. `federate` is the federate name, the one the RTI chose when the federate gave none (`HLAfederate-` followed by its handle), and `federate_type` its federate type |
-| `federate resigned by the RTI` | the RTI resigned the federate: the MOM interaction `HLAresignFederationExecution`, or `federate resign` and `federation destroy --force` through the API |
-| `session ended`, `session closed by the federate` | the federate ended its session in the normal way |
-| `session resumed` | the connection broke and the federate came back on a new one; `resent` counts the messages sent again |
-| `session lost` (WARN) | the session is gone: purged after `rti_timeout_purge`, ended by a bad message, or ended by the RTI's shutdown |
-| `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
-| `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
-| `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. The same failure from the same address is logged once a minute, its repetitions at `debug` with `repeated=true`. Not logged when the peer closes the connection during the handshake, as a port scan does |
-| `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)) |
-| `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/server/fom-urls/)) |
-| `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
-| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by an older server (see [federation saves](/docs/server/federation-saves/)) |
-| `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/server/configure/#message-size)) |
-
-Reading the API leaves no line in this log. The event log of the API holds most of the same events in a
-structured form. It also records every action taken through the API as an `admin_action` event, and the
-requests the API refused as `access_refused` events, with the address they came from. A `ping --fedpro` is
-a short session of its own, so it shows as a `session created` and a `session closed by the federate`.
-
-When a federate's process ends without resigning, its session waits for `rti_timeout_purge` in case it
-comes back. With `--rti-timeout-purge 2` and bob's process killed with `kill -9`, the log had:
-
-```text
-2026-12-01T20:22:12.531731Z  INFO microrti_fedpro::server: session ended session=89a0a27b92187947 reason=session purged after RTI_TIMEOUT_PURGE
-2026-12-01T20:22:12.533676Z  WARN microrti::service: session lost session=89a0a27b92187947 cause=session purged after RTI_TIMEOUT_PURGE
-2026-12-01T20:22:12.533759Z  WARN microrti::service: federate lost session=89a0a27b92187947 federation=Chat federate=bob federate_type=chat
-```
-
-and alice's chat printed `* bob left`, since the RTI deleted bob's object instance when it resigned him.
-`microrti-cli federation lost Chat` lists such federates with the time and the cause.
-
-Stopping the RTI with Ctrl-C or `SIGTERM` ends the remaining sessions and prints totals:
-
-```text
-2026-12-09T23:39:18.842897Z  INFO microrti: shutdown requested signal="SIGINT"
-2026-12-09T23:39:18.852082Z  INFO microrti::server: RTI stopped
-2026-12-09T23:39:18.852212Z  INFO microrti: microrti stopped sessions=4 calls=80 callbacks=38
-```
-
-Federates still joined at that moment get a `session lost` and a `federate lost` line each.
-
-A client that fails the TLS handshake shows up as an `info` line, and a federate refused for its
-password as a warning, both with the address they came from. These two are from [TLS and authorisation](/docs/server/security/):
-
-```text
-2026-12-09T23:42:13.705324Z  INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:62341 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
-2026-12-09T23:42:13.738538Z  WARN microrti::service: authorization refused session=8786a027278ad096 peer=127.0.0.1:62347 service="Connect" exception=Unauthorized details=wrong password
-```
-
-Other failed service calls do not appear at `info`; start the RTI with `--log-level debug` to see them,
-or read them in the event log with `microrti-cli events --kind service_exception`. When nobody reads the
-standard error, the RTI drops log lines instead of slowing down, and says how many at shutdown.
-[Configure the RTI](/docs/server/configure/#logging) has the details, including `RUST_LOG`.
+What `microrti` writes in its own log, line by line, has a page of its own:
+[logs and troubleshooting](/docs/server/logs-and-troubleshooting/).
 
 ## Next steps
 
 * [Configure the RTI](/docs/server/configure/): the listeners, timeouts, log level and `[admin]` table
   used above.
+* [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/): the server's own log, and what to
+  check when a federate cannot connect.
 * [The administration page](/docs/server/admin-page/): the same in your browser.
 * [TLS and authorisation](/docs/server/security/): tokens and HTTPS for the API, and a protected RTI.
 * [Operate MicroRTI with an AI agent](/docs/server/agents/): the same commands, driven by an agent.
