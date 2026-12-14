@@ -1,6 +1,7 @@
 # The MicroRTI site. Build: `hugo build`; preview: `hugo server`. See README.md.
 baseURL = 'https://microrti.org/'
-locale = 'en'
+# The language of the pages (<html lang>), British English like og:locale (layouts/_partials/opengraph.html).
+locale = 'en-GB'
 title = 'MicroRTI'
 theme = 'hugo-book'
 disableKinds = ['taxonomy', 'term', 'rss']
@@ -16,6 +17,8 @@ copyright = 'An independent open-source project, under the [Apache License 2.0](
   BookLogo = 'microrti.svg'
   BookSection = 'docs'
   BookToC = true
+  # The path of a documentation page above its title (the home page, layouts/landing.html, has none).
+  BookBreadcrumbs = true
   BookSearch = true
   BookPortableLinks = 'error'
   # The repository the documentation pages are taken from, and the tag or branch they were taken at.
@@ -24,6 +27,10 @@ copyright = 'An independent open-source project, under the [Apache License 2.0](
   upstreamRef = 'main'
 
 [menu]
+  [[menu.home]]
+    name = 'Get started'
+    pageRef = '/docs/start/'
+    weight = 5
   [[menu.home]]
     name = 'Documentation'
     pageRef = '/docs/'
@@ -40,6 +47,10 @@ copyright = 'An independent open-source project, under the [Apache License 2.0](
     name = 'PyPI'
     url = 'https://pypi.org/project/microrti/'
     weight = 40
+  [[menu.home]]
+    name = 'Releases'
+    url = 'https://github.com/microrti/microrti/releases'
+    weight = 50
   [[menu.after]]
     name = 'GitHub'
     url = 'https://github.com/microrti/microrti'

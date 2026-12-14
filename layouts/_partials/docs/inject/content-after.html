@@ -1,4 +1,30 @@
+{{- /*
+  Below a page taken from microrti/microrti (parameter `upstream`, content/docs/reference/_content.gotmpl):
+  pages of this site to read next, then the file the page comes from. A path that leads nowhere stops the
+  build.
+*/ -}}
 {{- with .Params.upstream }}
+{{- $next := dict
+  "README.md" (slice "/docs/start" "/docs/evaluate" "/docs/clients" "/docs/server")
+  "docs/ARCHITECTURE.md" (slice "/docs/clients/embedded" "/docs/server/configure" "/docs/evaluate/performance" "/docs/reference/compliance")
+  "docs/ADMIN-API.md" (slice "/docs/server/operate" "/docs/server/admin-page" "/docs/server/agents" "/docs/server/security")
+  "docs/COMPLIANCE.md" (slice "/docs/evaluate/status-and-limits" "/docs/evaluate/faq" "/docs/learn/why-hla-4")
+  "docs/CONTRIBUTING.md" (slice "/docs/reference/architecture" "/docs/reference/compliance" "/docs/evaluate/status-and-limits")
+-}}
+{{- with index $next . }}
+<nav class="mrti-next" aria-labelledby="mrti-next-title">
+  <h2 id="mrti-next-title">Next steps</h2>
+  <ul>
+  {{- range . }}
+    {{- with site.GetPage . }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    {{- else }}
+      {{- errorf "layouts/_partials/docs/inject/content-after.html: no page at %s" . }}
+    {{- end }}
+  {{- end }}
+  </ul>
+</nav>
+{{- end }}
 <p class="mrti-source">This page is
   <a href="{{ site.Params.upstreamRepo }}/blob/{{ site.Params.upstreamRef }}/{{ . }}"><code>{{ . }}</code></a>
   of <a href="{{ site.Params.upstreamRepo }}">microrti/microrti</a>, at <code>{{ site.Params.upstreamRef }}</code>.</p>

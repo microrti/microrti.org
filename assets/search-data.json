@@ -1,0 +1,22 @@
+{{- /*
+  The search index of the theme (themes/hugo-book/assets/search-data.json, compare after an update of the
+  theme), with the full title of each page instead of the short title of the menu, which goes in a field of
+  its own, `menu`, searched as well (i18n/en.yaml): "microrti-cli" is in the menu title of a page, not in
+  its full title.
+*/ -}}
+[
+{{- $pages := where .Site.Pages "Kind" "in" (slice "page" "section") -}}
+{{- $pages = where $pages "Params.bookSearchExclude" "!=" true -}}
+{{- $pages = where $pages "Content" "!=" "" -}}
+
+{{- range $index, $page := $pages -}}
+{{- if gt $index 0}},{{end}} {
+  "id": {{ $index | jsonify }},
+  "href": {{ $page.RelPermalink | jsonify }},
+  "title": {{ (or $page.Title (partial "docs/title" $page)) | jsonify }},
+  "menu": {{ (partial "docs/title" $page) | jsonify }},
+  "section": {{ (partial "docs/title" $page.Parent) | default $.Site.Title | jsonify }},
+  "content": {{ $page.Plain | htmlUnescape | jsonify }}
+}
+{{- end -}}
+]

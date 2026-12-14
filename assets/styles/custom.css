@@ -1,18 +1,19 @@
 /* The MicroRTI palette, the one of the first version of the site, over the theme's colours (the theme
-   declares them in a CSS layer, so these win). Links take the colour of the logo, lightened in dark mode
-   to stay readable on the dark background. */
+   declares them in a CSS layer, so these win). Links take the colour of the logo, a little darker in light
+   mode and lighter in dark mode, so that text in that colour keeps a contrast of at least 4.5:1 (WCAG AA)
+   on the page and on --gray-100: #00749a gives 5.2:1 and 4.7:1, #37b3da 7.4:1 and 6.5:1. */
 :root,
 :root[data-theme="light"],
 :root[data-theme="auto"] {
   --body-background: #fbfcfd;
   --body-font-color: #17232b;
-  --color-link: #007fa8;
-  --color-visited-link: #007fa8;
+  --color-link: #00749a;
+  --color-visited-link: #00749a;
   --gray-100: #eef3f6;
   --gray-200: #dbe3e8;
   --gray-500: #55656f;
-  --color-accent-note: #007fa8;
-  --mrti-toggle-bg: #007fa8;
+  --color-accent-note: #00749a;
+  --mrti-toggle-bg: #00749a;
   --mrti-toggle-fg: #ffffff;
 }
 
@@ -57,6 +58,24 @@
   font-size: var(--font-size-smaller);
 }
 
+/* Lines of prose no longer than about 100 characters, however wide the screen; tables, code and
+   screenshots keep the whole width. */
+.markdown > p:not(.mrti-screenshot),
+.markdown > ul,
+.markdown > ol,
+.markdown > dl,
+.markdown > blockquote,
+.markdown > h1,
+.markdown > h2,
+.markdown > h3,
+.markdown > h4,
+.markdown > h5,
+.markdown > h6,
+.mrti-next,
+.mrti-source {
+  max-width: 50rem;
+}
+
 .markdown table tr th,
 .markdown table tr td {
   padding: var(--space-8) 0.625rem;
@@ -71,6 +90,14 @@
 .book-layout-landing .book-article {
   max-width: var(--content-max-width);
   margin: 0 auto;
+}
+
+/* On a phone the page keeps the width of the screen. The theme centres the page with automatic margins,
+   which size it to its content, at least as wide as its widest code block or table: the text ran off the
+   right edge of the screen. Code blocks and tables now scroll on their own. */
+.book-layout-landing .book-page {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .mrti-hero {
@@ -95,13 +122,36 @@
 
 .markdown .mrti-hero p {
   margin: 0;
-  opacity: 0.75;
+  color: var(--gray-500);
 }
 
+/* Secondary text in a colour of its own rather than with opacity, which would also fade the links: 5.9:1
+   on the light background, 8.1:1 on the dark one. */
 .mrti-source {
   margin-top: 2rem;
   font-size: var(--font-size-smaller);
-  opacity: 0.75;
+  color: var(--gray-500);
+}
+
+/* "Next steps" under the pages taken from the main repository (layouts/_partials/docs/inject/content-after.html). */
+.mrti-next {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-200);
+}
+
+.mrti-next h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.mrti-next ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.mrti-next li {
+  margin: 0.25rem 0;
 }
 
 /* Documentation menu: the logo closer to the name (the theme spaces every link by 0.5em). */

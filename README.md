@@ -10,7 +10,9 @@ published on GitHub Pages.
   (`../microrti`, see the mounts in `hugo.toml`), and their relative links lead to the matching page or
   to the file on GitHub.
 - `static/`: files served as they are (logo, icons, `robots.txt`).
-- `layouts/`, `assets/styles/custom.css`: what this site changes in the theme.
+- `layouts/`, `assets/styles/custom.css`, `assets/search-data.json`, `i18n/en.yaml`: what this site changes
+  in the theme. `search-data.json` replaces the theme's search index (full titles, menu titles indexed) and
+  `i18n/en.yaml` sets the fuzziness of the search.
 - `assets/screenshots/`: the screenshots, each one in light and in dark; a page shows the one of the
   reader's theme with `{{< screenshot name="held-back" alt="..." >}}`.
 - `themes/hugo-book`: the theme, a git submodule pinned to a release tag.
@@ -41,7 +43,8 @@ whatever `../microrti` has checked out, and their links to GitHub point at `main
 
 To move to a new release of the theme: `git -C themes/hugo-book fetch --tags`, `git -C themes/hugo-book
 checkout vX.Y.Z`, then commit `themes/hugo-book`. `layouts/_markup/render-link.html` replaces the
-theme's own link hook; compare it with the theme's after an update.
+theme's own link hook, and `assets/search-data.json` its search index; compare them with the theme's
+after an update.
 
 The site content is under the Apache License, Version 2.0, like MicroRTI. The theme is under the MIT
 licence (`themes/hugo-book/LICENSE`).
