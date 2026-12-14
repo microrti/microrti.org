@@ -66,15 +66,14 @@ how a FOM is written). MicroRTI implements HLA 4 only; [Why HLA 4](/docs/learn/w
 what this edition changes and why. MicroRTI has not been certified; its
 [compliance matrix](/docs/reference/compliance/) lists every service and its state.
 
-## The pages of this section
+## Where to go next
 
-| Page | What it explains |
-| --- | --- |
-| [Why HLA 4](/docs/learn/why-hla-4/) | What HLA 4 adds to the earlier editions (the Federate Protocol, TLS and WebSocket, session resume, authorisation, new services, FOM modules that can grow) and why MicroRTI implements HLA 4 only. |
-| [The concepts of HLA, one by one](/docs/learn/concepts/) | Federation execution, federates, the RTI, callbacks, FOM modules, publish and subscribe, objects and interactions, ownership, regions, synchronization points, save and restore, the Management Object Model and the Federate Protocol, each with the services involved and where it lives in MicroRTI. |
-| [Logical time, explained](/docs/learn/time/) | Why simulated time needs coordinating, lookahead, timestamp order, the advance services, GALT, and a two-federate example run on MicroRTI. |
-| [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/) | Running a federation many times, as fast as possible and with the same results each run: when it is worth it, what has been published, what it asks of the RTI and what MicroRTI offers. |
-| [Glossary](/docs/learn/glossary/) | Short definitions of the HLA terms and of the names used by MicroRTI, from "advisory" to "user-supplied tag". |
+Read the pages of this section in the order of the menu. [The concepts of HLA, one by one](/docs/learn/concepts/)
+comes first, then [logical time](/docs/learn/time/). [Why HLA 4](/docs/learn/why-hla-4/) is for readers
+who already know HLA Evolved: newcomers can leave it for later.
+[Monte-Carlo runs](/docs/learn/monte-carlo/) shows what repeatable, fast runs are good for. The
+[glossary](/docs/learn/glossary/)
+defines every term, from "advisory" to "user-supplied tag".
 
 If you would rather try something first, [install the RTI](/docs/start/install/) and come back. Common
 questions about versions, platforms and licences are answered in [questions and answers](/docs/evaluate/faq/).

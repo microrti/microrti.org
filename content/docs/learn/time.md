@@ -1,7 +1,7 @@
 ---
 title: "Logical time, explained"
 seoTitle: "HLA time management: lookahead, GALT, time advance | MicroRTI"
-weight: 20
+weight: 10
 description: "HLA time management in plain words: regulating and constrained federates, lookahead, timestamp order, time advance, GALT, and a two-federate run on MicroRTI."
 ---
 
@@ -57,9 +57,11 @@ granted any time before 11 without waiting for it.
 
 The larger the lookahead, the more the federates can work in parallel. A good lookahead comes from the
 model itself: a sensor report takes at least one second to produce, an order takes at least two time
-steps to execute. Zero is allowed: the federate may then send at its own current time, and the
-"available" advance services below (8.9, 8.11) are made for that case. Modify Lookahead (8.20) and Query
-Lookahead (8.21) change and read it.
+steps to execute. Zero is allowed, with one more rule (8.1.5 and Table 1 of 8.1.2). After a grant that
+answers Time Advance Request or Next Message Request, a federate with zero lookahead may only send
+strictly after its logical time. After a grant that answers one of the "available" variants below (8.9,
+8.11), it may send at its logical time itself. Modify Lookahead (8.20) and Query Lookahead (8.21) change
+and read the lookahead.
 
 MicroRTI refuses a timestamp below the promise with `InvalidLogicalTime`, and the message says what the
 limit is:
@@ -89,9 +91,9 @@ constrained federate gets them only while it is asking to advance, unless it cal
 Delivery (8.15). A sender can withdraw a TSO message with Retract (8.22), using the retraction handle
 that its send returned.
 
-The standard says nothing about the order of TSO messages that carry the same timestamp (8.1.4). MicroRTI
-delivers them in the order in which they reached it, with a Remove Object Instance after the other
-messages of its timestamp.
+The standard leaves the order of TSO messages that carry the same timestamp undefined (8.1.4): a federate
+must not rely on it. MicroRTI delivers them in the order in which they reached it, with a Remove Object
+Instance after the other messages of its timestamp.
 
 A timestamped callback says which order applied. In the Rust client, for example,
 `Callback::ReceiveInteractionWithTime` has the fields `time`, `sent_order_type` and `received_order_type`.
@@ -99,8 +101,9 @@ A timestamped callback says which order applied. In the Rust client, for example
 ## Asking to advance
 
 A federate's logical time moves only when it asks and the RTI grants. Between the request and the grant
-the federate is in the Time Advancing state; the grant arrives as Time Advance Grant † (8.14), or Flush
-Queue Grant † (8.13) for a flush.
+the federate is in the Time Advancing state (8.1.2); the grant arrives as Time Advance Grant † (8.14),
+or Flush Queue Grant † (8.13) for a flush. The table mentions GALT, the bound on a federate's advance,
+which the [next section](#galt-and-lits-in-plain-words) explains.
 
 | Service | Use it when | Granted |
 | --- | --- | --- |
@@ -108,12 +111,14 @@ Queue Grant † (8.13) for a flush.
 | Time Advance Request Available (8.9) | the same, with zero lookahead | at t, once nothing stamped earlier than t can arrive; more messages stamped exactly t may follow the grant |
 | Next Message Request (8.10) | your federate jumps from event to event | at the timestamp of the next TSO message, with every message of that timestamp, if it comes before t; otherwise at t |
 | Next Message Request Available (8.11) | the same, with zero lookahead | as Next Message Request, with more messages at the granted time allowed to follow |
-| Flush Queue Request (8.12) | you want everything queued, now | at once, with every message of the queue whatever its timestamp; the advance goes to t or as far as GALT allows, whichever is earlier |
+| Flush Queue Request (8.12) | you want everything queued, now | without waiting for the other federates, with every message of the queue whatever its timestamp; the grant is the smallest of t, GALT and the earliest timestamp delivered, and Flush Queue Grant also gives an optimistic time, the one it would have granted without the GALT bound (8.13) |
 
 ## GALT and LITS in plain words
 
-**GALT** (greatest available logical time) is, for a time-constrained federate, the time up to which the
-RTI can promise that no more TSO messages will arrive. The RTI works it out from the other regulating
+**GALT** (greatest available logical time) is the time up to which the RTI can promise a federate that
+no more TSO messages will arrive. Every joined federate has one, but the RTI holds back only a
+time-constrained federate with it; for the others it is the bound they would meet if they became
+constrained (8.1.6). The RTI works it out from the other regulating
 federates. For each of them, its logical time (or the time it asked to advance to) plus its lookahead
 gives the earliest timestamp it could still send, and GALT is the smallest of those. A Time Advance
 Request to t is granted when t is below GALT. A federate waiting in Next Message Request makes the
@@ -182,6 +187,24 @@ asked both federates for their GALT (Query GALT).
 | 7 | bob: Time Advance Request 3 | | Time Advance Grant at 3 | 4, 5 |
 | 8 | bob: Time Advance Request 10 | "see you at 5" stamped 5, then Time Advance Grant at 5 | | 11, 6 |
 | 9 | alice: Time Advance Request 10 | Time Advance Grant at 10 | Time Advance Grant at 10 | 11, 11 |
+
+Steps 2 to 4 as a sequence: the message stamped 1 waits in the RTI until bob asks to advance to 1, and
+both grants come only once neither federate can still send anything stamped 1.
+
+```mermaid
+sequenceDiagram
+    participant alice
+    participant RTI
+    participant bob
+    alice->>RTI: Send Interaction "hello", stamped 1
+    Note over RTI: queued for bob, in his future
+    alice->>RTI: Time Advance Request 1
+    Note over alice: Time Advancing state
+    bob->>RTI: Time Advance Request 1
+    RTI-->>bob: Receive Interaction † "hello", stamped 1
+    RTI-->>alice: Time Advance Grant † at 1
+    RTI-->>bob: Time Advance Grant † at 1
+```
 
 Step by step:
 

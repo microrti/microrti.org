@@ -1,7 +1,7 @@
 ---
 title: "The concepts of HLA, one by one"
 seoTitle: "HLA concepts: federate, federation, RTI, FOM | MicroRTI"
-weight: 10
+weight: 5
 description: "Each concept of HLA in plain words, on one chat example: federation, federate, RTI, callbacks, FOM modules, objects, interactions, ownership, DDM, MOM."
 ---
 
@@ -10,7 +10,8 @@ description: "Each concept of HLA in plain words, on one chat example: federatio
 This page goes through the concepts of HLA 4 (IEEE 1516-2025) in the order you meet them when you write a
 federate. Each section says what the concept is and why you would use it, names the services of
 IEEE 1516.1-2025 involved (with their clause numbers), and points to where MicroRTI implements it. The
-services marked † are callbacks: the RTI invokes them on the federate.
+services marked † are callbacks: the RTI invokes them on the federate. Terms in bold are defined where
+they first appear, and all of them are in the [glossary](/docs/learn/glossary/).
 
 ## The running example
 
@@ -42,7 +43,9 @@ The three lines in the middle are callbacks from the RTI; the sections below say
 ## Federation execution
 
 A federation execution is one running federation, known by a name that is unique on its RTI. The first
-federate creates it and gives the FOM modules (and, if it wants, the logical time representation).
+federate creates it and gives the FOM modules and, if it wants, the **logical time representation**: the
+type of every logical time value in that execution, such as a 64-bit floating-point number
+([the two time representations](/docs/learn/time/#the-two-time-representations)).
 Federates join it, work, and resign; when nobody is left, a federate destroys it. One RTI can run any
 number of federation executions side by side, and nothing passes from one to another: two test runs on
 the same RTI under different names do not see each other.
@@ -52,39 +55,42 @@ federates are joined, and List Federation Executions (4.7), answered by Report F
 (4.8).
 
 In MicroRTI, the chat creates `Chat` when it does not exist, and its last participant destroys it, hence
-"the room is closed" above. `microrti-cli federations list` prints the federation executions of an RTI
-with their time representation, read from the server's administration API:
-
-```text
-NAME  TIME            FEDERATES  CREATED_AT
-Chat  HLAfloat64Time  1          2026-12-09T23:41:33.278Z
-```
-
-The handlers are in
+"the room is closed" above. `microrti-cli` lists the federation executions of a running server with their
+time representation ([federations list](/docs/server/operate/#list-the-federation-executions-federations-list)). The handlers are in
 [`crates/microrti-engine/src/services/federation.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti-engine/src/services/federation.rs).
 
 ## Federate
 
 A federate is one member of a federation execution, usually a program of its own: a simulator, a
-recorder, a bridge to real equipment, a monitoring tool. It connects to the RTI (Connect, 4.2), joins a
-federation execution under a name that must be unique there and a federate type of its choice (Join
-Federation Execution, 4.11), and at the end resigns (Resign Federation Execution, 4.12) and disconnects
-(Disconnect, 4.3). When it resigns it says what happens to the object instances it still owns: deleted,
-released for others to take over, both, or nothing.
+recorder, a bridge to real equipment, a monitoring tool. The standard is more precise (IEEE 1516-2025,
+3.1): the program is a **federate application**, and each time it joins a federation execution it
+becomes a new **joined federate**. These pages say "federate" for both when the difference does not
+matter.
+
+A federate connects to the RTI (Connect, 4.2), joins a federation execution under a name that must be
+unique there and a **federate type** of its choice, a free label such as `chat` (Join Federation
+Execution, 4.11). At the end it resigns (Resign Federation Execution, 4.12) and disconnects (Disconnect,
+4.3). When it resigns it gives a **resign action** for what it still holds. Its object instances can be
+deleted, or **divested**: their attributes are released without an owner, for another federate to take
+over (see [ownership](#ownership)). Its pending requests to acquire attributes can be cancelled. Any
+combination of these is allowed, or nothing.
 
 A federate that vanishes without resigning, because its process crashed or its network went away, is
-lost. The RTI then resigns it with the automatic resign directive of the FOM (4.1.6). `Chat.xml` sets it to
-`CancelThenDeleteThenDivest`, so a crashed participant's object is deleted and the others see
-`* alice left`.
+**lost**. The RTI then resigns it on its behalf (4.1.6) with the **automatic resign directive**, a switch
+that holds the resign action to use in that case. `Chat.xml` sets it to `CancelThenDeleteThenDivest`,
+which is also the standard's default (IEEE 1516.2-2025, 4.13.3): pending acquisitions are cancelled,
+then the participant's object is deleted, so the others see `* alice left`.
 
-In MicroRTI, a session whose connection breaks, or that stays silent for `rti_timeout_heart` seconds
-(180 by default), becomes inactive. The federate can reconnect and resume it as if nothing had happened.
-If it has not done so after `rti_timeout_purge` seconds (600 by default), it is lost; until then the
-others still see it in the room.
+Over the Federate Protocol, a federate's link to the RTI is a **session**, which can outlive a broken
+connection ([the Federate Protocol](#the-federate-protocol)). In MicroRTI, a federate whose connection
+breaks can reconnect and resume its session as if nothing had happened; it is lost only if it does not
+come back in time. The others still see it in the room until then. The two timeouts are set in the
+server's configuration ([Federate Protocol timeouts](/docs/server/configure/#federate-protocol-timeouts)).
 
-One process may hold several federates: `restaurant demo` runs a waiter and a guest in the same program.
-`microrti-cli federates list Chat` lists who is joined, with the federate handle the RTI gave each one
-and the federate type:
+When a federate joins, the RTI gives it a **federate handle**, a short value that identifies it in
+service calls and callbacks. One process may hold several federates: `restaurant demo` runs a waiter and
+a guest in the same program. `microrti-cli federates list Chat` lists who is joined, with the federate
+handle and the federate type of each:
 
 ```text
 HANDLE  NAME  TYPE  HOST       SESSION           REGULATING  CONSTRAINED  JOINED_AT
@@ -92,8 +98,7 @@ HANDLE  NAME  TYPE  HOST       SESSION           REGULATING  CONSTRAINED  JOINED
 ```
 
 A federate that joins without a name gets one from MicroRTI: `HLAfederate-` followed by its federate
-handle. The server's log uses the name too, with the federate type:
-`federate joined ... federation=Chat federate=bob federate_type=chat`.
+handle.
 
 ## The RTI
 
@@ -165,8 +170,10 @@ of IEEE 1516.2-2025, the Object Model Template.
 A FOM is usually split into modules: a base module that every federate uses, plus modules for one domain
 or one federate. The federate that creates the federation execution gives a list of modules, and a
 federate that joins may add more. The RTI merges them into the current FOM of the federation execution,
-which the standard calls the FDD, FOM Document Data (4.1.4). Modules must agree where they overlap, or the
-RTI refuses them with `InconsistentFOM`.
+The **current FOM** of a federation execution is the union of its modules and of the MIM (see below).
+From it the RTI extracts the data it works with, the **FDD** (FOM Document Data, 4.1.4): class trees,
+attributes and parameters with their transportation and order, dimensions, switches and a few more
+tables. Modules must agree where they overlap, or the RTI refuses them with `InconsistentFOM`.
 
 The **MIM** (MOM and Initialization Module, Annex G of 1516.1) is a module the RTI loads before all others.
 It defines the roots `HLAobjectRoot` and `HLAinteractionRoot`, the classes of the Management Object Model,
@@ -219,9 +226,10 @@ class and attribute, an interaction only to those that subscribed to its class.
 
 Services: Publish Object Class Attributes (5.2), Publish Interaction Class (5.4), Subscribe Object Class
 Attributes (5.8) and Subscribe Interaction Class (5.10), with their Unpublish and Unsubscribe
-counterparts (5.3, 5.5, 5.9, 5.11). HLA 4 adds directed interactions, addressed to one object instance
-and received by the federates that own attributes of it (or that subscribed to them universally), with
-their own publish and subscribe services (5.6, 5.7, 5.12, 5.13) and Send Directed Interaction (6.14).
+counterparts (5.3, 5.5, 5.9, 5.11). HLA 4 adds directed interactions, addressed to one object instance,
+with their own publish and subscribe services (5.6, 5.7, 5.12, 5.13) and Send Directed Interaction
+(6.14). A federate receives one if it owns an attribute of that instance, or if it subscribed universally
+and knows the instance (5.12, 6.1.8).
 
 The RTI can also tell a publisher whether anybody listens, so that it stays quiet otherwise: Start
 Registration For Object Class † and Stop Registration For Object Class † (5.14, 5.15), Turn Interactions
@@ -244,6 +252,24 @@ Object management is the traffic itself. This is what one federate calls, and wh
 | Send Interaction (6.12) | Receive Interaction † (6.13) |
 | Delete Object Instance (6.16) | Remove Object Instance † (6.17) |
 | Request Attribute Value Update (6.21) | the owner receives Provide Attribute Value Update † (6.22) and answers with an update |
+
+The same exchange in the chat room, as a sequence: alice calls the RTI, and the RTI calls bob back. alice
+and bob never talk to each other directly.
+
+```mermaid
+sequenceDiagram
+    participant alice
+    participant RTI
+    participant bob
+    alice->>RTI: Register Object Instance (6.8), class Participant
+    RTI-->>bob: Discover Object Instance † (6.9)
+    alice->>RTI: Update Attribute Values (6.10), Name = "alice"
+    RTI-->>bob: Reflect Attribute Values † (6.11)
+    alice->>RTI: Send Interaction (6.12), Communication
+    RTI-->>bob: Receive Interaction † (6.13)
+    alice->>RTI: Delete Object Instance (6.16)
+    RTI-->>bob: Remove Object Instance † (6.17)
+```
 
 In bob's terminal at the top of this page, `* alice joined` is Discover Object Instance, `<alice> hello bob`
 is Receive Interaction and `* alice left` is Remove Object Instance. An instance can be registered under a
@@ -303,8 +329,9 @@ moves one attribute from federate A to B and back, and MicroRTI keeps the negoti
 Without time management, the RTI delivers everything as soon as it can, in the order it arrives: receive
 order. The chat works like that. With time management, messages carry a timestamp in logical time,
 federates advance their logical time only when the RTI grants it, and the RTI makes sure a
-time-constrained federate never receives a message from its own past. A federate that sends timestamped
-messages is time-regulating; one that receives them in timestamp order is time-constrained.
+time-constrained federate never receives a message from its own past. A federate must be
+time-regulating to send timestamp-order messages, and time-constrained to receive them in timestamp
+order.
 
 Services: Enable Time Regulation (8.2), Enable Time Constrained (8.5), Time Advance Request (8.8), Next
 Message Request (8.10), Time Advance Grant † (8.14), and the variants of update, send and delete that take
@@ -432,6 +459,7 @@ the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
 ## Next steps
 
 * [Logical time, explained](/docs/learn/time/), with a worked example
+* [Why HLA 4](/docs/learn/why-hla-4/), if you know HLA Evolved and want what the 2025 edition changes
 * [Your first federate in Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/)
 * [Watch and operate a federation](/docs/server/operate/) with `microrti-cli` and the administration API
 * [Glossary](/docs/learn/glossary/)

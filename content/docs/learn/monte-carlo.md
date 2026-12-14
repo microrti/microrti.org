@@ -79,8 +79,10 @@ can have its own, started and stopped by whatever drives the campaign. When all 
 are in Rust or Python, the RTI can run inside their process instead
 ([an RTI inside your process](/docs/clients/embedded/)).
 
-Runs can go in parallel. On the same machine, runs of 4 federates and 10 000 steps each, where every
-federate sends one timestamped interaction per step, were started one at a time, then 8 at a time:
+Runs can go in parallel. This was measured on the same machine and with the same versions as
+[Speed and footprint](/docs/evaluate/performance/#test-conditions) (MicroRTI 0.5.0), but the figures
+below are not on that page. Each run is a federation of 4 federates over 10 000 steps, where every
+federate sends one timestamped interaction per step. Runs were started one at a time, then 8 at a time:
 
 | How the runs are started | Computation per federate and step | Runs per hour, one at a time | Runs per hour, 8 at a time |
 | --- | --- | --- | --- |
@@ -91,8 +93,10 @@ federate sends one timestamped interaction per step, were started one at a time,
 | One server per run | 0.5 ms | 305 | 603 |
 | The RTI inside the process of each run | 0.5 ms | 528 | 880 |
 
-Every run passed the synchronisation checks. The figures count whole runs, from the start of the
-servers to the end of the last run, connections and joins included, and are medians of three passes.
+Each pass started the runs together and timed them from the start of the servers to the end of the
+last run, connections and joins included. Runs per hour is the number of runs times 3 600, divided by
+that time in seconds. The table gives the median of three passes, to three significant figures. In every run, every federate
+passed the per-step checks described in [Speed and footprint](/docs/evaluate/performance/#logical-time).
 With 8 runs at a time, 32 federates and their RTIs share the 8 cores: the gain over one run at a time
 comes from filling the cores, and the machine is the limit, since one server for all the runs does
 almost as well as one server per run. Runs are independent of each other, so more machines can take more
@@ -101,7 +105,7 @@ of them; that was not measured here.
 The services a campaign controller needs are there. Synchronization points start each run together
 ([synchronization points](/docs/learn/concepts/#synchronization-points)), interactions hand out
 parameters and seeds, and federation save and restore go back to a saved state, for example the end of a
-common initialisation, instead of starting every run from the beginning
+common start-up phase, instead of starting every run from the beginning
 ([save and restore](/docs/learn/concepts/#save-and-restore)). MicroRTI implements all of these services;
 with save and restore, each federate saves and restores its own state.
 
