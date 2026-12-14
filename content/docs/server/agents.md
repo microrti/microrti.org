@@ -11,7 +11,7 @@ description: "Example prompts for an AI agent that checks a MicroRTI HLA 4 serve
 An AI agent that can run shell commands can use `microrti-cli` to inspect a running HLA RTI and its
 federations. [Install `microrti-cli`](/docs/start/install/) in the agent's environment and give it the
 URL of the server's [administration API](/docs/reference/admin-api/). The prompts below use the `Chat` federation execution from the
-[five-minute tour](/docs/start/#see-it-work-in-five-minutes). They assume the agent runs on the same
+[five-minute tour](/docs/start/tour/). They assume the agent runs on the same
 machine as the RTI, started with `--admin-listen 127.0.0.1:15170`, which is the address `microrti-cli`
 uses by default. `microrti-cli` is not a federate: whatever the agent reads, it cannot slow the
 federation down.

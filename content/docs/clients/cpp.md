@@ -8,9 +8,9 @@ description: "Build the open-source FedProClient C++ library and write an HLA 4 
 
 # C++ client
 
-The C++ client for HLA 4 federates on MicroRTI is the C++ half of the open-source
-[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
-that MicroRTI did not write. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
+The C++ half of the open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient)
+(Apache License 2.0), a library that MicroRTI did not write, is the C++ client for HLA 4 federates on
+MicroRTI. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
 `rti1516_2025`, on top of the Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
 CMake and runs it against a local `microrti`.
 
@@ -97,11 +97,16 @@ set(FEDPRO_CPP "" CACHE PATH "The cpp directory of a FedProClient checkout")
 find_package(Protobuf 3.21.0...<3.22.0 CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
-# What the library's source list expects from the top-level CMakeLists.txt of FedProClient.
+# What the library's source list expects from FedProClient's own build: the include paths come from its
+# top-level CMakeLists.txt, the FEDPRO_CXX_FLAGS_* from its toolchain files.
 set(HLA_1516_2010_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2010")
 set(HLA_1516_2025_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2025")
 set(FEDPRO_CXX_FLAGS_EVOLVED -Wno-deprecated-declarations)
 set(FEDPRO_CXX_FLAGS_HLA4 "")
+# GCC 13 and later: some files of the library use <cstdint> types without including it.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+   set(FEDPRO_CXX_FLAGS_HLA4 "SHELL:-include cstdint")
+endif ()
 add_subdirectory("${FEDPRO_CPP}/src" fedpro EXCLUDE_FROM_ALL)
 
 add_executable(hello hello.cpp)
@@ -226,8 +231,10 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --parallel
 ```
 
-On the Mac this was tested on, protobuf and then the client with the federate took about 20 seconds
-each.
+On the Mac this was tested on, protobuf and then the client with the federate took under a minute
+each. With GCC 13 or later, the `if` block of `CMakeLists.txt` is needed: it gives every file of the
+library `<cstdint>`. The repository's harness has the same block and is built with GCC every week on
+Ubuntu 24.04; the federate of this page was built with Apple clang only.
 
 Start an RTI in a terminal of its own:
 

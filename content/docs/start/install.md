@@ -1,7 +1,7 @@
 ---
 title: "Install and run the RTI"
 seoTitle: "Install an HLA 4 RTI on Linux, macOS or Windows | MicroRTI"
-weight: 20
+weight: 10
 description: "Install the MicroRTI server and microrti-cli on macOS, Windows or Linux, then start the HLA 4 RTI and check it with its administration API."
 ---
 
@@ -58,18 +58,42 @@ Use the musl archive on Alpine Linux or when you need a Linux binary that does n
 system's shared libraries.
 
 Download the archive and the file with the same name ending in `.sha256`. On Apple Silicon, verify and
-extract the server archive with these commands.
+extract the server archive, then go into the directory it creates:
 
 ```sh
 shasum -a 256 -c microrti-aarch64-apple-darwin.tar.gz.sha256
 tar -xzf microrti-aarch64-apple-darwin.tar.gz
+cd microrti-aarch64-apple-darwin
 ```
 
-On Linux, use `sha256sum -c` with the checksum file. On Windows, run
-`Get-FileHash -Algorithm SHA256` with the ZIP file, compare the hash with the one in its `.sha256` file,
-then extract the ZIP. From the extracted directory, start the server with `./microrti` on macOS and
-Linux or `.\microrti.exe` in PowerShell. You can also copy the executable to a directory on your
-`PATH`. The server archive includes `microrti.example.toml` with the settings and their defaults.
+```text
+microrti-aarch64-apple-darwin.tar.gz: OK
+shasum: WARNING: 1 line is improperly formatted
+```
+
+The warning comes from the empty last line of the `.sha256` file and is harmless: what counts is `OK`.
+On Linux, use `sha256sum -c` with the checksum file.
+
+On Windows, run `Get-FileHash -Algorithm SHA256` with the ZIP file, compare the hash with the one in its
+`.sha256` file, then extract the ZIP. The ZIP has no directory of its own: its files land where you
+extract it.
+
+From the extracted directory, start the server with `./microrti` on macOS and Linux or `.\microrti.exe`
+in PowerShell. You can also copy the executable to a directory on your `PATH`. The server archive
+includes `microrti.example.toml` with the settings and their defaults.
+
+> [!WARNING]
+> On macOS, an archive downloaded with a web browser is marked as coming from the internet, and so is
+> everything extracted from it. The binaries are not notarised by Apple, so macOS refuses to run them.
+> Remove the mark from each executable before the first run:
+>
+> ```sh
+> xattr -d com.apple.quarantine microrti
+> xattr -d com.apple.quarantine microrti-cli    # in the directory of the microrti-cli archive
+> ```
+>
+> The installers above and an archive downloaded with `curl` do not get the mark, so they need no such
+> step.
 
 ## Install with Cargo
 
@@ -79,7 +103,8 @@ Cargo builds both programs from crates.io with Rust 1.88 or later.
 cargo install --locked microrti microrti-cli
 ```
 
-For the example federates `chat` and `restaurant`, run `cargo install --locked microrti-examples`.
+For the example federates `chat` and `restaurant`, which [the five-minute tour](/docs/start/tour/) uses,
+run `cargo install --locked microrti-examples`.
 
 ## Build from a clone
 
@@ -94,8 +119,7 @@ cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples 
 ```
 
 Look in `target/release` for `microrti`, `microrti-cli`, `chat` and `restaurant`. On Windows, the
-executables end in `.exe`. The [five-minute tour](/docs/start/#see-it-work-in-five-minutes) uses a debug
-build, which is quicker to compile.
+executables end in `.exe`. A debug build, without `--release`, compiles faster and runs slower.
 
 ## Start the RTI
 
@@ -165,8 +189,9 @@ At the default level, `info`, the log records listeners, sessions opened and clo
 executions created and destroyed, federates joining and resigning, and failed TLS handshakes (the same
 failure from the same address once a minute); a service refused for lack of the right password is a
 warning. `--log-level debug` adds every service call that raises an exception. The file named on the second
-line holds the token of the administration API, and `microrti-cli` finds it by itself. The next two lines
-describe defaults you may want to change.
+line holds the token of the administration API, and `microrti-cli` finds it by itself. The log gives its
+full path, such as `/Users/you/.microrti/tokens/...`; this page writes `~` for the home directory. The
+next two lines describe defaults you may want to change.
 
 The first is about FOM modules. The MicroRTI clients send the content of a module, but a federate may
 instead name it by a `file:`, `http:` or `https:` URL, and by default the RTI then reads it: any file its
@@ -215,7 +240,8 @@ microrti-cli health && echo the RTI is up
 ```
 
 `microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
-federation executions; on a fresh RTI it prints `no federation executions`. `server info` shows the
+federation executions. On a fresh RTI it prints `no federation executions` on the standard error, so a
+script that reads the standard output gets nothing, and the exit status is 0. `server info` shows the
 version, the listeners and the counts of sessions and federates. `page` opens the
 [administration page](/docs/server/admin-page/) of the RTI in your browser.
 [Watch and operate a federation](/docs/server/operate/) covers the other commands.
@@ -252,54 +278,8 @@ the `listening on` lines tell you that the listeners are open.
 The settings of the RTI (its RTI initialization data, or RID) can come from a TOML file given with
 `--config FILE` or the environment variable `MICRORTI_CONFIG`. Command line options take precedence over
 the file. `microrti check-config` validates the settings and prints the effective ones without starting
-anything. With no file, it shows the defaults:
-
-```sh
-microrti check-config
-```
-
-```text
-# defaults and options: the settings are valid. Effective settings:
-name = "microrti"
-log_level = "info"
-tick_period_ms = 100
-service_report_directory = "microrti-service-reports"
-# no save_directory: federation saves are kept in memory, lost when the RTI stops
-fom_urls = "all"
-# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
-fom_url_timeout = 30
-# no fom_url_root_certificates: https servers are verified against the trust store of the system
-websocket_allowed_origins = []
-max_message_size = 67108864
-rti_timeout_heart = 180
-rti_timeout_purge = 600
-# no TLS certificate
-
-[[listener]]
-transport = "tcp"
-address = "0.0.0.0:15164"
-
-[authorization]
-enabled = false
-authorizer = "HLAauthorizer"
-# no password
-
-[admin]
-# no listen: the administration API is off
-# no reader token
-# no admin token
-allowed_origins = []
-last_values = 100000
-event_log_capacity = 10000
-# no event_log_directory: the events are kept in memory only
-event_log_files_to_keep = 10
-event_log_max_file_size_mb = 100
-trace_directory = "traces"
-page = true
-```
-
-Give it a file to check, here a `microrti.toml` that keeps the RTI on the loopback interface and
-shortens one timeout:
+anything; with no file, it shows the defaults. Here a `microrti.toml` keeps the RTI on the loopback
+interface and shortens one timeout:
 
 ```toml
 log_level = "info"
@@ -313,44 +293,18 @@ address = "127.0.0.1:15164"
 microrti check-config microrti.toml
 ```
 
+The output starts like this, and goes on with every other setting and its value:
+
 ```text
 # microrti.toml: the settings are valid. Effective settings:
 name = "microrti"
 log_level = "info"
-tick_period_ms = 100
-service_report_directory = "microrti-service-reports"
-# no save_directory: federation saves are kept in memory, lost when the RTI stops
-fom_urls = "all"
-# FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
-fom_url_timeout = 30
-# no fom_url_root_certificates: https servers are verified against the trust store of the system
-websocket_allowed_origins = []
-max_message_size = 67108864
-rti_timeout_heart = 180
+...
 rti_timeout_purge = 120
-# no TLS certificate
-
+...
 [[listener]]
 transport = "tcp"
 address = "127.0.0.1:15164"
-
-[authorization]
-enabled = false
-authorizer = "HLAauthorizer"
-# no password
-
-[admin]
-# no listen: the administration API is off
-# no reader token
-# no admin token
-allowed_origins = []
-last_values = 100000
-event_log_capacity = 10000
-# no event_log_directory: the events are kept in memory only
-event_log_files_to_keep = 10
-event_log_max_file_size_mb = 100
-trace_directory = "traces"
-page = true
 ```
 
 A key the RTI does not know is an error, so a misspelt setting does not go unnoticed. The same message
@@ -360,123 +314,9 @@ stops `microrti --config` before it opens any port, with exit status 2:
 microrti: invalid setting `log_levle`: unknown setting (known: admin, authorization, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, name, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed, websocket_allowed_origins)
 ```
 
-## All the options
-
-This is `microrti --help` of version 0.7.0:
-
-```text
-microrti: an HLA 4 Run-Time Infrastructure (IEEE Std 1516.1-2025).
-
-Hosts one RTI and serves federates over the standard HLA Federate Protocol: plain TCP, TLS 1.3,
-WebSocket and secure WebSocket. Without any option it listens for TCP on 0.0.0.0:15164.
-
-The settings come from a RID file in TOML (see microrti.example.toml for every key) and from the
-options below, which take precedence over the file. The log goes to the standard error stream; when
-nobody reads that stream, log lines are dropped rather than the federates kept waiting, and their number
-is logged at shutdown (unless the stream is still blocked then: the RTI does not wait for it). The
-addresses the RTI listens on are also printed to the standard output, one `listening on <address>` line
-per listener. Ctrl-C or SIGTERM stops the RTI in an orderly way.
-
-Usage: microrti [OPTIONS] [COMMAND]
-
-Commands:
-  run           Start the RTI (the default when no command is given)
-  check-config  Validate a RID and print the effective settings, without starting anything
-  help          Print this message or the help of the given subcommand(s)
-
-Options:
-  -c, --config <FILE>
-          RID file (TOML); without it the defaults apply
-          
-          [env: MICRORTI_CONFIG=]
-
-  -l, --listen <[TRANSPORT://]IP[:PORT]>
-          Listen on this address instead of the listeners of the RID; may be given several times. TRANSPORT is tcp (default), tls, ws or wss; a missing port is the standard port of the transport (15164, 15165, 80, 443); port 0 lets the system choose
-
-      --websocket-allowed-origin <ORIGIN>
-          Allow web pages of this origin (scheme://host[:port], as a browser sends it in Origin) to connect to the ws and wss listeners; may be given several times. A WebSocket handshake from another origin is refused; one without Origin (not a browser) is accepted [default: none]
-
-      --tls-cert <FILE>
-          PEM file with the certificate chain of the tls and wss listeners (leaf certificate first)
-
-      --tls-key <FILE>
-          PEM file with the private key of the certificate
-
-      --tls-self-signed
-          Generate a self-signed certificate at start: encryption without authentication of the RTI
-
-      --rti-timeout-heart <SECONDS>
-          RTI_TIMEOUT_HEART: a session whose federate was silent for this long becomes inactive and may be resumed [default: 180]
-
-      --rti-timeout-purge <SECONDS>
-          RTI_TIMEOUT_PURGE: a session inactive for this long is purged and its federate lost [default: 600]
-
-      --max-message-size <BYTES>
-          Largest message accepted from a federate [default: 67108864]
-
-      --tick-period-ms <MILLISECONDS>
-          Period of the RTI's wall-clock driven work [default: 100]
-
-      --save-directory <DIRECTORY>
-          Write federation saves to files in this directory, created if missing, and restore them from there, also after a restart of the RTI; without it they are kept in memory and lost when the RTI stops
-
-      --fom-urls <all|none>
-          Which FOM modules and MIMs that federates name by URL the RTI reads: all (every file:, http: and https: URL, wherever it leads; the proxy settings of the environment are not followed) or none (federates send their content). Restrict it when federates outside a trusted network can reach the RTI [default: all]
-
-      --fom-url-directory <DIRECTORY>
-          Read the FOM modules and MIMs that federates name by file: URL from this directory only (a relative URL is relative to it; nothing outside it is read, also through .. or a symbolic link); http: and https: URLs are then refused
-
-      --fom-url-timeout <SECONDS>
-          Longest time the FOM modules one call names by URL may take, all of them together: the wait for a reader, the files, the connections and the downloads; at most 3600 [default: 30]
-
-      --fom-url-root-certificates <FILE>
-          PEM file of the certificates that https: servers of FOM modules are verified against, instead of the trust store of the system
-
-      --authorization <true|false>
-          Require authorization (the HLAauthorizer with a global password) or switch it off
-          
-          [possible values: true, false]
-
-      --password-env <VARIABLE>
-          Take the password from this environment variable
-
-      --password-file <FILE>
-          Take the password from this file (the line end at its end is not part of the password)
-
-      --log-level <LEVEL>
-          error, warn, info, debug or trace [default: info]; RUST_LOG, when set, selects per module
-
-      --admin-listen <[http|https://]IP[:PORT]>
-          Serve the HTTP administration API on this address: http://IP[:PORT], https://IP[:PORT] (with the certificate of the tls and wss listeners) or a bare IP[:PORT]; the default port is 15170. Without a token option it must be a loopback address: the RTI then generates an admin token at each start, in a file that only its user can read and whose path is in the log (microrti-cli finds it by itself). The file is in .microrti/tokens in the home directory (microrti\tokens in the local application data on Windows), or in the directory that the environment variable MICRORTI_TOKEN_DIRECTORY names [default: off]
-
-      --admin-token-file <FILE>
-          Take the token of the role admin of the administration API from this file
-
-      --admin-reader-token-file <FILE>
-          Take the token of the role reader (read-only) of the administration API from this file
-
-  -h, --help
-          Print help (see a summary with '-h')
-
-  -V, --version
-          Print version
-
-Examples:
-  microrti                                   TCP on 0.0.0.0:15164, no authorization
-  microrti --config /etc/microrti.toml       settings from a RID file
-  microrti -l tcp://127.0.0.1:0              loopback only, port chosen by the system
-  microrti -l tcp://0.0.0.0:15164 -l tls://0.0.0.0:15165 --tls-cert chain.pem --tls-key key.pem
-  microrti -l wss://[::]:8443 --tls-self-signed
-  microrti --authorization true --password-env RTI_PASSWORD
-  microrti --save-directory saves            federation saves kept in files, across restarts
-  microrti --fom-urls none                   no FOM module named by URL is read: federates send the content
-  microrti --fom-url-directory /srv/foms     FOM modules named by file: URL read from this directory only
-  microrti --admin-listen 127.0.0.1:15170    the HTTP administration API on the loopback interface
-  microrti --admin-listen https://0.0.0.0:15170 --tls-self-signed --admin-token-file admin.token
-  microrti check-config microrti.toml        validate a RID and print the effective settings
-
-A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
-```
+[Configure the RTI](/docs/server/configure/) describes every setting, and
+[its list of command line options](/docs/server/configure/#command-line-options) gives each option of
+`microrti`. `microrti --help` prints them too.
 
 ## Stop the RTI
 
@@ -507,6 +347,7 @@ encrypted transports and passwords, see [TLS and authorisation](/docs/server/sec
 
 ## Next steps
 
+* [A five-minute tour](/docs/start/tour/): two federates on the RTI you just installed.
 * [Your first federate in Rust](/docs/start/first-federate-rust/) or
   [in Python](/docs/start/first-federate-python/).
 * [Configure the RTI](/docs/server/configure/) with a RID file.

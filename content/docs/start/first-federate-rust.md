@@ -1,7 +1,7 @@
 ---
 title: "Your first federate in Rust"
 seoTitle: "HLA tutorial in Rust: your first federate | MicroRTI"
-weight: 30
+weight: 20
 description: "Rust tutorial for HLA 4 (IEEE 1516-2025): write a federate with microrti-client, run two copies on a MicroRTI server and watch them exchange interactions."
 ---
 
@@ -553,17 +553,11 @@ fn parameter_text(values: &ParameterHandleValueMap, parameter: &ParameterHandle)
 
 ## Run it without a server
 
-The cargo feature `embedded` puts an RTI inside your program: the same engine as the `microrti` server,
-reached by function calls instead of the network. It is handy for tests and for simulations that run in
-one process.
+The cargo feature `embedded` puts an RTI inside your program, the same engine as the `microrti` server,
+reached by function calls instead of the network. Turn it on:
 
 ```sh
 cargo add microrti-client@0.7 --features embedded
-```
-
-```toml
-[dependencies]
-microrti-client = { version = "0.7", features = ["embedded"] }
 ```
 
 In `src/main.rs`, replace the line `use microrti_client::fedpro::DEFAULT_RTI_ADDRESS;` with
@@ -584,54 +578,22 @@ fn main() -> RtiResult<()> {
 }
 ```
 
-`EmbeddedRti::new` starts the RTI, and `register("embedded")` makes it the connector for RTI addresses
-whose scheme is `embedded`. The `RtiAmbassador::new()` inside `run` finds it through the address
-`embedded:`. `alice` and `bob` are now two threads of one process, each with its own RTI ambassador:
-
-```sh
-cargo run --quiet
-```
+`register("embedded")` makes the RTI the one that `RtiAmbassador::new()` reaches at the address
+`embedded:`. `cargo run --quiet` then runs `alice` and `bob` as two threads of one process, with no
+server. Its output has the same kinds of lines as before, in an order that changes from one run to the
+next. One run ended with:
 
 ```text
-[alice] connected to embedded:
-[bob] connected to embedded:
-[alice] created the federation execution Greetings
-[bob] the federation execution Greetings already exists
-[alice] joined Greetings
-[bob] joined Greetings
-[bob] sent: Hello from bob (1 of 5)
-[alice] sent: Hello from alice (1 of 5)
-[alice] heard bob: Hello from bob (1 of 5)
-[bob] heard alice: Hello from alice (1 of 5)
-[alice] sent: Hello from alice (2 of 5)
-[bob] sent: Hello from bob (2 of 5)
-[bob] heard alice: Hello from alice (2 of 5)
-[alice] heard bob: Hello from bob (2 of 5)
-[bob] sent: Hello from bob (3 of 5)
-[alice] sent: Hello from alice (3 of 5)
-[bob] heard alice: Hello from alice (3 of 5)
-[alice] heard bob: Hello from bob (3 of 5)
-[bob] sent: Hello from bob (4 of 5)
-[alice] sent: Hello from alice (4 of 5)
-[alice] heard bob: Hello from bob (4 of 5)
-[bob] heard alice: Hello from alice (4 of 5)
-[bob] sent: Hello from bob (5 of 5)
-[alice] sent: Hello from alice (5 of 5)
-[bob] heard alice: Hello from alice (5 of 5)
-[alice] heard bob: Hello from bob (5 of 5)
-[bob] resigned
 [alice] resigned
-[bob] destroyed the federation execution Greetings
-[alice] did not destroy Greetings: FederationExecutionDoesNotExist
-[bob] disconnected
+[alice] did not destroy Greetings: FederatesCurrentlyJoined
 [alice] disconnected
+[bob] resigned
+[bob] destroyed the federation execution Greetings
+[bob] disconnected
 ```
 
-The two threads start together, so the order of the lines changes from one run to the next. In this run
-both had subscribed before the first greeting, and each heard all five of the other's. The two also
-finished together: `bob` destroyed the federation execution, and `alice`, a moment later, found it gone
-(`FederationExecutionDoesNotExist`). In other runs one of them sends a greeting before the other has
-subscribed, and that greeting is not heard.
+The two threads start together, so a greeting sent before the other thread has subscribed is not heard.
+[An RTI inside your process](/docs/clients/embedded/) explains when to use it and what it can do.
 
 ## Next steps
 

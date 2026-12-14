@@ -8,9 +8,9 @@ description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025
 
 # Java client
 
-The Java client for HLA 4 federates on MicroRTI is the open-source
-[Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache License 2.0), a library
-that MicroRTI did not write. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
+The open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache
+License 2.0), a library that MicroRTI did not write, is the Java client for HLA 4 federates on
+MicroRTI. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
 top of the Federate Protocol of IEEE 1516.1-2025. This page gets the library, writes a small federate against the standard API and runs
 it against a local `microrti`.
 
@@ -202,7 +202,7 @@ implementation is on the class path. A few points that are specific to this clie
   content, so the file only has to exist where the federate runs. If the client finds no such file, nor
   a resource of that name on the class path, it sends the name to the RTI as a URL, and `microrti`
   refuses it with `CouldNotOpenFOM` (see
-  [questions and answers](/docs/evaluate/faq/#why-is-my-fom-module-refused-with-couldnotopenfom)).
+  [logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-fom-module-is-refused-with-couldnotopenfom)).
 * With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
   With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
 

@@ -18,10 +18,14 @@ and Python, and a third-party one for the standard Java and C++ APIs.
 
 | Language | Library | How to get it today | Transports | Status | Page |
 | --- | --- | --- | --- | --- | --- |
-| Rust | `microrti-client`, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside the process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
-| Python | `microrti`, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with wheels for Linux, macOS and Windows and a source distribution, for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket and an embedded RTI | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
+| Rust | `microrti-client` 0.7, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
+| Python | `microrti` 0.5, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with wheels for Linux, macOS and Windows and a source distribution, for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
 | Java | Pitch FedProClient (open source, Apache-2.0), standard HLA 4 Java API `hla.rti1516_2025` | Maven Central (`se.pitch.oss.fedpro:fedpro-client:2.1.0`), or tag v2.1.1 built from GitHub | TCP, TLS, WebSocket, secure WebSocket | Third party; v2.1.1 passes the repository's interoperability scenarios on all four transports | [Java client](/docs/clients/java/) |
 | C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and every week on Ubuntu 24.04 | [C++ client](/docs/clients/cpp/) |
+
+[An RTI inside your process](/docs/clients/embedded/) is not a client of its own: it is the feature of
+the Rust and Python clients that runs the RTI in the federate's process, with no server. Its page shows
+both.
 
 The interoperability scenarios are in the repository:
 [`interop/pitch-fedpro`](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
@@ -83,7 +87,8 @@ IEEE 1516.1-2025 one for one, but they are not the standard Java or C++ APIs.
 
 If you have Java or C++ code written against the standard HLA 4 APIs, or have to write against them, use
 FedProClient. Your code stays on the standard API: the only part specific to MicroRTI is the RTI address
-you give to Connect. In C++, plan for plain TCP.
+you give to Connect. In C++, plan for plain TCP. For federates written against the HLA Evolved APIs,
+see [Coming from HLA Evolved](/docs/start/from-hla-evolved/).
 
 For a web page there is no client yet. The `microrti` server already listens on WebSocket and secure
 WebSocket, the transports a browser can open ([listeners](/docs/server/configure/#listeners)).

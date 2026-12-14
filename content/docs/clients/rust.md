@@ -3,12 +3,12 @@ title: "Rust client"
 linkTitle: "Rust"
 seoTitle: "HLA 4 Rust client: the microrti-client crate | MicroRTI"
 weight: 10
-description: "Reference for microrti-client, the Rust HLA 4 federate library: cargo features, RTI addresses, TLS settings, callback models, value encoding and errors."
+description: "Reference for microrti-client, the Rust client for HLA 4 federates: cargo features, RTI addresses, TLS settings, callback models, encoding and errors."
 ---
 
 # Rust client
 
-`microrti-client` is the Rust library for writing HLA 4 federates, the federate side of MicroRTI. Its
+`microrti-client` is the Rust client for HLA 4 federates, the federate side of MicroRTI. Its
 `RtiAmbassador` has every federate-initiated service of IEEE 1516.1-2025 (clauses 4 to 10) as a
 blocking method, and its `FederateAmbassador` trait receives the callbacks. It speaks the standard HLA
 Federate Protocol (12.13), so it is not tied to the MicroRTI server. This page is a reference; for a
@@ -22,8 +22,8 @@ used here, [The concepts of HLA, one by one](/docs/learn/concepts/).
 microrti-client = "0.7"
 ```
 
-The crate needs Rust 1.88 or later. Its build compiles the protobuf files of the Federate Protocol with a
-Rust build script, so no `protoc` has to be installed. The API documentation is on
+The crate needs Rust 1.88 or later. The build script of its dependency `microrti-proto` compiles the
+protobuf files of the Federate Protocol in Rust, so no `protoc` has to be installed. The API documentation is on
 [docs.rs/microrti-client](https://docs.rs/microrti-client).
 
 ### Cargo features
@@ -31,7 +31,7 @@ Rust build script, so no `protoc` has to be installed. The API documentation is 
 | Feature | Default | What it adds |
 | --- | --- | --- |
 | `fedpro` | yes | The Federate Protocol client (module `fedpro`) and the connectors for the address schemes `tcp`, `tls`, `ws`, `wss` and for bare `host[:port]` addresses. Pulls in Tokio and rustls. |
-| `embedded` | no | An RTI inside the federate's process (module `embedded`); adds a dependency on `microrti-engine`, and on an HTTP client (ureq, rustls) that reads FOM modules named by `http:` and `https:` URLs. |
+| `embedded` | no | [An RTI inside your process](/docs/clients/embedded/) (module `embedded`); adds dependencies on `microrti-engine` and on `microrti-fom`, with its reader of FOM modules named by URL and the HTTP client (ureq, rustls) that reads the `http:` and `https:` ones. |
 | `test-util` | no | Module `testing`: the scripted in-memory link that the crate's own tests use. |
 
 A program that only ever uses the RTI in its own process can drop the network part:
@@ -434,7 +434,7 @@ the bytes are truncated or are not valid UTF-16.
 
 ### The microrti-encoding crate
 
-For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.5).
+For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.7).
 Its typed layer has a Rust type for each basic representation (`HLAinteger32BE(i32)`,
 `HLAfloat64BE(f64)`, `HLAoctet(u8)` and the others), the strings, arrays as `Vec<T>` and `[T; N]`, and
 macros for records and enumerations, which apply the padding rules of IEEE 1516.2:
@@ -533,7 +533,7 @@ which services MicroRTI implements. The error types of the libraries themselves,
 that later versions can add variants: a `match` on them needs a `_` arm. `ExceptionKind` and the
 enumerations that the standard or the Federate Protocol fix stay exhaustive.
 
-## An RTI in your process
+## An RTI inside your process
 
 With the feature `embedded`, `EmbeddedRti` runs the MicroRTI engine inside your program, and any number
 of RTI ambassadors connect to it:
@@ -544,10 +544,10 @@ let rti = embedded.ambassador();
 rti.connect(NullFederateAmbassador, CallbackModel::Evoked)?;
 ```
 
-`embedded.register("embedded")` makes it reachable by `RtiAmbassador::new()` with the RTI address
+`embedded.register("embedded")` makes it reachable by `RtiAmbassador::new()` at the RTI address
 `embedded:`, so code written for a server runs unchanged; the last section of
-[Your first federate in Rust](/docs/start/first-federate-rust/) does that.
-[An RTI inside your process](/docs/clients/embedded/) has the details.
+[Your first federate in Rust](/docs/start/first-federate-rust/#run-it-without-a-server) does that.
+[An RTI inside your process](/docs/clients/embedded/) covers its settings and uses for both clients.
 
 For other transports, `RtiLink` is the interface between the RTI ambassador and whatever carries the
 service messages, `LinkFactory` opens links for an address, and `register_connector` adds a connector for
@@ -585,3 +585,11 @@ documentation of the exact versions your project uses, offline:
 ```sh
 cargo doc -p microrti-client --no-deps --open
 ```
+
+## Next steps
+
+* [Your first federate in Rust](/docs/start/first-federate-rust/), if you have not written one yet.
+* [An RTI inside your process](/docs/clients/embedded/): tests and simulations in one process.
+* [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
+* [TLS and authorisation](/docs/server/security/): the server side of the connection settings.
+* [Clients](/docs/clients/): the clients for Python, Java and C++.

@@ -8,10 +8,10 @@ description: "Reference for microrti, the Python package for HLA 4 federates (pi
 
 # Python client
 
-`microrti` is the Python package for writing HLA 4 federates: the federate interface of IEEE
-1516.1-2025 and the data encoding of IEEE 1516.2-2025. It is a thin layer, built with PyO3, over the
-MicroRTI Rust client. It talks the Federate Protocol to any HLA 4 RTI and also contains an RTI that runs
-inside your process. The source, the issue tracker and the examples are at
+`microrti` is the Python client for HLA 4 federates: the federate interface of IEEE 1516.1-2025 and the
+data encoding of IEEE 1516.2-2025, in a package on PyPI. It is a thin layer, built with PyO3, over the
+MicroRTI Rust client. It talks the Federate Protocol to any HLA 4 RTI and also contains
+[an RTI inside your process](/docs/clients/embedded/). The source, the issue tracker and the examples are at
 [github.com/microrti/microrti-python](https://github.com/microrti/microrti-python), under the Apache
 License 2.0.
 
@@ -26,7 +26,7 @@ through installation and two working federates. This page is the reference that 
 | `RtiAmbassador` | every federate-initiated service of clauses 4 to 10 as a blocking method: the 178 Federate Protocol request messages, plus Evoke Callback, Evoke Multiple Callbacks, Enable Callbacks and Disable Callbacks |
 | `FederateAmbassador` | one method per callback, 62 in all, each doing nothing until you override it |
 | `microrti.callbacks` | the same 62 callbacks as frozen dataclasses, for code that prefers `match` |
-| Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `EmbeddedRti` in the process |
+| Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `EmbeddedRti`, an RTI inside your process |
 | Callback models | `EVOKED` and `IMMEDIATE`, with the interpreter lock released while a service waits |
 | Logical time | `HLAinteger64Time` and `HLAfloat64Time` with their intervals, the two representations the standard defines |
 | `microrti.encoding` | encoding and decoding of the data types of the standard MIM and of your FOM modules |
@@ -118,15 +118,16 @@ rti.connect(my_federate_ambassador, CallbackModel.IMMEDIATE, configuration,
 ```
 
 The client reads the keys that start with `FED_` or `TLS_`. They are the keys of the Rust client;
-times are in seconds:
+times are in seconds. The first three are the federate settings of Table 32 in IEEE 1516.1-2025;
+`FED_INT_RECONNECT` and `FED_TIMEOUT_CONNECT` are settings of MicroRTI, not of the standard.
 
 | Key | Meaning | Default |
 | --- | --- | --- |
 | `FED_INT_HEART` | idle time after which the client sends a heartbeat | 60 |
 | `FED_TIMEOUT_HEART` | silence of the RTI after which the connection is given up and resumed | 180 |
 | `FED_TIMEOUT_RECONNECT` | time after which resuming stops and the connection is lost | 600 |
-| `FED_INT_RECONNECT` | pause between two reconnection attempts | 1 |
-| `FED_TIMEOUT_CONNECT` | limit on one connection attempt and on the start of the session | 10 |
+| `FED_INT_RECONNECT` | pause between two reconnection attempts (MicroRTI setting, not in the standard) | 1 |
+| `FED_TIMEOUT_CONNECT` | limit on one connection attempt and on the start of the session (MicroRTI setting) | 10 |
 | `TLS_TRUST_ANCHORS` | PEM file with the certificates the RTI certificate must chain to | none |
 | `TLS_SERVER_NAME` | name the RTI certificate must match, when it is not the host of the address | the host |
 
@@ -231,7 +232,7 @@ Callback and Evoke Multiple Callbacks returning an `EvokeOutcome`, with the numb
 delivered: `EvokeOutcome(delivered=0, pending=False)` for an idle federate. `close`, the time limit and
 the counted evocations are extensions of MicroRTI, not services of the standard.
 
-### The RTI inside the process
+### An RTI inside your process
 
 `EmbeddedRti()` is an RTI in your Python process, and `embedded.ambassador()` gives an RTI ambassador
 connected to it by function calls. Any number of ambassadors can share one embedded RTI, from one thread
@@ -239,17 +240,11 @@ or many. The constructor takes two keyword arguments: `password`, to require
 `Credentials.plain_text_password(password)` at Connect, and `tick_period`, the period in seconds of the
 RTI's work driven by the wall clock.
 
-It reads the FOM modules named by URL as the server does by default. `embedded.set_fom_url_policy()`
-restricts that, with `FomUrlPolicy.refused()` or `FomUrlPolicy.directory(path)`, and
-`embedded.set_fom_url_reader(FomUrlReader(policy).with_timeout(seconds))` also sets the time limit, 30
-seconds by default ([An RTI inside your process](/docs/clients/embedded/#fom-modules-named-by-url)).
-
-`embedded.register("embedded")` makes the embedded RTI reachable by a plain `RtiAmbassador()` at the
-address `embedded:` (the result of Connect then has `address_used=True`). A federate that takes its RTI
-address from the command line can then run against the in-process RTI in a test, and against a server
-otherwise, without a code change. There is no network session in between, so the result names any `FED_`
-or `TLS_` key as `without effect on the federate side`.
-[An RTI inside your process](/docs/clients/embedded/) covers the idea for both clients.
+`embedded.register("embedded")` makes it reachable by a plain `RtiAmbassador()` at the address
+`embedded:`, so a federate that takes its RTI address from the command line runs against it in a test
+and against a server otherwise. `embedded.set_fom_url_policy()` and `embedded.set_fom_url_reader()`
+restrict the FOM modules it reads by URL.
+[An RTI inside your process](/docs/clients/embedded/) covers these for both clients.
 
 ## Callbacks
 
@@ -572,8 +567,8 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-The network demonstrations on this page used version 0.3.0 of the package with a `microrti` server of
-version 0.5.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
+The network demonstrations on this page used version 0.5.0 of the package with a `microrti` server of
+version 0.7.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
 federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
 TLS connection with a password of [TLS and authorisation](/docs/server/security/).
@@ -590,3 +585,11 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
 * An ambassador still connected when the interpreter exits is not disconnected for you, and the RTI sees
   the connection drop. Call `resign_federation_execution` and `disconnect` before you exit, or use the
   ambassador in a `with` block, which closes it.
+
+## Next steps
+
+* [Your first federate in Python](/docs/start/first-federate-python/), if you have not written one yet.
+* [An RTI inside your process](/docs/clients/embedded/): tests, scripts and notebooks in one process.
+* [Logical time, explained](/docs/learn/time/), then `examples/time_management.py` of the repository.
+* [TLS and authorisation](/docs/server/security/): the server side of the connection settings.
+* [Clients](/docs/clients/): the clients for Rust, Java and C++.

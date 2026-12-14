@@ -27,7 +27,7 @@ two classes:
 | interaction class | `Communication`: one line said | parameters `Sender` and `Message` | `HLAunicodeString` |
 
 Start an RTI and two `chat` programs named `alice` and `bob` (the
-[five-minute tour](/docs/start/#see-it-work-in-five-minutes) has the commands). Here is bob's terminal
+[five-minute tour](/docs/start/tour/) has the commands). Here is bob's terminal
 while alice joins, says one line and leaves:
 
 ```text

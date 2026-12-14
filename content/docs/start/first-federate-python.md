@@ -1,7 +1,7 @@
 ---
 title: "Your first federate in Python"
 seoTitle: "HLA tutorial in Python: your first federate | MicroRTI"
-weight: 40
+weight: 30
 description: "Python tutorial for HLA 4 (IEEE 1516-2025): pip install microrti, write two federates that exchange messages in one process, then through an RTI server."
 ---
 
@@ -451,7 +451,8 @@ the address differs.
 
 | What you see | What it means |
 | --- | --- |
-| `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The virtual environment was made with a Python older than 3.11. Delete `.venv` and make it again with a newer interpreter. |
+| `ERROR: Could not find a version that satisfies the requirement microrti==0.5.0 (from versions: none)` | The virtual environment was made with a Python older than 3.11, which the package does not support. A recent pip says so on the line before: `ERROR: Ignored the following versions that require a different python version: ... 0.5.0 Requires-Python >=3.11`. Delete `.venv` and make it again with a newer interpreter. |
+| `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The same cause, for the source archive. |
 | `is not a supported wheel on this platform` | Check the CPython version, the architecture and the C library against the [installation table](/docs/clients/python/#installation). |
 | `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |
 | `microrti.FederateNameAlreadyInUse: the federate name 'bob' is in use by federate 1` | Another `bob` is still joined, for example a listener from an earlier run. Stop it first. |
