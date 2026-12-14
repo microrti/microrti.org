@@ -1,6 +1,7 @@
 ---
 aliases: ["/docs/guides/configure/"]
 title: "Configure the RTI"
+keywords: "configuration, RID, TOML, settings"
 seoTitle: "HLA RTI configuration: RID file and options | MicroRTI"
 weight: 10
 description: "Every setting of the MicroRTI HLA 4 RTI: the TOML RID file, command line options, listeners, timeouts, saves, logs, the administration API and check-config."
@@ -219,15 +220,9 @@ The RID has sixteen plain keys, any number of `[[listener]]` tables, an `[author
 
 ### Listeners
 
-Each `[[listener]]` table opens one listening socket. `transport` is one of four values, and `address`
-is an IP address to bind with an optional port.
-
-| `transport` | What federates use | Port when you give none |
-| --- | --- | --- |
-| `tcp` | `tcp://host:port` | 15164 |
-| `tls` | `tls://host:port`, TLS 1.3 | 15165 |
-| `ws` | `ws://host:port`, WebSocket | 80 |
-| `wss` | `wss://host:port`, secure WebSocket | 443 |
+Each `[[listener]]` table opens one listening socket. `transport` is `tcp`, `tls`, `ws` or `wss`, and
+`address` is an IP address to bind with an optional port. The address federates use and the port of
+each transport when you give none are in [transports and ports](/docs/server/#transports-and-ports).
 
 The address accepts `0.0.0.0:15164` (every IPv4 interface), `[::]:15164` (IPv6, brackets when a port
 follows), `127.0.0.1` and `localhost:15164`, which is read as `127.0.0.1:15164`. A host name such as
@@ -244,24 +239,9 @@ transport it means TCP:
 microrti -l tcp://0.0.0.0:15164 -l ws://0.0.0.0:8080
 ```
 
-The `ws` and `wss` listeners refuse a WebSocket handshake from a web page whose origin is not in
-`websocket_allowed_origins`, with `403 Forbidden`. A handshake without an `Origin` header, which is what
-federates outside a browser send, is accepted. The list is empty by default, so no web page can connect;
-each entry is an origin as a browser sends it, `scheme://host[:port]`:
-
-```toml
-websocket_allowed_origins = ["https://console.example.org"]
-```
-
-On the command line, `--websocket-allowed-origin` adds one origin and may be repeated. An entry that is
-not an origin is refused:
-
-```text
-microrti: invalid setting `websocket_allowed_origins`: `console.example.org` is not an origin: write scheme://host[:port]
-```
-
-[TLS and authorisation](/docs/server/security/#browser-pages-and-websocket-listeners) explains why the
-check exists.
+`websocket_allowed_origins` (`--websocket-allowed-origin`, repeatable) lists the web pages allowed to
+reach the `ws` and `wss` listeners; it is empty by default. Its format and its checks are in
+[browser pages and WebSocket listeners](/docs/server/security/#browser-pages-and-websocket-listeners).
 
 ### Federate Protocol timeouts
 
@@ -356,6 +336,16 @@ The log goes to the standard error. Two settings choose what it holds:
 | `log_level`, `--log-level` | `info` | `error`, `warn`, `info`, `debug` or `trace` |
 | the environment variable `RUST_LOG` | not set | a filter that selects a level per module, for example `microrti=info,microrti_fedpro=warn`; when it is valid, it takes over from `log_level` |
 
+A `RUST_LOG` value that is not a filter is ignored, and `log_level` applies. This command keeps the RTI's
+own lines at `info` and shows only warnings and errors from the Federate Protocol layer:
+
+```sh
+RUST_LOG=microrti=info,microrti_fedpro=warn microrti
+```
+
+A running server takes a new filter, in the same syntax, from `microrti-cli server log FILTER`. It holds
+until the RTI stops.
+
 The log has no setting for its format or its destination: redirect the standard error to keep it in a
 file. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/) explains what each level shows,
 the lines from start to stop, and what happens when nobody reads the log.
@@ -377,26 +367,19 @@ a certificate, the errors you may meet, and what the federates need.
 
 ### Authorisation: the keys handed to the engine
 
-The `[authorization]` table goes to the RTI engine itself (4.1.7, 12.5). Three of its keys are the
-engine's settings, and two more tell the server where to read the password from:
+The `[authorization]` table goes to the RTI engine itself (4.1.7, 12.5):
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `enabled` | `false` | require authorisation at Connect, Create, Destroy and Join |
 | `authorizer` | `"HLAauthorizer"` | the authorisation service; the predefined `HLAauthorizer` of 12.6 is the only one |
-| `password` | none | the global password, written in the file |
-| `password_env` | none | the name of an environment variable of the RTI process that holds the password |
-| `password_file` | none | a file that holds the password; a line end at its end is not part of it |
+| `password`, `password_env`, `password_file` | none | the global password, from one of three sources |
 
-Give the password in exactly one of the three ways; two at once is an error. With `enabled = true` and no
-password the RTI refuses to start, because the `HLAauthorizer` with an empty password would let nobody
-in. The details, and what a refused federate sees, are on [TLS and authorisation](/docs/server/security/).
-
-A federation execution can have a password of its own, in the table `[authorization.federation_passwords]`:
-`Lunch = "password"`, `Lunch_file = "file"` or `Lunch_env = "VARIABLE"` for the federation execution
-`Lunch`. Create, Destroy and Join Federation Execution on it then accept only that password, and Connect
-accepts the global password and each of these. `check-config` names the federation executions that have
-one, as `# federation_passwords: set for Lunch (not shown)`.
+The table `[authorization.federation_passwords]` gives a federation execution a password of its own.
+[TLS and authorisation](/docs/server/security/#start-the-rti-with-tls-and-a-password) explains the
+password sources and their errors, and
+[a password per federation execution](/docs/server/security/#a-password-per-federation-execution) the
+second table.
 
 ### Administration API
 
@@ -421,10 +404,8 @@ for this RTI, to tell several apart.
 | `trace_directory` | `"traces"` | where the traces of federates written to file go; a client of the API may choose a directory inside it, no other |
 
 Every request to the API needs a token. With neither token in the settings, `listen` must be a loopback
-address: the RTI then generates an admin token at each start, and leaves it in a file that only its user
-can read and where `microrti-cli` finds it. The environment variable `MICRORTI_TOKEN_DIRECTORY`, set for
-both programs, names another directory for that file. An address that other hosts can reach needs tokens
-in the settings. A token is never logged or shown.
+address, and the RTI generates an admin token at each start
+([the token the RTI generates](/docs/server/security/#the-token-the-rti-generates)).
 [Protect the administration API](/docs/server/security/#protect-the-administration-api) shows the
 tokens and HTTPS at work. On the command line, `--admin-listen`, `--admin-token-file` and
 `--admin-reader-token-file` replace the keys of the file. For example:
@@ -466,8 +447,9 @@ microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, 
 ## Command line options
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`,
-`name` or the keys of `[admin]` other than `listen` and the token files, and none for the password
-itself: on the command line you only say where to read it, which keeps it out of the process list. This is the full help of `microrti` 0.7.0:
+`name` or the keys of `[admin]` other than `listen` and the token files. There is none for the password
+itself either: on the command line you only say where to read it, which keeps it out of the process
+list. This is the full help of `microrti` 0.7.0:
 
 ```sh
 microrti --help
@@ -602,9 +584,9 @@ The variables that `password_env`, `reader_token_env`, `admin_token_env` and the
 
 ## Stopping the RTI
 
-Ctrl-C, `SIGTERM` or `microrti-cli server shutdown --yes` stop the RTI. Federates still joined at that moment are lost for their federation
-execution, and federation executions are not kept from one run to the next. Federation saves are, when
-`save_directory` is set.
+Ctrl-C, `SIGTERM` or `microrti-cli server shutdown --yes` stop the RTI;
+[start and stop](/docs/server/logs-and-troubleshooting/#start-and-stop) says what happens to the federates
+and what the log shows.
 
 ## Common setups
 

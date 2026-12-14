@@ -10,16 +10,16 @@ description: "Watch a running HLA federation with microrti-cli and the MicroRTI 
 # Watch and operate a federation with microrti-cli
 
 `microrti-cli` is the operator tool of MicroRTI, the HLA 4 RTI. It is a client of the HTTP administration
-API of the `microrti` server: it reads what the server knows (federation executions, federates, object
-instances with the last value of each attribute, logical time, sessions, the event log), streams the
-traffic of a federation execution decoded with its FOM, and runs a few actions such as resigning a
+API of the `microrti` server. It reads what the server knows: federation executions, federates, object
+instances with the last value of each attribute, logical time, sessions, the event log. It also streams
+the traffic of a federation execution decoded with its FOM, and runs a few actions such as resigning a
 federate. It never joins a federation execution, so it does not appear among the federates and cannot
 slow a federation down. This page runs each command against two `chat` federates.
 
 > [!NOTE]
 > Coming from 0.5? Version 0.6.0 rewrote `microrti-cli`. `monitor`, `list`, `members` and `send` joined
-> federation executions as a federate and are gone: `federation watch` replaces `monitor` (with
-> `federation objects` and `federation object` for the instances that already exist), `federations list`
+> federation executions as a federate, and they are gone. `federation watch` replaces `monitor`, with
+> `federation objects` and `federation object` for the instances that already exist. `federations list`
 > replaces `list`, and `federates list` replaces `members`. `send` has no replacement, because the tool
 > no longer joins: data comes from a federate ([send a line](#send-a-line-to-the-federation)). `--rti` is
 > now the URL of the administration API, and `ping --fedpro` checks a Federate Protocol listener.
@@ -45,10 +45,9 @@ The same in a RID file:
 listen = "127.0.0.1:15170"
 ```
 
-On your own machine there is nothing else to set up. The API wants a token with every request, but the RTI
-generates one at each start and `microrti-cli` finds it. For a program other than `microrti-cli`, another
-user or another machine, see
-[protect the administration API](/docs/server/security/#protect-the-administration-api).
+On your own machine there is nothing else to set up: the API wants a token, and `microrti-cli` finds the
+one the RTI generates ([protect the administration API](/docs/server/security/#protect-the-administration-api)
+covers the other cases).
 [Configure the RTI](/docs/server/configure/#administration-api) lists every key of `[admin]`.
 
 The server also has a page for your browser, which `microrti-cli page` opens:
@@ -82,7 +81,8 @@ Every command takes the same options:
 | `--tls-trust-anchors FILE` | PEM file the certificate of an `https://` server must chain to (and, with `ping --fedpro`, that of a `tls://` or `wss://` listener) |
 | `--tls-insecure` | accept any certificate of an `https://` server, for self-signed certificates on a test bench |
 
-`microrti-cli` also reads these environment variables (`microrti-cli describe` lists them):
+`microrti-cli` also reads these environment variables (`microrti-cli describe` lists them, except `CI` and
+the proxy variables):
 
 | Variable | Meaning |
 | --- | --- |
@@ -93,10 +93,10 @@ Every command takes the same options:
 | `MICRORTI_PASSWORD` | the password of `ping --fedpro`, when `--password` is not given |
 | `MICRORTI_NO_UPDATE_CHECK` | any value other than empty or `0` turns the update check off |
 | `CI` | when set, to any value, the update check is skipped |
+| `ALL_PROXY`, `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` | the proxy through which an API on another host is reached, and the hosts reached without it; `localhost` and loopback addresses never go through a proxy. Over `http://` the proxy sees the token ([tokens of your own](/docs/server/security/#tokens-of-your-own)) |
 
 Errors go to the standard error as one line, `microrti-cli: <message>`, often followed by a `hint:` line,
-and by a `command:` line when another command helps.
-The exit status says what happened:
+and by a `command:` line when another command helps. The exit status says what happened:
 
 | Status | Meaning |
 | --- | --- |
@@ -273,9 +273,10 @@ hint: GET /v1/federations lists them; the name is percent-encoded in the path
 
 ## Look inside a federation execution
 
-`federation show Chat` prints the details of the federation execution: its time representation, MIM and
-number of FOM modules, its switches and automatic resign action, the federates, the state of a save or a
-restore, and how many synchronization points, object instances and regions it has.
+`federation show Chat` prints the details of the federation execution. They are its time representation,
+MIM and number of FOM modules, its switches and automatic resign action, and the federates. They also
+include the state of a save or a restore, and how many synchronization points, object instances and
+regions it has.
 
 `federation objects` lists the object instances, those of the Management Object Model included, which the
 RTI registers itself (`rti` in the last column):
@@ -464,9 +465,24 @@ SEQ  TIME                      LEVEL  KIND               HOST       FEDERATION  
 5 of 12 shown; the next page: --cursor cc
 ```
 
+`--since SEQ` keeps the events after a sequence number, and `--federate` takes a federate name with
+`--by-name` and `--federation`. On another run, where alice and then bob had just joined `Chat`:
+
+```sh
+microrti-cli events --since 8
+microrti-cli events --federation Chat --federate bob --by-name
+```
+
+```text
+SEQ  TIME                      LEVEL  KIND             HOST       FEDERATION  FEDERATE  MESSAGE
+9    2026-12-14T17:57:26.166Z  info   federate_joined  127.0.0.1  Chat        bob (2)   federate bob (type chat) joined Chat
+SEQ  TIME                      LEVEL  KIND             HOST       FEDERATION  FEDERATE  MESSAGE
+9    2026-12-14T17:57:26.166Z  info   federate_joined  127.0.0.1  Chat        bob (2)   federate bob (type chat) joined Chat
+```
+
 `events --follow` prints new events as they come, for example
-`microrti-cli events --follow --kind federate_joined,federate_lost --seconds 60`, and `events show SEQ`
-prints one. The server keeps the last 10 000 events in memory; with `event_log_directory` in `[admin]`
+`microrti-cli events --follow --kind federate_joined,federate_lost --seconds 60`; with `--since`, it
+starts from that sequence number while the server still has the events. `events show SEQ` prints one. The server keeps the last 10 000 events in memory; with `event_log_directory` in `[admin]`
 it also writes every event to JSON-lines files, with rotation.
 
 ## Sessions
@@ -483,6 +499,8 @@ ID                TRANSPORT  PEER             STATE   CONNECTED  FEDERATION  FED
 6156d681003db5d7  tcp        127.0.0.1:62254  active  true       Chat        bob (2)    2026-12-09T23:38:37.099Z
 ```
 
+`--host IP` keeps the sessions that come from one address, and `--federation NAME` those of the federates
+joined to one federation execution. A filter that matches nothing prints `no sessions`, with exit status 0.
 The id is the one the [server's log](/docs/server/logs-and-troubleshooting/) uses. It is derived from the session identifier of the Federate
 Protocol, which is never shown, since whoever holds it can resume the session. `sessions show ID` adds the
 counters of messages, bytes, calls, callbacks and heartbeats, and the queue of the session.
@@ -605,9 +623,94 @@ resigned federates: 1
 
 Alice got the same notice as bob. The resign actions are `unconditionally_divest_attributes`,
 `delete_objects`, `cancel_pending_ownership_acquisitions`, `delete_objects_then_divest`,
-`cancel_then_delete_then_divest` and `no_action`. None of these actions can be undone. The server also
-takes `server log FILTER` (a new log filter until it stops, in the syntax of `RUST_LOG`) and
-`server shutdown --yes`, which stops it as SIGTERM does.
+`cancel_then_delete_then_divest` and `no_action`. None of these actions can be undone.
+
+## The server itself: server
+
+The `server` commands read the identity and the settings of the RTI, change its log filter and stop it.
+`server info` gives its name, version, listeners, counts and log level. This RTI was started with port 0
+for its listeners, and alice and bob had joined:
+
+```sh
+microrti-cli server info
+```
+
+```text
+name: microrti
+version: 0.7.0
+started_at: 2026-12-14T17:57:16.744Z
+uptime_seconds: 10.94452675
+listeners:
+  TRANSPORT  ENDPOINT
+  tcp        tcp://127.0.0.1:50858
+  admin      http://127.0.0.1:50857
+authorization:
+  enabled: false
+  authorizer: HLAauthorizer
+counts:
+  sessions: 2
+  connected: 2
+  federates: 2
+  federations: 1
+totals:
+  sessions_opened: 3
+  sessions_lost: 0
+  calls: 32
+  callbacks: 5
+log_level: info
+license: Apache-2.0
+```
+
+`server settings` gives every effective setting with its source: `default`, `rid` (the RID file),
+`environment`, `command_line`, or `api` for the log filter changed through the API. Passwords and tokens
+are shown as `<redacted>`, and a generated token as `<generated>`. The first lines, for the same RTI:
+
+```sh
+microrti-cli server settings
+```
+
+```text
+settings:
+  KEY                                 VALUE                     SOURCE        RUNTIME_CHANGEABLE
+  name                                microrti                  default       false
+  log_level                           info                      default       true
+  listener                            tcp://127.0.0.1:0         command_line  false
+  websocket_allowed_origins           -                         default       false
+```
+
+Only `log_level` can change while the RTI runs, with `server log`:
+
+```sh
+microrti-cli server log debug
+```
+
+```text
+filter: debug
+```
+
+`server log` takes a filter in the syntax of `RUST_LOG` and needs the admin token. The filter holds until
+the RTI stops; `server settings` then shows `log_level` as `debug`, from the source `api`.
+
+The other `server` commands:
+
+| Command | What it does |
+| --- | --- |
+| `server env` | the host (name, operating system, architecture, processors, addresses), the process (id, executable, working directory) and the build (compiler, target, features); never the environment variables |
+| `server auth` | whether authorisation is on, the authorisation service, and the federation executions that have a password of their own, never the passwords |
+| `server dump` | everything the API can show (server, authorisation, sessions, federation executions) in one JSON document, for a bug report; needs the admin token |
+| `server shutdown --yes` | stops the RTI as `SIGTERM` does; needs the admin token |
+
+`server shutdown --grace SECONDS` waits that long before it stops the RTI, from 0 (the default) to 3600.
+Federates are still served during the wait, so they can resign; a signal ends the wait at once. With
+`--grace 2`, the command printed `the server is shutting down`, and the log had:
+
+```text
+2026-12-14T17:58:55.766662Z  INFO microrti: the administration API asks the RTI to stop grace_seconds=2.0
+2026-12-14T17:58:57.770205Z  INFO microrti: shutdown requested signal="administration API"
+```
+
+alice and bob were still joined two seconds later, so the RTI lost them, as
+[start and stop](/docs/server/logs-and-troubleshooting/#start-and-stop) describes.
 
 ## For scripts and agents
 
@@ -627,10 +730,13 @@ for any reader:
   that `microrti-cli` assembles from several pages has no `next_cursor` either, like the last page of the
   API.
 
-Errors go to the standard error as the error object of the API, with the same exit statuses:
+Errors go to the standard error as the error object of the API, with `code`, `message`, often `hint`,
+and `command` when another command helps. The exit statuses are those of the
+[table above](#get-microrti-cli):
 
 ```text
 {"error":{"code":"unreachable","message":"GET http://127.0.0.1:15170/healthz: connection refused","hint":"is the server running, with an administration listener at that address ([admin] listen in its RID, or --admin-listen)?"}}
+{"error":{"code":"federates_currently_joined","message":"the federation execution 'Chat' has joined federates: alice (1)","hint":"resign them first, or destroy with force=true&resign_action=<action>","command":"microrti-cli federation destroy F --yes --force --resign-action A"}}
 ```
 
 `microrti-cli describe` prints, as one JSON document, every command with its arguments, options and help,

@@ -1,6 +1,7 @@
 ---
 aliases: ["/docs/guides/security/"]
 title: "TLS and authorisation"
+keywords: "token, password, TLS, certificate"
 seoTitle: "HLA RTI security: TLS, passwords and tokens | MicroRTI"
 weight: 20
 description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with TLS, require a password to connect, and protect the administration API with tokens."
@@ -8,9 +9,10 @@ description: "Encrypt Federate Protocol traffic of the MicroRTI HLA 4 RTI with T
 
 # TLS and authorisation
 
-This guide secures a MicroRTI server, the HLA 4 RTI: TLS on the Federate Protocol connections, a
-certificate that federates can check, a password that every federate must give to connect, tokens for
-the administration API, and the browser pages allowed on the WebSocket listeners. It covers the server,
+This guide secures a MicroRTI server, the HLA 4 RTI. It covers TLS on the Federate Protocol
+connections, a certificate that federates can check, and a password that every federate must give to
+connect. It also covers tokens for the administration API, and the browser pages allowed on the
+WebSocket listeners. The examples use the server,
 the `chat` example, `microrti-cli`, and the Rust and Python clients. The commands and outputs below come
 from MicroRTI 0.7.0 with a throw-away certificate; the Rust and Python programs say which version they
 were built with.
@@ -194,10 +196,13 @@ option replaces the password source of the file:
 MICRORTI_PASSWORD='correct horse' microrti --config microrti.toml --password-env MICRORTI_PASSWORD
 ```
 
-If the variable is not set, the RTI does not start:
+The RTI does not start (exit status 2) when the variable is not set, when two sources are given, or when
+authorisation is on without a password, since the `HLAauthorizer` would then let nobody in:
 
 ```text
 microrti: invalid setting `authorization.password_env`: the environment variable MICRORTI_PASSWORD is not set
+microrti: invalid setting `authorization.password`: the password is given more than once: use only one of password, password_env and password_file
+microrti: invalid setting `authorization`: authorization is enabled but the global password of the HLAauthorizer is empty
 ```
 
 ## Encryption only: a self-signed certificate
@@ -486,7 +491,8 @@ Lunch = "lunch password"
 ```
 
 `check-config` and the administration API say which federation executions have a password, never the
-password. With this table in the RID of this page, the global password connects but cannot create
+password: `check-config` prints `# federation_passwords: set for Lunch (not shown)`, and
+`microrti-cli server auth` lists `Lunch` under `federations_with_own_password`. With this table in the RID of this page, the global password connects but cannot create
 `Lunch`, and the password of `Lunch` connects but is refused for any other federation execution:
 
 ```text
@@ -503,8 +509,8 @@ With `MICRORTI_PASSWORD='lunch password'`, `chat --federation Lunch` joins.
 The [administration API](/docs/reference/admin-api/), which `microrti-cli` reads, is off unless the RID has `listen` in its `[admin]`
 table, or the RTI gets `--admin-listen`. It shows everything that goes through the RTI, values included,
 and lets whoever holds the right token resign federates, destroy federation executions and stop the
-server. It refuses every request without a token. Only what holds no data goes without: `GET /healthz`,
-which `microrti-cli health` uses and which says that the server is up, and the files of the
+server. It refuses every request without a token. Only what holds no data goes without. That is `GET /healthz`,
+which `microrti-cli health` uses to tell that the server is up, and the files of the
 [administration page](/docs/server/admin-page/), which then asks for a token or for a link of
 `microrti-cli page`.
 
@@ -612,6 +618,12 @@ the RTI warns at start:
 2026-12-11T14:18:21.931218Z  WARN microrti::admin: the administration API is open to other hosts over plain HTTP: the tokens travel in clear, use https:// endpoint=http://0.0.0.0:15170
 ```
 
+A proxy can read the token too. `microrti-cli` reaches an API on another host through the proxy named
+by the environment variables `ALL_PROXY`, `HTTPS_PROXY` or `HTTP_PROXY` (or their lower-case forms),
+unless the host is in `NO_PROXY`.
+Over `http://` that proxy sees every request, the token included; over `https://` it only relays the
+encrypted connection. `localhost` and loopback addresses never go through a proxy.
+
 `microrti-cli` reads its token from `--token-file`, or from the environment variable `MICRORTI_TOKEN`,
 which holds the token itself; it never takes the token on the command line. It checks the certificate of
 the server against `--tls-trust-anchors`, or against the trust store of the system. Here are four calls,
@@ -695,10 +707,9 @@ machine included. With authorisation off, the default, such a page could create 
 executions, read and send data, and have the RTI read FOM modules by URL. So the `ws` and `wss` listeners
 look at the `Origin` header that a browser puts in the WebSocket handshake, and refuse the handshake with
 `403 Forbidden` when the origin is not in `websocket_allowed_origins`. A handshake without `Origin` is
-accepted as before: the Rust and Python clients of MicroRTI send none, and neither does the Java
-FedProClient, which passes the interoperability scenarios over `ws` and `wss` with the list empty (its
-C++ half has no WebSocket transport). A client library that does send one needs its origin listed like a
-browser page.
+accepted. The Rust and Python clients of MicroRTI send none. Neither does the Java FedProClient, which
+passes the interoperability scenarios over `ws` and `wss` with the list empty (its C++ half has no
+WebSocket transport). A client that does send one needs its origin listed like a browser page.
 
 The list is empty by default, so no web page can connect. A federate that runs in a browser page needs
 its origin listed, `scheme://host[:port]` as the browser sends it:
@@ -707,7 +718,14 @@ its origin listed, `scheme://host[:port]` as the browser sends it:
 websocket_allowed_origins = ["https://console.example.org"]
 ```
 
-or `--websocket-allowed-origin https://console.example.org`, which may be repeated. With that setting, on
+or `--websocket-allowed-origin https://console.example.org`, which may be repeated. An entry that is not
+an origin stops the RTI with exit status 2:
+
+```text
+microrti: invalid setting `websocket_allowed_origins`: `console.example.org` is not an origin: write scheme://host[:port]
+```
+
+With that setting, on
 an RTI started with `microrti -l ws://127.0.0.1:0 --websocket-allowed-origin https://console.example.org`,
 a handshake from another origin is refused:
 
@@ -729,45 +747,25 @@ records it as `origin_refused`:
 2026-12-09T23:50:43.669493Z  WARN microrti_fedpro::server: WebSocket handshake refused: origin not allowed peer=127.0.0.1:63465 transport=ws origin=https://www.example.com
 ```
 
+As for failed TLS handshakes, the same origin refused from the same address is logged once a minute; the
+repetitions are `debug` lines marked `repeated=true`.
+
 The check does not replace authorisation: a program that is not a browser can send any `Origin` it
 likes, or none.
 
 ## Files and addresses the RTI reads
 
 A federate can name a FOM module by URL instead of sending its content (12.13.3.3), and the RTI then
-reads the module itself. By default the `microrti` server reads every `file:`, `http:` and `https:` URL,
-wherever it leads. On your own machine, or among federates that are all yours, that is convenient. A
-federate you do not trust can use it in three ways:
+reads the module itself. By default the `microrti` server reads every `file:`, `http:` and `https:` URL.
+A federate you do not trust can use that to probe the files of the RTI's host and the addresses of its
+network, and to keep the readers of the RTI busy. With authorisation on, the RTI reads nothing for a
+federate that has not connected with the password.
 
-* It can have the RTI open any file that the RTI's process may read. The content never comes back in a
-  message, but the answer tells whether the file exists and whether it is XML
-  (`No such file or directory (os error 2)` against
-  `not a well-formed XML document at line 1, column 1`), and a file that happens to be a valid FOM module
-  becomes part of the FDD that the MOM shows to the federation execution.
-* It can have the RTI send an HTTP request to any address the RTI's host reaches, servers inside its own
-  network included. The answer tells whether the connection was refused, got no answer in time, or which
-  HTTP status came back.
-* It can keep the 8 readers of the RTI busy, so that the modules other federates name by URL wait until
-  their time limit.
-
-With authorisation on, the RTI reads nothing for a federate that has not connected with the password:
-the authorisation service is asked before the modules of a Create or Join Federation Execution are read,
-and again when the service is carried out.
-
-Restrict the reading when federates you do not trust can reach the RTI: a listener on a network that
-others share, a port reachable from the internet, or a reverse proxy in front of a loopback listener.
-The RTI warns at start when a listener accepts other hosts (the `WARN` line above), but it cannot see
-the proxy case, where every connection comes from the loopback interface. Two settings restrict it:
-
-* `fom_urls = "none"` (or `--fom-urls none`): no module named by URL is read, and federates send the
-  content. The MicroRTI clients do that unless you ask for a URL with `FomModule::url`, and Pitch
-  FedProClient does it whenever it finds the file where the federate runs.
-* `fom_url_directory` (or `--fom-url-directory`): only the `file:` URLs of the files under one directory
-  are read, and everything else is refused, `..` and symbolic links that lead out included. Keep the
-  certificate, the private key, the password file and the save directory outside it.
-
-The details and the exact messages are in
-[Configure the RTI](/docs/server/fom-urls/).
+When federates you do not trust can reach the RTI, set `fom_urls = "none"`, or `fom_url_directory` to
+allow one directory only. A reverse proxy in front of a loopback listener counts: the RTI cannot see that
+case and gives no warning at start. [FOM modules named by URL](/docs/server/fom-urls/) explains both
+settings, what a federate learns from the answers, and the
+[files to keep out of that directory](/docs/server/fom-urls/#files-to-keep-out-of-the-directory).
 
 ## Limits
 

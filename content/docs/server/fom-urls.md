@@ -49,8 +49,8 @@ CouldNotOpenFOM: could not open FOM module 'file:Chat.xml': the file URL names a
 ```
 
 A Rust federate that created a federation execution with `FomModule::url` got these answers from an RTI
-with the default settings (the directory `/srv/fom` stands for the one used in the test, and a Python
-`http.server` served the files of that directory on port 58302):
+with the default settings. The directory `/srv/fom` stands for the one used in the test, and a Python
+`http.server` served the files of that directory on port 58302:
 
 | Designator | Result |
 | --- | --- |
@@ -143,13 +143,13 @@ with `--fom-url-directory /srv/fom`, the same federate got:
 | `file:../microrti.toml`, `file:///etc/hosts`, `file:Missing.xml`, `file:hosts.xml` (a symbolic link to `/etc/hosts`), `file:sub` (a directory), `http://127.0.0.1:58302/Chat.xml` | `CouldNotOpenFOM` with the message of `fom_urls = "none"` above |
 | `file:notes.txt`, a text file in the directory | `ErrorReadingFOM`: `not a well-formed XML document at line 1, column 1; ...` |
 
-A path with `..`, a symbolic link that leads out of the directory, a directory, a file the RTI cannot
-read and a file that does not exist all get the same answer, so a federate does not learn whether a file
-is there or where the directory is. A hard link in the directory is read like any of its files, so keep
-the directory for FOM modules, with `save_directory` and `service_report_directory` outside it.
+These all get the same answer: a path with `..`, a symbolic link that leads out of the directory, a
+directory, a file the RTI cannot read and a file that does not exist. A federate therefore does not learn
+whether a file is there or where the directory is.
 
-`check-config` prints the key and ends with a comment that names the directory with every symbolic link
-resolved, and the start of the log has the same path in the `directory` field:
+`check-config` prints `fom_url_directory` with the other plain keys. Its output then ends, after the
+`[admin]` table, with a comment that names the directory with every symbolic link resolved. The start of
+the log has the same path in the `directory` field:
 
 ```text
 # FOM modules and MIMs named by file: URL: only the regular files in /srv/fom are read
@@ -158,6 +158,49 @@ resolved, and the start of the log has the same path in the `directory` field:
 ```text
 INFO microrti::server: FOM modules and MIMs named by file: URL are read from this directory only directory=/srv/fom
 ```
+
+### Files to keep out of the directory
+
+Any federate that reaches the RTI can read, as a FOM module, every regular file of the directory and of
+its subdirectories. A hard link in it is read like any of its files. Keep the directory for FOM modules
+and MIMs only, and keep these outside it:
+
+* the RID file, which may hold passwords;
+* the TLS certificate chain and its private key (`tls_certificate_chain`, `tls_private_key`);
+* the password files (`password_file`, and the `_file` entries of `[authorization.federation_passwords]`);
+* the token files of the administration API (`reader_token_file`, `admin_token_file`), and the directory of
+  generated tokens (`MICRORTI_TOKEN_DIRECTORY`);
+* the federation saves (`save_directory`);
+* the MOM service reports (`service_report_directory`);
+* the traces and the event log files of the administration API (`trace_directory`, `event_log_directory`).
+
+A file that is not a FOM module is refused as `ErrorReadingFOM`, and the answer quotes none of its
+content. A file that happens to be a valid FOM module, though, becomes part of the FDD, which the MOM
+shows to the federation execution.
+
+## What a federate can do with URLs
+
+With the default `fom_urls = "all"`, a federate you do not trust can use a URL in three ways:
+
+* It can have the RTI open any file that the RTI's process may read. The content never comes back in a
+  message, but the answer tells whether the file exists and whether it is XML
+  (`No such file or directory (os error 2)` against
+  `not a well-formed XML document at line 1, column 1`). A file that is a valid FOM module becomes part of
+  the FDD.
+* It can have the RTI send an HTTP request to any address the RTI's host reaches, servers inside its own
+  network included. The answer tells whether the connection was refused, got no answer in time, or which
+  HTTP status came back.
+* It can keep the 8 readers of the RTI busy, so that the modules other federates name by URL wait until
+  their time limit (see [limits on reading](#limits-on-reading)).
+
+With authorisation on, the RTI reads nothing for a federate that has not connected with the password. The
+authorisation service is asked before the modules of a Create or Join Federation Execution are read, and
+again when the service is carried out.
+
+Restrict the reading when federates you do not trust can reach the RTI: a listener on a network that
+others share, a port reachable from the internet, or a reverse proxy in front of a loopback listener. The
+RTI warns at start when a listener accepts other hosts, but it cannot see the proxy case, where every
+connection comes from the loopback interface.
 
 ## Mistakes in these settings
 
@@ -175,9 +218,7 @@ microrti: invalid setting `fom_url_root_certificates`: Chat.xml: no PEM certific
 
 Modules sent by content or as a Zip archive are read as before, whatever these settings say. An RTI
 inside a process (`EmbeddedRti`, see [An RTI inside your process](/docs/clients/embedded/)) reads the
-same URLs by default, and has a method to restrict them. [TLS and
-authorisation](/docs/server/security/#files-and-addresses-the-rti-reads) says when to restrict the
-server.
+same URLs by default, and has a method to restrict them.
 
 ## Next steps
 

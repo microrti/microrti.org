@@ -16,15 +16,13 @@ machine as the RTI, started with `--admin-listen 127.0.0.1:15170`, which is the 
 uses by default. `microrti-cli` is not a federate: whatever the agent reads, it cannot slow the
 federation down.
 
-With `--json`, commands print the data of the API unchanged on standard output: one JSON document, or one
-object per line for streams. Integers of 64 bits, such as sequence numbers and object instance handles,
-are strings; attribute and parameter values are objects with the bytes in `raw` and the decoded value in
-`decoded`, for example `{"text": "alice"}`. Errors go to standard error as `{"error": {"code", "message",
-"hint", "command"}}`, where `command` is the command that helps, when there is one. The exit status says what happened: 0 success, 1 failure, 2 bad command line, 3 not found, 4
-refused (token missing or without the right role), 5 server unreachable, 6 conflict.
+With `--json`, commands print the data of the API unchanged, as JSON; [for scripts and
+agents](/docs/server/operate/#for-scripts-and-agents) describes the format, the errors and the exit
+statuses.
 
-An agent that runs as the user who started the RTI needs no token option: `microrti-cli` finds the token
-that the RTI generated. That token also lets the agent act. If the agent must only read, start the RTI
+An agent that runs as the user who started the RTI needs no token option: `microrti-cli` finds
+[the token the RTI generates](/docs/server/security/#the-token-the-rti-generates). That token also lets
+the agent act. If the agent must only read, start the RTI
 with a reader token and no other, and give the agent that one, in the file named by `--token-file` or in
 the environment variable `MICRORTI_TOKEN`:
 

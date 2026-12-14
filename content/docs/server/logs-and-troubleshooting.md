@@ -1,5 +1,6 @@
 ---
 title: "Logs and troubleshooting"
+keywords: "server log, log, errors, troubleshooting"
 seoTitle: "HLA RTI logs and troubleshooting | MicroRTI"
 weight: 40
 description: "What the MicroRTI HLA 4 server writes in its log, line by line, how to choose the level, and what to check when a federate cannot connect or a FOM is refused."
@@ -50,24 +51,17 @@ failed TLS handshakes with the address of the peer. Services refused by the auth
 WebSocket handshakes refused for their origin and federation restores that failed are warnings, so `warn`
 keeps them.
 
-`debug` adds three things: the repeated TLS handshake failures, the messages of the TLS library (target
-`rustls`; its own detailed messages are at `trace`), and every service call that raised an exception.
-The last helps while you write a federate:
+`debug` adds, among other things, the repeated TLS handshake failures and WebSocket origin refusals, the
+messages of the TLS library (target `rustls`; its own detailed messages are at `trace`), and every service
+call that raised an exception. The last helps while you write a federate:
 
 ```text
 DEBUG microrti::service: service raised an exception session=8853f96d9aee8026 service="Destroy Federation Execution" exception=FederatesCurrentlyJoined details=federation execution 'Chat' has joined federates: alice
 ```
 
-The environment variable `RUST_LOG`, when it holds a valid filter, takes over from `log_level` and selects
-a level per module. A value that is not a filter is ignored, and `log_level` applies. This command keeps
-the RTI's own lines at `info` and shows only warnings and errors from the Federate Protocol layer:
-
-```sh
-RUST_LOG=microrti=info,microrti_fedpro=warn microrti
-```
-
-A running server takes a new filter, in the same syntax, from `microrti-cli server log FILTER`. It holds
-until the RTI stops.
+For a level per module, use the environment variable `RUST_LOG`
+([logging](/docs/server/configure/#logging)); a running server also takes a new filter from
+`microrti-cli server log FILTER` ([the server](/docs/server/operate/#the-server-itself-server)).
 
 ## Start and stop
 
@@ -109,7 +103,10 @@ differs in three lines:
 | `Federate Protocol listener ready` | one line per listener, once it accepts connections |
 
 Ctrl-C, `SIGTERM` or `microrti-cli server shutdown --yes` stop the RTI. It ends the remaining sessions and
-prints totals. Stopped through the administration API, the log ends with:
+logs totals. Federates still joined at that moment are lost for their federation execution, and
+federation executions are not kept from one run to the next. Federation saves are kept, when
+`save_directory` is set ([federation saves](/docs/server/federation-saves/)). Stopped through the
+administration API, the log ends with:
 
 ```text
 2026-12-14T17:01:40.653829Z  INFO microrti: the administration API asks the RTI to stop grace_seconds=0.0
@@ -162,14 +159,25 @@ shows. These are the messages you will see while the RTI runs:
 | `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
 | `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
 | `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. The same failure from the same address is logged once a minute, its repetitions at `debug` with `repeated=true`. Not logged when the peer closes the connection during the handshake, as a port scan does |
-| `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)) |
+| `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)). The same origin refused from the same address is logged once a minute, its repetitions at `debug` with `repeated=true` |
 | `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/server/fom-urls/)) |
 | `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
 | `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by an older server (see [federation saves](/docs/server/federation-saves/)) |
 | `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/server/configure/#message-size)) |
 
-A `microrti-cli ping --fedpro` is a short session of its own, so it shows as a `session created` and a
-`session closed by the federate`. Reading the administration API leaves no line in this log.
+A `microrti-cli ping --fedpro` is a short session of its own. It connects and disconnects without
+joining, so it leaves six lines, from `session created` to `session closed by the federate`:
+
+```text
+2026-12-14T17:57:20.146341Z  INFO microrti_fedpro::server: session created session=f3351c5e9fcecb96 peer=Some(127.0.0.1:50861) transport=tcp
+2026-12-14T17:57:20.146657Z  INFO microrti::service: session opened session=f3351c5e9fcecb96 connection=1
+2026-12-14T17:57:20.149205Z  INFO microrti::service: federate connected session=f3351c5e9fcecb96
+2026-12-14T17:57:20.150552Z  INFO microrti::service: federate disconnected session=f3351c5e9fcecb96
+2026-12-14T17:57:20.151030Z  INFO microrti_fedpro::server: session ended session=f3351c5e9fcecb96 reason=terminated by the federate
+2026-12-14T17:57:20.151230Z  INFO microrti::service: session closed by the federate session=f3351c5e9fcecb96
+```
+
+Reading the administration API leaves no line in this log.
 
 When a federate's process ends without resigning, its session waits for `rti_timeout_purge` in case it
 comes back. With `--rti-timeout-purge 2` and bob's process killed with `kill -9`, the log had:
@@ -279,9 +287,12 @@ their federation execution with the designator `file:Chat.xml`. See
 ## Report a problem
 
 Open an issue in the [issue tracker on GitHub](https://github.com/microrti/microrti/issues). Give the
-version (`microrti --version`), the effective settings (`microrti check-config` with your RID file), the
-log at `debug` level around the problem, the FOM modules, and the smallest federate that shows it, with the
-client library and its version.
+version (`microrti --version`) and the effective settings (`microrti check-config` with your RID file, or
+`microrti-cli server settings` on a running server). Add the log at `debug` level around the problem, the
+FOM modules, and the smallest federate that shows it, with the client and its version.
+
+Report a security vulnerability privately instead, through
+[a security advisory on GitHub](https://github.com/microrti/microrti/security/advisories/new).
 
 ## Next steps
 

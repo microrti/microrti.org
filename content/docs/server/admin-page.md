@@ -51,9 +51,9 @@ reach until `Cranes` moves.
 | Which one crashed? | The sentence at the top, with the cause. The whole list is under "Details of the federation execution". |
 | Why can a federate not join? | "A federate cannot join?", on the Overview. |
 
-You do not have to watch. In the menu at the top right, under your role, "Notify me of trouble" has the
-browser tell you, when the tab is in the background, that a federate is lost, that a save or a restore
-failed, or that logical time has been held back for more than 30 seconds.
+You do not have to watch. In the menu at the top right, under your role, turn on "Notify me of trouble".
+While the tab is in the background, the browser then tells you that a federate is lost, that a save or a
+restore failed, or that logical time has been held back for more than 30 seconds.
 
 An administrator can also act from the page: resign a federate, end its session, destroy a federation
 execution, stop the RTI. The page says who is affected and asks before it does anything.
@@ -71,8 +71,8 @@ FOM:
 
 {{< screenshot name="trace" alt="The trace of the federate Vessels: calls and callbacks, newest first, with the time of each, the object instance, the decoded values and how long the RTI took." >}}
 
-"Start the trace" begins with the next call. That is too late for a federate that fails as it starts, so
-the button next to it, "Trace Vessels each time it joins", has the RTI trace the federate from its Join
+"Start the trace" begins with the next call. That is too late for a federate that fails as it starts.
+The button next to it, "Trace Vessels each time it joins", has the RTI trace the federate from its Join
 Federation Execution on, whenever you start it again. For a federate that has never joined, use "Trace
 federates as they join", under "Details of the federation execution", or
 [`microrti-cli trace-rules`](/docs/server/operate/#trace-a-federate-from-its-first-call-trace-rules).
