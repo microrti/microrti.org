@@ -12,10 +12,10 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 
 - [Getting started](https://microrti.org/docs/start/): the paths through the documentation, and what you need
 - [Install and run the RTI](https://microrti.org/docs/start/install/): installers, archives and Cargo on macOS, Windows and Linux
-- [A five-minute tour](https://microrti.org/docs/start/tour/): two chat federates, microrti-cli and a demonstration federation, on installed binaries
+- [A five-minute tour](https://microrti.org/docs/start/tour/): two chat federates, microrti-cli and a demonstration federation, on installed binaries, or with Python only
 - [Your first federate in Rust](https://microrti.org/docs/start/first-federate-rust/): tutorial with the crate microrti-client
 - [Your first federate in Python](https://microrti.org/docs/start/first-federate-python/): tutorial with the package microrti from PyPI
-- [Coming from HLA Evolved](https://microrti.org/docs/start/from-hla-evolved/): HLA Evolved federates and FOM modules on MicroRTI, what was tried and what to check
+- [Coming from HLA Evolved](https://microrti.org/docs/start/from-hla-evolved/): HLA Evolved federates and FOM modules on MicroRTI, what was tried, how to port the code to HLA 4, and what to check
 
 ## Evaluate
 

@@ -2,14 +2,15 @@
 title: "Coming from HLA Evolved"
 seoTitle: "From HLA Evolved (1516-2010) to MicroRTI and HLA 4"
 weight: 40
-description: "For developers of HLA Evolved federates: what runs unchanged on MicroRTI, how a 1516-2010 federate connects, how 2010 FOM modules are read, and what to check."
+description: "For HLA Evolved developers: build and run 1516-2010 federates unchanged on MicroRTI, how 2010 FOM modules are read, and how to port Java or C++ code to HLA 4."
 ---
 
 # Coming from HLA Evolved
 
 This page is for developers who have federates written for HLA Evolved (IEEE 1516-2010) and want to run
-them on MicroRTI, an HLA 4 RTI. It says what was seen to work, what changes when a federate connects,
-how FOM modules in the 2010 format are read, and which differences in behaviour to look for.
+them on MicroRTI, an HLA 4 RTI. It shows how to build and run 2010 federates unchanged, what changes
+when a federate connects, how FOM modules in the 2010 format are read, and which differences in
+behaviour to look for. Its last part lists what changes in Java or C++ code ported to the HLA 4 APIs.
 [Why HLA 4](/docs/learn/why-hla-4/) explains what the 2025 edition changes and why.
 
 ## What runs as it is
@@ -21,27 +22,27 @@ protocol. The open-source [Pitch FedProClient](https://github.com/Pitch-Technolo
 IEEE 1516-2010 (namespace `rti1516e`, library target `fedpro_librti1516e`). Your federate links with it
 in place of the library of its former RTI.
 
-This is what was run, with FedProClient v2.1.1 against `microrti` 0.7.0 over TCP, on macOS:
+The two HLA Evolved chat samples of FedProClient v2.1.1 (`java/sample_evolved` and `cpp/sample_evolved`)
+were built unchanged and run against `microrti` 0.7.0 over TCP, on macOS. The steps below are the ones
+used. Work in an empty directory; it will hold FedProClient and, for C++, protobuf and the build of the
+C++ sample, side by side.
 
-* The HLA Evolved chat samples of FedProClient (`java/sample_evolved` and `cpp/sample_evolved`), built
-  unchanged, with their own FOM module `Chat-evolved.xml` in the 2010 format. The Java one was built
-  with `javac` and JDK 11, the C++ one with CMake, Apple clang and protobuf 3.21, the way
-  [C++ client](/docs/clients/cpp/) builds the HLA 4 library.
-* The Java sample created the federation execution, the C++ sample and the Rust `chat` example
-  (`chat --federation ChatRoom`) joined it, and all three exchanged lines. The Rust federate printed:
+### Start an RTI
 
-```text
-* rusty joined ChatRoom at tcp://127.0.0.1:49465; type a line to say it, end the input (Ctrl-D) to leave
-* eva joined
-* cleo joined
-<eva> hello from Java Evolved
-<cleo> hello from C++ Evolved
-* cleo left
-* left ChatRoom
+In a terminal of its own:
+
+```sh
+microrti --listen tcp://127.0.0.1:15164
 ```
 
-The Java library of the Evolved variant was built like the HLA 4 one of
-[Java client](/docs/clients/java/#from-source), from the Evolved sources:
+The samples take the RTI address as their only argument, as `HOST:PORT` without the `tcp://` prefix:
+here `127.0.0.1:15164`.
+
+### Build and run the Java sample
+
+This needs JDK 11 or later; JDK 11 was used. The Java library of the Evolved variant is built like the
+HLA 4 one of [Java client](/docs/clients/java/#from-source), from the Evolved sources. The last command
+compiles the sample:
 
 ```sh
 git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
@@ -52,11 +53,123 @@ find api/HLA1516-2025/src protobuf/src/java session/src client_common/src client
 javac --release 11 -nowarn -proc:none -encoding UTF-8 -cp "lib/*" -d build/evolved @build/evolved-sources.txt
 cp -R client_evolved/resources/META-INF build/evolved/
 jar cf build/fedpro-client-evolved.jar -C build/evolved .
+javac --release 11 -cp "build/fedpro-client-evolved.jar:lib/*" -d build/sample-evolved \
+  sample_evolved/src/se/pitch/oss/chat1516e/Chat.java
 ```
 
-The federate then runs with `build/fedpro-client-evolved.jar` and the jars of `lib` on its class path.
-For C++, the `CMakeLists.txt` of [C++ client](/docs/clients/cpp/#a-federate-and-its-cmake-file) works
-with `fedpro_librti1516e` in place of `fedpro_librti1516_4`.
+The library took about 30 seconds to compile on a laptop. `javac` prints a note about unchecked
+operations; it is harmless. The sample opens its FOM module `Chat-evolved.xml` in the current directory,
+so run it from `sample_evolved`:
+
+```sh
+cd sample_evolved
+java -cp "../build/fedpro-client-evolved.jar:../build/sample-evolved:../lib/*" se.pitch.oss.chat1516e.Chat 127.0.0.1:15164
+```
+
+On Windows, the class path separator is `;` instead of `:`. The sample creates the federation execution
+`ChatRoom` unless it exists, joins it, and asks for your name. Each line you type is then sent to the
+room; a line with a single `.` leaves.
+
+### Build and run the C++ sample
+
+This needs CMake 3.19 or later, a C++14 compiler and protobuf 3.21. Build protobuf 3.21.12 into
+`protobuf-install` in your working directory, as
+[C++ client](/docs/clients/cpp/#build-protobuf-321) shows. Then build the sample, from the directory
+that holds `FedProClient`, with a CMake file of your own that builds the library from its source list:
+
+```sh
+mkdir chat-evolved && cd chat-evolved
+```
+
+`CMakeLists.txt`:
+
+```cmake
+cmake_minimum_required(VERSION 3.19)
+project(chat_evolved LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+set(FEDPRO_CPP "" CACHE PATH "The cpp directory of a FedProClient checkout")
+find_package(Protobuf 3.21.0...<3.22.0 CONFIG REQUIRED)
+find_package(Threads REQUIRED)
+
+set(HLA_1516_2010_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2010")
+set(HLA_1516_2025_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2025")
+set(FEDPRO_CXX_FLAGS_EVOLVED -Wno-deprecated-declarations)
+set(FEDPRO_CXX_FLAGS_HLA4 "")
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+   set(FEDPRO_CXX_FLAGS_HLA4 "SHELL:-include cstdint")
+endif ()
+add_subdirectory("${FEDPRO_CPP}/src" fedpro EXCLUDE_FROM_ALL)
+
+add_executable(chat-evolved "${FEDPRO_CPP}/sample_evolved/src/Chat.cpp")
+target_compile_options(chat-evolved PRIVATE ${FEDPRO_CXX_FLAGS_EVOLVED})
+target_link_libraries(chat-evolved PRIVATE fedpro_librti1516e Threads::Threads)
+```
+
+It is the file of [C++ client](/docs/clients/cpp/#a-federate-and-its-cmake-file), with the 2010
+library target `fedpro_librti1516e` in place of `fedpro_librti1516_4` and the sample as its source.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DFEDPRO_CPP="$PWD/../FedProClient/cpp" -DCMAKE_PREFIX_PATH="$PWD/../protobuf-install"
+cmake --build build --parallel
+```
+
+With Apple clang 21, this took about 35 seconds. Run the sample from the directory that holds its FOM
+module:
+
+```sh
+cd ../FedProClient/cpp/sample_evolved
+../../../chat-evolved/build/chat-evolved 127.0.0.1:15164
+```
+
+It asks for your name and reads lines like the Java sample. After `.`, it waits for one more Enter
+before it exits.
+
+### What they printed
+
+The Java sample joined as `eva`, the C++ sample as `cleo`, and the Rust `chat` example of MicroRTI joined
+the same room with `chat --rti tcp://127.0.0.1:15164 --name rusty --federation ChatRoom`. All three
+exchanged lines. In this run a script typed the input, so the typed lines do not appear. The Rust
+federate printed:
+
+```text
+* rusty joined ChatRoom at tcp://127.0.0.1:15164; type a line to say it, end the input (Ctrl-D) to leave
+* eva joined
+* cleo joined
+<eva> hello from Java Evolved
+<cleo> hello from C++ Evolved
+* cleo left
+* eva left
+* left ChatRoom; the room is closed
+```
+
+The Java sample:
+
+```text
+Enter your name: Type messages you want to send. To exit, type . <ENTER>
+> [rusty has joined]
+> [cleo has joined]
+> > cleo: hello from C++ Evolved
+> [cleo has left]
+```
+
+The C++ sample:
+
+```text
+Enter your name: [ rusty has joined the chat ]
+> Type messages you want to send. To exit, type . <ENTER>
+> eva: hello from Java Evolved
+> 
+Press <ENTER> to shutdown
+```
+
+The two samples announce a participant when they receive its `Name` attribute, and they never ask for
+it. So `cleo`, which joined after `eva` had sent her name, did not announce her; the lines still
+arrived.
 
 That covers connect, create, join, publication and subscription, name reservation, object registration
 and discovery, attribute updates, interactions, resign and destroy. Nothing else of the 2010 API has
@@ -65,7 +178,8 @@ and restore or Management Object Model. Only TCP, macOS and the two samples were
 
 The other way is to port the federate to an HLA 4 client: FedProClient for the standard HLA 4
 [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) APIs, tested much further against MicroRTI, or
-the [Rust](/docs/clients/rust/) and [Python](/docs/clients/python/) clients of MicroRTI. Federates of
+the [Rust](/docs/clients/rust/) and [Python](/docs/clients/python/) clients of MicroRTI.
+[Port the code to HLA 4](#port-the-code-to-hla-4) lists what changes in Java and C++. Federates of
 IEEE 1516-2000 or HLA 1.3 must be ported.
 
 ## What changes at Connect
@@ -161,10 +275,104 @@ all of them. Seen in the tests:
 
 | Exception from the RTI | Java Evolved variant | C++ Evolved variant |
 | --- | --- | --- |
-| `CouldNotOpenFOM` | `CouldNotOpenFDD` | `Unexpected exception 'CouldNotOpenFOM'`, as `RTIinternalError` |
-| `InconsistentFOM` | `RTIinternalError: Unexpected exception 'InconsistentFOM'` | not tried |
+| `CouldNotOpenFOM` | `CouldNotOpenFDD` | `RTIinternalError`: `Unexpected exception 'CouldNotOpenFOM'` |
+| `InconsistentFOM` | `RTIinternalError`: `Unexpected exception 'InconsistentFOM'` | `RTIinternalError`: `Unexpected exception 'InconsistentFOM'` |
 
-A federate that catches the 2010 exception may get `RTIinternalError` instead.
+A federate that catches the 2010 exception may get `RTIinternalError` instead. The first row is what
+the samples report when they are started outside the directory of `Chat-evolved.xml`. The Java one
+sends the module as a `file:` URL, and the RTI cannot open it (the start of the path is shortened
+here):
+
+```text
+hla.rti1516e.exceptions.CouldNotOpenFDD: could not open FOM module 'file:/.../FedProClient/java/Chat-evolved.xml': No such file or directory (os error 2)
+```
+
+The C++ one sends the bare name, which the RTI refuses because it is not a URL:
+
+```text
+Unexpected exception 'CouldNotOpenFOM': could not open FOM module 'Chat-evolved.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
+```
+
+## Port the code to HLA 4
+
+To use the HLA 4 APIs, a federate changes its package or namespace, its Connect call, some argument
+types and some callbacks. The tables below come from comparing the 2010 API that FedProClient v2.1.1
+ships with the HLA 4 API of IEEE 1516.1-2025 (12.11 for Java, 12.12 for C++), method by method. They are
+not exhaustive: arguments are compared only for the methods the chat samples use, and the encoding and
+time classes were not compared.
+
+As a check, the two Evolved chat samples were ported this way. They compiled against the HLA 4
+libraries of FedProClient v2.1.1 (`fedpro-client-hla4.jar`, built as in
+[Java client](/docs/clients/java/#from-source), and `fedpro_librti1516_4`). They then chatted with the
+Rust `chat` on `microrti` 0.7.0, still with their 2010 FOM module. The Java sample needed changes to
+its imports, its Connect call, the two FOM module arguments and three callbacks:
+
+```java
+// HLA Evolved
+_rtiAmbassador.connect(this, CallbackModel.HLA_IMMEDIATE, "crcAddress=" + rtiHost);
+_rtiAmbassador.joinFederationExecution("Chat", FEDERATION_NAME, new URL[] {fddFile.toURI().toURL()});
+
+// HLA 4
+_rtiAmbassador.connect(this, CallbackModel.HLA_IMMEDIATE,
+      RtiConfiguration.createConfiguration().withRtiAddress(rtiHost));
+_rtiAmbassador.joinFederationExecution("Chat", FEDERATION_NAME, new String[] {fddFile.getPath()});
+```
+
+### Java
+
+| | HLA Evolved (`hla.rti1516e`) | HLA 4 (`hla.rti1516_2025`) |
+| --- | --- | --- |
+| Packages | `hla.rti1516e` and its `encoding`, `exceptions` and `time` packages | `hla.rti1516_2025`, the same three, and `auth` for credentials |
+| Connect (4.2) | a local settings designator, a `String` | an `RtiConfiguration`, credentials such as `HLAplainTextPassword`, or both; returns a `ConfigurationResult` |
+| FOM modules at Create and Join (4.5, 4.11) | `URL` or `URL[]` | `String` or `String[]` designators |
+| A MIM at Create (4.5) | an extra `URL` argument of `createFederationExecution` | `createFederationExecutionWithMIM` |
+| Reflect Attribute Values, Receive Interaction, Remove Object Instance (6.11, 6.13, 6.17) | sent order type and a `Supplemental…Info` object | producing federate, and sent regions for the first two, as arguments; no sent order type without a timestamp (12.10) |
+| Discover Object Instance (6.9) | with or without the producing federate | always with it |
+| Relevance and scope advisory switches (10.34–10.41) | `enable…Switch()` and `disable…Switch()` | `set…Switch(boolean)` and `get…Switch()` |
+| Reserve and Release Multiple Object Instance Names (6.5, 6.7) | `reserveMultipleObjectInstanceName` | `reserveMultipleObjectInstanceNames`, and likewise for release |
+| Dimensions (10.21) | `getAvailableDimensionsForClassAttribute` | `getAvailableDimensionsForObjectClass` |
+
+### C++
+
+| | HLA Evolved (`rti1516e`) | HLA 4 (`rti1516_2025`) |
+| --- | --- | --- |
+| Namespace | `rti1516e` | `rti1516_2025` |
+| Headers | `RTI/`; `LogicalTime.h`, `LogicalTimeFactory.h` and `LogicalTimeInterval.h` directly in it | `RTI/`; the logical time headers in `RTI/time/`, plus `RTI/RtiConfiguration.h`, `RTI/auth/`, `RTI/libauth/` and `RTI/libfedtime/` (12.12.1.1) |
+| Ownership | `std::auto_ptr`, from `createRTIambassador` for example | `std::unique_ptr` |
+| Exception specifications | `RTI_THROW (...)` on the declarations | none |
+| Connect (4.2) | a `std::wstring` local settings designator | `RtiConfiguration::createConfiguration().withRtiAddress(...)`, credentials, or both; returns a `ConfigurationResult` |
+| Reflect Attribute Values, Receive Interaction (6.11, 6.13) | handles by value, `OrderType`, `TransportationType` and a `Supplemental…Info` | handles by `const &`, a `TransportationTypeHandle`, the producing federate and a `RegionHandleSet const *` of sent regions |
+| FedProClient library target | `fedpro_librti1516e` | `fedpro_librti1516_4` |
+
+The Java and C++ method changes for the advisory switches, the multiple name reservation and the
+dimensions are the same, with the C++ spelling.
+
+### Exceptions
+
+In both languages, `CouldNotOpenFDD`, `ErrorReadingFDD` and `InconsistentFDD` become `CouldNotOpenFOM`,
+`ErrorReadingFOM` and `InconsistentFOM`. Both gain `InvalidCredentials`, `InvalidFOM`, `InvalidMIM`,
+`InvalidObjectInstanceHandle`, `InvalidTransportationTypeHandle`, `ReportServiceInvocationsAreSubscribed`
+and `Unauthorized`. Others are gone, such as `InvalidLocalSettingsDesignator`, `UnknownName` and the
+`…AdvisorySwitchIsOn` and `…AdvisorySwitchIsOff` family. The list of removed exceptions is longer in
+C++ than in Java; compare the `exceptions` package or `RTI/Exception.h` of the two APIs.
+
+### Services the 2010 APIs do not have
+
+No service of the 2010 Java `RTIambassador` is missing from HLA 4 except through the renames above.
+HLA 4 adds:
+
+* List Federation Execution Members (4.9), with its callbacks (4.10), and Federate Resigned (4.13);
+* directed interactions: publication and subscription by object class (5.6, 5.7, 5.12, 5.13), Send and
+  Receive Directed Interaction (6.14, 6.15);
+* Change Default Attribute Transportation Type (6.27) and Change Default Attribute Order Type (8.25);
+* Flush Queue Grant (8.13), the callback that answers Flush Queue Request (8.12);
+* Normalize Object Class Handle, Normalize Interaction Class Handle and Normalize Object Instance
+  Handle (10.31–10.33);
+* get and set services for the Convey Region Designator Sets, Service Reporting, Exception Reporting
+  and Send Service Reports To File switches (10.42, 10.43, 10.46–10.51), and get services for the
+  switches set in the FOM (10.52–10.56).
+
+[Why HLA 4](/docs/learn/why-hla-4/) explains several of them.
 
 ## Check before you migrate
 
@@ -178,6 +386,7 @@ A federate that catches the 2010 exception may get `RTIinternalError` instead.
 * Your exception handling does not depend on `InconsistentFDD`, `CouldNotOpenFDD` or other 2010
   exceptions that HLA 4 renamed.
 * The RTI runs without authorisation, unless you have checked how your library sends credentials.
+* If you port the code to the HLA 4 APIs, go through [Port the code to HLA 4](#port-the-code-to-hla-4).
 * Test the services your federates use, and your transport, platform and compiler: the list in
   [What runs as it is](#what-runs-as-it-is) is all that was tried. The
   [compliance matrix](/docs/reference/compliance/) gives what MicroRTI implements, service by service.

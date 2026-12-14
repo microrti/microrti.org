@@ -1,6 +1,6 @@
 ---
 title: "Getting started"
-seoTitle: "HLA RTI tutorial: run your first federation | MicroRTI"
+seoTitle: "Getting started with MicroRTI, an HLA 4 RTI | MicroRTI"
 weight: 10
 description: "Where to begin with MicroRTI, the open-source HLA 4 RTI: install the server, take a five-minute tour, write a federate in Rust or Python, or migrate."
 ---
@@ -30,4 +30,5 @@ them.
 * For a federate in Rust: Rust 1.88 or later.
 * For a federate in Python: CPython 3.11 or later. A source build of the package also needs Rust 1.88 or
   later.
-* For the five-minute tour: the RTI, and Rust 1.88 or later to install the example federates.
+* For the five-minute tour: the RTI, and Rust 1.88 or later to install the example federates. Its
+  variant [without Rust](/docs/start/tour/#without-rust) needs CPython 3.11 or later instead.

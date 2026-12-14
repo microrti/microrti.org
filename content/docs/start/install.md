@@ -186,14 +186,14 @@ A federate can use any of the first four addresses as its RTI address; the last 
 ```
 
 At the default level, `info`, the log records listeners, sessions opened and closed, federation
-executions created and destroyed, federates joining and resigning, and failed TLS handshakes (the same
-failure from the same address once a minute); a service refused for lack of the right password is a
-warning. `--log-level debug` adds every service call that raises an exception. The file named on the second
+executions created and destroyed, and federates joining and resigning. It also records failed TLS
+handshakes, the same failure from the same address once a minute. A service refused for lack of the right
+password is a warning. `--log-level debug` adds every service call that raises an exception. The file named on the second
 line holds the token of the administration API, and `microrti-cli` finds it by itself. The log gives its
 full path, such as `/Users/you/.microrti/tokens/...`; this page writes `~` for the home directory. The
 next two lines describe defaults you may want to change.
 
-The first is about FOM modules. The MicroRTI clients send the content of a module, but a federate may
+The first is about FOM modules. The MicroRTI clients send the content of a module. A federate may
 instead name it by a `file:`, `http:` or `https:` URL, and by default the RTI then reads it: any file its
 process may read, any address its host can reach. That suits a machine of your own. When federates you
 do not trust can reach the RTI, restrict it with `fom_urls = "none"` or `fom_url_directory`
@@ -205,7 +205,7 @@ hosts can reach, such as `0.0.0.0`, this line is a warning, worded for that case
 ```
 
 The second line says that federation saves are kept in memory unless you give the RTI a directory for
-them ([Configure the RTI](/docs/server/federation-saves/)).
+them ([Federation saves](/docs/server/federation-saves/)).
 
 > [!NOTE]
 > Coming from 0.4? Version 0.5.0 changes three things for an operator. The server now reads the FOM
@@ -236,7 +236,12 @@ The exit status is 0 when the API answers and 5 when it does not, with the reaso
 so it fits in scripts:
 
 ```sh
-microrti-cli health && echo the RTI is up
+microrti-cli --rti http://127.0.0.1:60069 health && echo the RTI is up
+```
+
+```text
+ok
+the RTI is up
 ```
 
 `microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
@@ -263,8 +268,8 @@ the `listening on` lines tell you that the listeners are open.
 > [!NOTE]
 > Coming from 0.5? `microrti-cli` 0.6 is a client of the administration API and never joins a
 > federation execution. `--rti` is now the URL of that API, so start the server with `--admin-listen`.
-> `ping` without `--fedpro` asks the API, `list` is `federations list`, `members` is `federates list`,
-> `monitor` is `federation watch`, and `send` is gone: see
+> `ping` without `--fedpro` asks the API. The old commands have new names: `list` is `federations list`,
+> `members` is `federates list` and `monitor` is `federation watch`. `send` is gone. See
 > [Watch and operate a federation](/docs/server/operate/).
 
 > [!NOTE]

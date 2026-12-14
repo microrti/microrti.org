@@ -16,7 +16,7 @@ has the short definitions.
 ## What you need
 
 * Rust 1.88 or later (`rustc --version` tells you which one you have).
-* The `microrti` server. `cargo install microrti` builds and installs it;
+* The `microrti` server. `cargo install --locked microrti` builds and installs it;
   [Install and run the RTI](/docs/start/install/) lists the other ways.
 * Three terminals: one for the server and one for each federate.
 

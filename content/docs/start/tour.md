@@ -23,7 +23,8 @@ cargo install --locked microrti microrti-cli microrti-examples
 ```
 
 This one command installs all four programs in the `bin` directory under `CARGO_HOME` (`~/.cargo/bin`
-by default). Leave out `microrti microrti-cli` if the installers already put them there.
+by default). Leave out `microrti microrti-cli` if the installers already put them there. Without Rust,
+see [Without Rust](#without-rust): the same chat runs in Python.
 
 > [!NOTE]
 > macOS has a program of its own named `chat`, in `/usr/sbin`. If `which chat` does not name the Cargo
@@ -167,14 +168,82 @@ Press Ctrl-C in its terminal. Last, press Ctrl-C in the RTI's terminal. The end 
 2026-12-14T17:09:58.844134Z  INFO microrti: microrti stopped sessions=2 calls=41 callbacks=9
 ```
 
-Two sessions, one per `chat`: `microrti-cli` opened none. If a federate is still joined when the last
-`chat` leaves, `Chat` stays on the RTI. `microrti-cli federations list` shows it, and
+Two sessions, one per `chat`: `microrti-cli` opened none. If another federate (not a chat) is still
+joined when the last chat leaves, `Chat` stays on the RTI. `microrti-cli federations list` shows it, and
 `microrti-cli federation destroy Chat --yes` removes it once nobody is joined.
 
 > [!TIP]
 > Stop the federates before the RTI. When the RTI disappears, `chat` tries to resume its session for up
 > to 600 seconds (the client setting `FED_TIMEOUT_RECONNECT`). Ctrl-C still stops it: if the RTI cannot
 > be reached two seconds after the signal, `chat` quits without resigning, with exit status 1.
+
+## Without Rust
+
+The tour needs no Rust if the chat is in Python. The server and `microrti-cli` come from the installers
+of [Install and run the RTI](/docs/start/install/), which need no Rust either. The Python client has its
+own chat example, `examples/chat.py`, with the same FOM module and conventions as the Rust `chat`, so
+the two can sit in the same room. The example is in the
+[repository of the Python client](https://github.com/microrti/microrti-python/tree/v0.5.0/examples) and
+in its source archive on PyPI, not in the package that pip installs. With CPython 3.11 or later:
+
+```sh
+mkdir py-chat
+cd py-chat
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install microrti==0.5.0
+mkdir fom
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-python/v0.5.0/examples/chat.py
+curl -fsSL -o fom/Chat.xml https://raw.githubusercontent.com/microrti/microrti-python/v0.5.0/examples/fom/Chat.xml
+```
+
+On Windows, create and activate the environment as
+[Your first federate in Python](/docs/start/first-federate-python/#install-the-package) shows. Start
+the RTI as in terminal 1 above. In terminals 2 and 3, from `py-chat`, activate the environment with
+`. .venv/bin/activate`, then:
+
+```sh
+python chat.py --name alice
+```
+
+```sh
+python chat.py --name bob
+```
+
+Like `chat`, `chat.py` looks for the RTI at `tcp://localhost:15164` and joins the federation execution
+`Chat`; `--rti` and `--federation` change them. `microrti-cli` in terminal 4 works as above. In this run,
+a script typed alice's and bob's lines, so the lines they typed do not appear. Alice's terminal:
+
+```text
+* alice joined Chat at tcp://localhost:15164; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined
+<bob> hello alice, lunch at noon?
+* bob left
+* left Chat; the room is closed
+```
+
+Bob's:
+
+```text
+* bob joined Chat at tcp://localhost:15164; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined
+<alice> hi bob
+<alice> yes, see you there
+* left Chat
+```
+
+And `federation watch`, until both had left:
+
+```text
+interaction class=HLAinteractionRoot.Communication federate=1 Message="hi bob" Sender="alice"
+interaction class=HLAinteractionRoot.Communication federate=2 Message="hello alice, lunch at noon?" Sender="bob"
+interaction class=HLAinteractionRoot.Communication federate=1 Message="yes, see you there" Sender="alice"
+delete      object=2 federate=2
+delete      object=1 federate=1
+```
+
+Ctrl-D leaves, as with `chat`. A Rust `chat` and a Python `chat.py` can share the room: each sees the
+other join and hears its lines. The restaurant demo below exists in Rust only.
 
 ## One more: the Restaurant sample
 
