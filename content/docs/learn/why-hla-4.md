@@ -202,6 +202,6 @@ I/ITSEC 2024 point to: see [Monte-Carlo runs and designs of experiments](/docs/l
 ## Next steps
 
 * [The Federate Protocol](/docs/learn/concepts/#the-federate-protocol), among the concepts of HLA
-* [Clients](/docs/clients/): which library to use, in which language
+* [Federate clients](/docs/clients/): which library to use, in which language
 * [TLS and authorisation](/docs/server/security/)
 * [Compliance matrix](/docs/reference/compliance/): every service and its state in MicroRTI

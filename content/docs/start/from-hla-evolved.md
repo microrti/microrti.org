@@ -186,5 +186,5 @@ A federate that catches the 2010 exception may get `RTIinternalError` instead.
 
 * [Install and run the RTI](/docs/start/install/), then try your federates against it.
 * [Why HLA 4](/docs/learn/why-hla-4/): the Federate Protocol, TLS, session resume and the new services.
-* [Clients](/docs/clients/): the HLA 4 clients in Rust, Python, Java and C++.
+* [Federate clients](/docs/clients/): the HLA 4 clients in Rust, Python, Java and C++.
 * [Questions and answers](/docs/evaluate/faq/): versions, platforms, licence.

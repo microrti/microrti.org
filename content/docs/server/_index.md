@@ -1,12 +1,12 @@
 ---
 aliases: ["/docs/guides/"]
-title: "Server"
-seoTitle: "The MicroRTI server: run, secure and watch an HLA 4 RTI"
+title: "RTI server"
+seoTitle: "HLA RTI server: run, secure and watch MicroRTI"
 weight: 40
 description: "The microrti server of the MicroRTI HLA 4 RTI: what it is, its transports and ports, and the pages on configuration, security, saves, logs and microrti-cli."
 ---
 
-# Server
+# The RTI server
 
 This section is for whoever runs the RTI. `microrti` is the server of MicroRTI: one program that hosts one
 HLA 4 Run-Time Infrastructure (IEEE 1516.1-2025) and serves federates over the standard Federate Protocol.

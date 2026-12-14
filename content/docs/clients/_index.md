@@ -1,11 +1,11 @@
 ---
-title: "Clients"
+title: "Federate clients"
 seoTitle: "HLA 4 client libraries: Rust, Python, Java, C++ | MicroRTI"
 weight: 30
 description: "Which client library to use for an HLA 4 federate on MicroRTI: Rust, Python, Java or C++ over the standard Federate Protocol, and how to get each today."
 ---
 
-# Clients
+# Federate clients
 
 An HLA federate needs a client library to talk to the RTI. Up to HLA Evolved, that library came with the
 RTI and spoke whatever protocol its makers chose. [HLA 4 adds a standard one](/docs/learn/why-hla-4/), the

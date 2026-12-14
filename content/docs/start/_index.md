@@ -21,7 +21,7 @@ them.
 | Write a federate in Rust | [Your first federate in Rust](/docs/start/first-federate-rust/) |
 | Write a federate in Python | [Your first federate in Python](/docs/start/first-federate-python/) |
 | Bring federates written for HLA Evolved (IEEE 1516-2010) | [Coming from HLA Evolved](/docs/start/from-hla-evolved/) |
-| Write a federate in Java or C++ with the standard HLA 4 APIs | [Clients](/docs/clients/) |
+| Write a federate in Java or C++ with the standard HLA 4 APIs | [Federate clients](/docs/clients/) |
 
 ## What you need
 

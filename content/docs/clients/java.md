@@ -342,7 +342,7 @@ Each of these was provoked against a local `microrti`. The exception comes out o
 
 ## Next steps
 
-* [Clients](/docs/clients/): how the other clients compare.
+* [Federate clients](/docs/clients/): how the other clients compare.
 * [C++ client](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
 * [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.

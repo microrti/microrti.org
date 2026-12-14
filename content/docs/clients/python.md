@@ -592,4 +592,4 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
 * [An RTI inside your process](/docs/clients/embedded/): tests, scripts and notebooks in one process.
 * [Logical time, explained](/docs/learn/time/), then `examples/time_management.py` of the repository.
 * [TLS and authorisation](/docs/server/security/): the server side of the connection settings.
-* [Clients](/docs/clients/): the clients for Rust, Java and C++.
+* [Federate clients](/docs/clients/): the clients for Rust, Java and C++.

@@ -35,7 +35,7 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 
 ## Federate clients
 
-- [Clients](https://microrti.org/docs/clients/): the four clients compared, and several languages in one federation
+- [Federate clients](https://microrti.org/docs/clients/): the four clients compared, and several languages in one federation
 - [Rust client](https://microrti.org/docs/clients/rust/): reference of microrti-client
 - [Python client](https://microrti.org/docs/clients/python/): reference of the package microrti
 - [Java client](https://microrti.org/docs/clients/java/): the standard API hla.rti1516_2025, with the open-source FedProClient
@@ -44,7 +44,7 @@ over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Lice
 
 ## RTI server
 
-- [Server](https://microrti.org/docs/server/): the microrti binary, its transports and ports, and the pages of the section
+- [RTI server](https://microrti.org/docs/server/): the microrti binary, its transports and ports, and the pages of the section
 - [Configure the RTI](https://microrti.org/docs/server/configure/): every setting of the RID file and the command line, environment variables, and check-config
 - [FOM modules named by URL](https://microrti.org/docs/server/fom-urls/): which file:, http: and https: URLs the RTI reads, and its limits
 - [Federation saves](https://microrti.org/docs/server/federation-saves/): where the RTI keeps its part of a save

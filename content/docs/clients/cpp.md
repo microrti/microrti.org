@@ -311,7 +311,7 @@ exception:
 
 ## Next steps
 
-* [Clients](/docs/clients/): how the other clients compare.
+* [Federate clients](/docs/clients/): how the other clients compare.
 * [Java client](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
 * [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.

@@ -592,4 +592,4 @@ cargo doc -p microrti-client --no-deps --open
 * [An RTI inside your process](/docs/clients/embedded/): tests and simulations in one process.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
 * [TLS and authorisation](/docs/server/security/): the server side of the connection settings.
-* [Clients](/docs/clients/): the clients for Python, Java and C++.
+* [Federate clients](/docs/clients/): the clients for Python, Java and C++.

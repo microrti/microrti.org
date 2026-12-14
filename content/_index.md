@@ -90,7 +90,7 @@ bob received: Hello, bob
 | Install the RTI and see a federation run | [Install](/docs/start/install/), then [the tour](/docs/start/tour/) |
 | Write a first federate | [In Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/) |
 | Understand HLA before writing code | [HLA in plain words](/docs/learn/) |
-| Run a shared RTI for a team | [Server](/docs/server/), then [logs and troubleshooting](/docs/server/logs-and-troubleshooting/) |
+| Run a shared RTI for a team | [RTI server](/docs/server/), then [logs and troubleshooting](/docs/server/logs-and-troubleshooting/) |
 
 ## How it is tested {anchor=false}
 
