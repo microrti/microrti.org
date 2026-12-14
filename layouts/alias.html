@@ -1,9 +1,12 @@
 {{- /*
   The page left at an old address (front matter `aliases`, and the `aliases` of the pages made by
-  content/docs/reference/_content.gotmpl). Hugo's own page sends the reader to the new address without
-  the part after "#", which a server never sees: a script carries it over, and sends a section that moved
-  to another page there. Without JavaScript, the refresh and the link lead to the top of the new page.
-  Both kinds of address keep working: /docs/guides/configure/#no-url and /docs/guides/configure/.
+  content/docs/reference/_content.gotmpl). The refresh of 0 seconds in <head>, outside <noscript>, is
+  the redirect search engines follow, together with the canonical link. It drops the part after "#",
+  which a server never sees: the script before it carries that part over, and sends a section that moved
+  to another page there. The script runs first, and Chrome then leaves the refresh aside (checked in
+  headless Chrome: one redirect, "#" kept). Without JavaScript, the refresh and the link lead to the top
+  of the new page. Both kinds of address keep working: /docs/guides/configure/#no-url and
+  /docs/guides/configure/.
 */ -}}
 {{- /* Old address -> section ("#" left out) -> its new address. */ -}}
 {{- $fomURLs := dict
@@ -32,7 +35,7 @@
   location.replace(sections[section] || {{ .Permalink }} + hash);
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+<meta http-equiv="refresh" content="0; url={{ .Permalink }}">
 </head>
 <body>
 <p>This page moved to <a href="{{ .Permalink }}">{{ .Page.Title }}</a>.</p>

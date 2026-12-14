@@ -1,42 +1,86 @@
 {{- /*
-  Structured data for search engines (JSON-LD): the site and the software on the home page, the place in
-  the menu on the others. Replaces Hugo's partial of this name, called by the theme, which writes
-  microdata with the dates of the page.
+  Structured data for search engines (JSON-LD). The home page describes the organisation, the site, the
+  server and its source code, and the Python client; the other pages are a WebPage of that site, with
+  their place in the menu. Replaces Hugo's partial of this name, called by the theme, which writes
+  microdata with the dates of the page: the pages are not articles and carry no date.
+  The version, the download and the release notes are written only when the site is built from a
+  release tag (HUGO_PARAMS_UPSTREAMREF=v0.7.0, set by the deployment workflow), not from a branch.
 */ -}}
+{{- $home := site.Home.Permalink -}}
+{{- $organization := dict "@id" (printf "%s#organization" $home) -}}
+{{- $licence := "https://www.apache.org/licenses/LICENSE-2.0" -}}
 {{- $data := false -}}
 {{- if .IsHome -}}
+  {{- $software := dict
+    "@type" "SoftwareApplication"
+    "@id" (printf "%s#software" $home)
+    "name" "MicroRTI"
+    "description" .Description
+    "url" $home
+    "applicationCategory" "DeveloperApplication"
+    "applicationSubCategory" "HLA Run-Time Infrastructure"
+    "operatingSystem" "Linux, macOS, Windows"
+    "license" $licence
+    "isAccessibleForFree" true
+    "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
+    "softwareHelp" (dict "@type" "CreativeWork" "url" (absURL "docs/"))
+    "author" $organization
+    "publisher" $organization
+    "sameAs" (slice "https://crates.io/crates/microrti")
+    "image" (absURL site.Params.cardImage)
+  -}}
+  {{- $ref := site.Params.upstreamRef | default "" -}}
+  {{- if findRE `^v\d+\.\d+\.\d+$` $ref -}}
+    {{- $release := printf "%s/releases/tag/%s" site.Params.upstreamRepo $ref -}}
+    {{- $software = merge $software (dict
+      "softwareVersion" (strings.TrimPrefix "v" $ref)
+      "downloadUrl" $release
+      "releaseNotes" $release) -}}
+  {{- end -}}
   {{- $data = dict
     "@context" "https://schema.org"
     "@graph" (slice
+      (merge $organization (dict
+        "@type" "Organization"
+        "name" "MicroRTI"
+        "url" $home
+        "logo" (dict
+          "@type" "ImageObject"
+          "url" (absURL "apple-touch-icon.png")
+          "width" 180
+          "height" 180)
+        "sameAs" (slice "https://github.com/microrti")))
       (dict
         "@type" "WebSite"
-        "@id" (printf "%s#website" site.Home.Permalink)
-        "url" site.Home.Permalink
-        "name" site.Title
-        "description" .Description
-        "inLanguage" site.Language.Locale)
-      (dict
-        "@type" "SoftwareApplication"
-        "@id" (printf "%s#software" site.Home.Permalink)
+        "@id" (printf "%s#website" $home)
+        "url" $home
         "name" "MicroRTI"
-        "description" .Description
-        "url" site.Home.Permalink
-        "applicationCategory" "DeveloperApplication"
-        "applicationSubCategory" "HLA Run-Time Infrastructure"
-        "operatingSystem" "Linux, macOS, Windows"
-        "license" "https://www.apache.org/licenses/LICENSE-2.0"
-        "isAccessibleForFree" true
-        "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
-        "sameAs" (slice "https://github.com/microrti/microrti" "https://crates.io/crates/microrti" "https://pypi.org/project/microrti/")
-        "image" (absURL site.Params.cardImage))
+        "alternateName" (slice "microrti.org")
+        "description" "The documentation of MicroRTI, an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025): installation, clients in Rust, Python, Java and C++, server and reference."
+        "inLanguage" site.Language.Locale
+        "publisher" $organization)
+      $software
       (dict
         "@type" "SoftwareSourceCode"
+        "@id" (printf "%s#source" $home)
         "name" "MicroRTI"
-        "codeRepository" "https://github.com/microrti/microrti"
+        "codeRepository" site.Params.upstreamRepo
         "programmingLanguage" "Rust"
-        "license" "https://www.apache.org/licenses/LICENSE-2.0"))
+        "license" $licence
+        "targetProduct" (dict "@id" (printf "%s#software" $home))
+        "author" $organization)
+      (dict
+        "@type" "SoftwareSourceCode"
+        "@id" (printf "%s#python-client" $home)
+        "name" "MicroRTI Python client"
+        "url" (absURL "docs/clients/python/")
+        "codeRepository" "https://github.com/microrti/microrti-python"
+        "programmingLanguage" "Python"
+        "license" $licence
+        "author" $organization
+        "sameAs" (slice "https://pypi.org/project/microrti/")))
   -}}
-{{- else -}}
+{{- else if ne .Kind "404" -}}
   {{- /* Google wants two pages or more in a trail, and does not need the home page there: it is left
     out, except on a page just below it (/docs/), whose trail would otherwise be a single page. */ -}}
   {{- $trail := .Ancestors.Reverse | append . -}}
@@ -49,9 +93,25 @@
       "name" (partial "docs/title" $page)
       "item" $page.Permalink) -}}
   {{- end -}}
+  {{- $page := dict
+    "@type" "WebPage"
+    "@id" .Permalink
+    "url" .Permalink
+    "name" (partial "docs/html-head-title" . | plainify | htmlUnescape)
+    "inLanguage" site.Language.Locale
+    "isPartOf" (dict "@id" (printf "%s#website" $home))
+    "about" (dict "@id" (printf "%s#software" $home))
+  -}}
+  {{- with .Description }}{{ $page = merge $page (dict "description" .) }}{{ end -}}
+  {{- $graph := slice -}}
   {{- if gt (len $items) 1 -}}
-    {{- $data = dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
+    {{- $breadcrumb := printf "%s#breadcrumb" .Permalink -}}
+    {{- $page = merge $page (dict "breadcrumb" (dict "@id" $breadcrumb)) -}}
+    {{- $graph = $graph | append $page (dict "@type" "BreadcrumbList" "@id" $breadcrumb "itemListElement" $items) -}}
+  {{- else -}}
+    {{- $graph = $graph | append $page -}}
   {{- end -}}
+  {{- $data = dict "@context" "https://schema.org" "@graph" $graph -}}
 {{- end -}}
 {{- with $data }}
 <script type="application/ld+json">{{ . | jsonify | safeJS }}</script>

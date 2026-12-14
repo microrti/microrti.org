@@ -1,0 +1,11 @@
+{{- /*
+  Replaces the theme's partial of this name, written once into a page with a diagram. The theme loads
+  Mermaid (3.5 MB, themes/hugo-book/static/mermaid.min.js) with every such page; here assets/mermaid.js
+  loads it only when a diagram comes near the screen.
+*/ -}}
+{{- if not (.Store.Get "mermaid") -}}
+  {{- .Store.Set "mermaid" true -}}
+  {{- $mermaid := resources.Get "mermaid.js" | resources.Minify | resources.Fingerprint -}}
+  {{- $config := resources.Get "mermaid.json" | resources.Minify -}}
+  <script defer src="{{ $mermaid.RelPermalink }}" {{ template "integrity" $mermaid }} data-library="{{ "mermaid.min.js" | relURL }}" data-config="{{ $config.Content }}"></script>
+{{- end -}}
