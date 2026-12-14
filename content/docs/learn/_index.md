@@ -37,7 +37,7 @@ federate of the federation shares. It lists object classes with their attributes
 as a participant in a chat room) and interaction classes with their parameters (events, such as one line
 said in the room).
 
-With MicroRTI, the RTI is the `microrti` server program, or an RTI that runs inside your own process.
+With MicroRTI, the RTI is the `microrti` server program, or an RTI inside your process.
 Federates reach it through a client library: the Rust and Python clients of this project, or any other
 client of the HLA 4 Federate Protocol, such as Pitch FedProClient for Java and C++. The diagram shows the
 chat room that the next pages use as their running example: two `chat` federates, alice and bob, and
@@ -69,11 +69,11 @@ what this edition changes and why. MicroRTI has not been certified; its
 ## Where to go next
 
 Read the pages of this section in the order of the menu. [The concepts of HLA, one by one](/docs/learn/concepts/)
-comes first, then [logical time](/docs/learn/time/). [Why HLA 4](/docs/learn/why-hla-4/) is for readers
-who already know HLA Evolved: newcomers can leave it for later.
-[Monte-Carlo runs](/docs/learn/monte-carlo/) shows what repeatable, fast runs are good for. The
-[glossary](/docs/learn/glossary/)
-defines every term, from "advisory" to "user-supplied tag".
+comes first, then [logical time](/docs/learn/time/).
+[Monte-Carlo runs](/docs/learn/monte-carlo/) shows what repeatable, fast runs are good for.
+[Why HLA 4](/docs/learn/why-hla-4/) is for readers who already know HLA Evolved: newcomers can leave it
+for later. The [glossary](/docs/learn/glossary/) defines the terms of HLA and the names of MicroRTI's own
+parts, in alphabetical order.
 
 If you would rather try something first, [install the RTI](/docs/start/install/) and come back. Common
 questions about versions, platforms and licences are answered in [questions and answers](/docs/evaluate/faq/).

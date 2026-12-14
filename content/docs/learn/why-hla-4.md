@@ -1,8 +1,8 @@
 ---
 title: "Why HLA 4"
 seoTitle: "HLA 4 vs HLA Evolved: what IEEE 1516-2025 changes | MicroRTI"
-weight: 15
-description: "What changes from HLA Evolved (IEEE 1516-2010) to HLA 4 (IEEE 1516-2025): the Federate Protocol, TLS, WebSocket, session resume, authorisation, new services."
+weight: 27
+description: "What HLA 4 (IEEE 1516-2025) offers a reader who knows HLA Evolved: the Federate Protocol, TLS, WebSocket, session resume, authorisation, new services."
 ---
 
 # Why HLA 4
@@ -14,7 +14,9 @@ HLA 4 is the 2025 edition of the High Level Architecture: IEEE Std 1516-2025, 15
 1516.2-2025. It follows HLA Evolved, the 2010 edition. A federate still does what HLA users know: it
 creates and joins a federation execution, publishes and subscribes, updates and reflects, advances in
 time. What changes most is how a federate reaches the RTI. This page explains that change, the other
-additions, what each one brings, and why MicroRTI implements HLA 4 and no earlier edition.
+features of HLA 4 that a federate meets, what each one brings, and why MicroRTI implements HLA 4 and no
+earlier edition. Where it compares with HLA Evolved, the comparison was checked against the Java
+interfaces of the 2010 edition and a FOM written for it; other points describe what HLA 4 has.
 
 ## Before HLA 4: each RTI came with its own library
 
@@ -23,9 +25,8 @@ not what travels on the network behind them. Each RTI product filled that gap it
 library that implemented the interfaces and was linked into every federate, and that library spoke the
 product's own protocol to the rest of the RTI.
 
-HLA Evolved also had a Web Services interface, described in WSDL. HLA 4 no longer has it: its federate
-interface comes as the Java and C++ interfaces and the Federate Protocol (IEEE 1516.1-2025, clause 12
-and Annexes B to D).
+In HLA 4, the federate interface comes in three forms: the Java and C++ interfaces and the Federate
+Protocol (IEEE 1516.1-2025, clause 12 and Annexes B to D).
 
 ```text
      federate                federate
@@ -101,10 +102,9 @@ MicroRTI has no browser client yet.
 
 ### A broken connection does not take the federate out of the federation
 
-The session outlives the connection under it. Both sides keep the messages they sent. When the
-connection breaks, or stays silent past a heartbeat timeout, the federate may reconnect and ask to resume
-its session; the RTI resends what the federate did not receive, the federate does the same, and the
-federate carries on in its federation execution (12.13.4.4). The federate is lost only if it does not
+The session outlives the connection under it. Both sides keep the messages they sent. When the connection breaks, or stays silent past a heartbeat timeout, the federate may reconnect and ask
+to resume its session. The RTI resends what the federate did not receive, the federate does the same, and
+the federate carries on in its federation execution (12.13.4.4). The federate is lost only if it does not
 come back in time (4.1.6). The two timeouts of MicroRTI are described in
 [Federate Protocol timeouts](/docs/server/configure/#federate-protocol-timeouts).
 
@@ -114,32 +114,38 @@ An HLA 4 RTI can be set up to require credentials, which a federate gives to the
 RTI then asks its authorisation service whether the federate may connect, and whether it may create,
 join or destroy a given federation execution, under a given federate name and type (4.1.7, 12.5). The
 standard predefines one such service, `HLAauthorizer`, which checks a plain-text password (12.6). An RTI
-uses one authorisation service, chosen in its RID (12.5); how a service of your own is registered is
-defined for the Java API only (12.11.3). The Connect service of HLA Evolved took no credentials at all.
+uses one authorisation service, chosen in its RID (12.5). How a service of your own is registered is
+defined for the Java API (12.11.3) and for the C++ API (12.12.1.1). In the Java interfaces of HLA
+Evolved, Connect takes no credentials.
 
-MicroRTI has `HLAauthorizer` with one password for the whole RTI, to use together with TLS so that the
-password is not sent in clear: see [TLS and authorisation](/docs/server/security/).
+MicroRTI has `HLAauthorizer` with one global password. A federation execution may also have a password
+of its own, accepted in addition to the global one: that is an extension of 12.6. Use them with TLS so
+that passwords are not sent in clear: see [TLS and authorisation](/docs/server/security/).
 
 ## New services
 
+Except where the table says otherwise, none of these services is in the Java interfaces of HLA Evolved.
+
 | Service | Clause | What it gives |
 | --- | --- | --- |
-| Send Directed Interaction, Receive Directed Interaction † | 6.14, 6.15 | An interaction addressed to one object instance, such as an order to one vehicle. It reaches only the federates that own an attribute of that instance, or that subscribed universally and know the instance (6.1.8); the others no longer receive it only to throw it away. The FOM says which interactions may be directed at which object classes (IEEE 1516.2-2025, 4.4), and federates publish and subscribe them per object class (5.6, 5.7, 5.12, 5.13). |
+| Send Directed Interaction, Receive Directed Interaction † | 6.14, 6.15 | An interaction addressed to one object instance, such as an order to one vehicle. It reaches a federate that subscribed to it by ownership and owns an attribute of that instance, or one that subscribed to it universally and knows the instance (5.12, 6.1.8). The others do not receive it, so they have nothing to throw away. The FOM says which interactions may be directed at which object classes (IEEE 1516.2-2025, 4.4), and federates publish and subscribe them per object class (5.6, 5.7, 5.12, 5.13). |
 | List Federation Execution Members, Report Federation Execution Members † | 4.9, 4.10 | The federates joined to a federation execution, for any connected federate, joined or not. |
 | Federate Resigned † | 4.13 | Tells a federate that something other than its own call resigned it, for example a request of the Management Object Model, while it stays connected. |
 | Flush Queue Grant † | 8.13 | A grant of its own for Flush Queue Request. Besides the time reached, it gives an optimistic time: the one the federate would have been granted if no earlier message could still arrive. |
-| Get services for every switch, Set services for the per-federate ones | 10.34 to 10.56 | A federate can read every switch through the federate interface. HLA Evolved turned the advisory switches on and off with Enable and Disable services; HLA 4 has Set services for them and for the other per-federate switches (Convey Region Designator Sets, Service Reporting, Exception Reporting, Send Service Reports To File). The automatic resign directive already had Get and Set services. The federation-wide switches (10.52 to 10.56) can be read, not set. |
+| Get services for every switch, Set services for the per-federate ones | 10.34 to 10.56 | A federate can read every switch through the federate interface. HLA Evolved turned the advisory switches on and off with Enable and Disable services; HLA 4 has Set services for them and for the other per-federate switches (Convey Region Designator Sets, Service Reporting, Exception Reporting, Send Service Reports To File). The automatic resign directive already had Get and Set services. The federation-wide switches (10.52 to 10.56) have Get services only. Auto Provide can still be changed through the MOM (6.1.9); the other four stay as the FOM set them. |
 
 The callbacks that deliver objects and messages also name their producer in every case: Discover Object
 Instance, Reflect Attribute Values and Receive Interaction carry the federate that registered the
 instance, sent the update or sent the interaction (6.9, 6.11, 6.13). In HLA Evolved that depended on a
-switch of the FOM, which HLA 4 no longer has (IEEE 1516.2-2025, 4.13).
+switch of the FOM, Convey Producing Federate, which the switches table of HLA 4 does not have
+(IEEE 1516.2-2025, 4.13).
 
-## New switches of the federation execution
+## Switches fixed at creation
 
-The switches table of an HLA 4 FOM has three switches that HLA Evolved did not have (IEEE 1516.2-2025,
-4.13). All three apply to the whole federation execution, are set by the FOM modules given at creation,
-and cannot change afterwards.
+The switches table of an HLA 4 FOM has four switches that apply to the whole federation execution, are
+set by the FOM modules given at creation, and cannot change afterwards (IEEE 1516.2-2025, 4.13.1).
+Delay Subscription Evaluation is one of them. The three below are absent from the switches table of a FOM
+written for HLA Evolved, so check them when you migrate.
 
 | Switch | What it decides | Get service |
 | --- | --- | --- |
@@ -147,9 +153,9 @@ and cannot change afterwards.
 | Advisories Use Known Class | Whether attribute relevance advisories take the known class of discovered instances into account, or the subscriptions only. | 10.54 |
 | Allow Relaxed DDM | Whether the RTI may use a looser overlap test for regions, so that a federate may receive more than the exact overlaps. | 10.55 |
 
-Non-Regulated Grant is the one to check when you migrate. It is disabled unless a FOM module enables it,
-and then a time-constrained federate with no other regulating federate in the execution is not granted
-any advance: it waits at its current logical time, with no error. See
+Non-Regulated Grant matters most when you migrate. It is disabled unless a FOM module enables it. While
+it is disabled, a time-constrained federate with no other regulating federate waits: it stays at its
+current logical time, with no error. See
 [when no other federate is regulating](/docs/learn/time/#when-no-other-federate-is-regulating).
 
 The table also lists Send Service Reports To File, a per-federate switch that sends the MOM's service
@@ -158,17 +164,17 @@ reports to a file instead of to the subscribers, with its own Get and Set servic
 ## FOM modules that can grow
 
 In an HLA 4 FOM, the dimensions used to filter updates are attached to an object class and apply to all
-its attributes, the inherited ones included (IEEE 1516.2-2025, 4.5). HLA Evolved listed them attribute
-by attribute.
+its attributes, the inherited ones included (IEEE 1516.2-2025, 4.5).
 
-With the `HLAextendableVariantRecord` encoding, a later FOM module can add alternatives to a variant
-record without breaking the federates that do not know them; the older, fixed encoding remains for
-compatibility (4.14.8, 4.14.10).
+HLA 4 has the `HLAextendableVariantRecord` encoding: a later FOM module can add alternatives to such a
+variant record without breaking the federates that do not know them. The fixed variant record encoding
+is still there (4.14.8, 4.14.10).
 
 ## Data types
 
-HLA 4 adds unsigned integers to the basic data representations of the OMT: `HLAunsignedInteger8`, and
-16, 32 and 64 bits in big-endian and little-endian forms (IEEE 1516.2-2025, 4.14.3).
+The basic data representations of the HLA 4 OMT include unsigned integers: `HLAunsignedInteger8`, and
+16, 32 and 64 bits in big-endian and little-endian forms (IEEE 1516.2-2025, 4.14.3). The encoding
+package of the HLA Evolved Java interfaces has no unsigned type.
 
 MicroRTI reads, merges and encodes all of these: see [FOM modules and the MIM](/docs/learn/concepts/#fom-modules-and-the-mim)
 and the [compliance matrix](/docs/reference/compliance/).
@@ -185,19 +191,19 @@ its effort on the RTI itself.
 
 One edition also means one set of rules. The engine of MicroRTI is one deterministic state machine,
 checked clause by clause against one text. Serving two editions would put two behaviours behind many
-services (dimensions per attribute or per class, the producing federate always or on request), each to
-be specified, tested and kept consistent. MicroRTI puts that effort into implementing all of HLA 4
-instead: every service of clauses 4 to 10 and the Management Object Model of clause 11.
+services (the producing federate always or on request, for example), each to be specified, tested and
+kept consistent. MicroRTI puts that effort into implementing all of HLA 4
+instead: every service of clauses 4 to 10 and the Management Object Model of clause 11, with the
+deviations listed in [status and limits](/docs/evaluate/status-and-limits/).
 
-Last, what this page describes exists only in HLA 4, the current edition of IEEE 1516: a standard
-protocol between federate and RTI, TLS and WebSocket, session resume, authorisation, directed
+Last, HLA 4 is the current edition of IEEE 1516, and it is the one that has what this page describes: a
+standard protocol between federate and RTI, TLS and WebSocket, session resume, authorisation, directed
 interactions.
 
 Logical time is older than HLA 4, and MicroRTI keeps its cost low
-([speed and footprint](/docs/evaluate/performance/#logical-time)). A federation that runs as fast as
-possible, with the same results every run, can be run hundreds or thousands of times for a Monte-Carlo
-campaign or a design of experiments, a use that version 3 of the RPR FOM and the HLA 4 tutorial of
-I/ITSEC 2024 point to: see [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/).
+([speed and footprint](/docs/evaluate/performance/#logical-time)). A federation that runs as fast as possible, with the same results every run, can be run hundreds or
+thousands of times for a Monte-Carlo campaign or a design of experiments. Version 3 of the RPR FOM and
+the HLA 4 tutorial of I/ITSEC 2024 point to that use: see [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/).
 
 ## Next steps
 

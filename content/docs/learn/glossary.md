@@ -13,6 +13,11 @@ others come from the standard. Most entries link to the page that explains more.
 
 ## A
 
+Acquisition
+: Taking over the ownership of instance attributes. A federate asks for it with Attribute Ownership
+  Acquisition (7.8), which may wait for the owner to let go, or Attribute Ownership Acquisition If
+  Available (7.9), which takes only attributes that have no owner. See [ownership](/docs/learn/concepts/#ownership).
+
 Administration API (MicroRTI)
 : The HTTP interface of the `microrti` server for operators and their tools, off unless the RID or
   `--admin-listen` turns it on. It shows the federation executions, federates, object instances with
@@ -26,11 +31,24 @@ Administration page (MicroRTI)
   administration API shows and does, for people. See
   [the administration page](/docs/server/admin-page/).
 
+Advisories Use Known Class
+: A switch of the federation execution, set by the FOM at creation (10.54). When it is enabled,
+  attribute relevance advisories take into account the known class of each instance at the other
+  federates; when it is disabled, they follow the subscriptions only (6.1.5). See
+  [Why HLA 4](/docs/learn/why-hla-4/#switches-fixed-at-creation).
+
 Advisory
-: A callback with which the RTI tells a federate whether what it produces is wanted, so that it can stop
-  sending data nobody reads: Start and Stop Registration For Object Class, Turn Interactions On and Off,
-  Turn Updates On and Off For Object Instance. See
-  [declaration management](/docs/learn/concepts/#declaration-management-publish-and-subscribe).
+: A callback with which the RTI tells a federate something about the use of its data. Relevance
+  advisories say whether what it produces is wanted, so that it can stop sending data nobody reads:
+  Start and Stop Registration For Object Class, Turn Interactions On and Off, Turn Updates On and Off For
+  Object Instance. Scope advisories say when instance attributes it subscribes to come into or go out of
+  scope: Attributes In Scope † and Attributes Out Of Scope † (6.19, 6.20). Each kind has its own switch.
+  See [declaration management](/docs/learn/concepts/#declaration-management-publish-and-subscribe).
+
+Allow Relaxed DDM
+: A switch of the federation execution, set by the FOM at creation, that lets an RTI treat more regions
+  as overlapping than the exact test does (9.1.8, 10.55). MicroRTI compares ranges exactly whatever its
+  value. See [Why HLA 4](/docs/learn/why-hla-4/#switches-fixed-at-creation).
 
 Asynchronous delivery
 : A setting of a time-constrained federate (Enable Asynchronous Delivery, 8.15): receive-order messages
@@ -41,6 +59,12 @@ Attribute
 : A named part of the state of an object class, such as `Name` of `Participant` in the chat FOM. An
   instance attribute is that part for one object instance, and it has at most one owner. See
   [object classes](/docs/learn/concepts/#object-classes-and-interaction-classes).
+
+Auto Provide
+: A switch of the federation execution (6.1.9). When it is enabled, the RTI asks the owner of an instance
+  attribute for its current value, with Provide Attribute Value Update †, whenever the attribute comes
+  into scope at another federate. Its initial value comes from the FOM; federates read it with Get Auto
+  Provide Switch (10.52) and change it through the MOM interaction `HLAsetSwitches`.
 
 Automatic resign directive
 : The switch that holds the resign action the RTI uses for a federate that is lost (4.1.6). Its initial
@@ -103,7 +127,9 @@ Dimension
   [data distribution management](/docs/learn/concepts/#data-distribution-management).
 
 Directed interaction
-: An interaction addressed to one object instance (Send Directed Interaction, 6.14), new in HLA 4. See
+: An interaction addressed to one object instance (Send Directed Interaction, 6.14), new in HLA 4. A
+  federate receives it if it subscribed by ownership and owns an attribute of that instance, or if it
+  subscribed universally and knows the instance (5.12, 6.1.8). See
   [declaration management](/docs/learn/concepts/#declaration-management-publish-and-subscribe).
 
 Discover
@@ -118,8 +144,8 @@ Divest
 ## E
 
 `EmbeddedRti` (MicroRTI)
-: The RTI engine running inside your own process, offered by the Rust client (cargo feature `embedded`)
-  and by the Python client. The federates of that process share it without a server; `restaurant demo`
+: The type that gives an RTI inside your process: the RTI engine run in your own program, offered by the
+  Rust client (cargo feature `embedded`) and by the Python client. The federates of that process share it without a server; `restaurant demo`
   uses one. See [an RTI inside your process](/docs/clients/embedded/).
 
 Engine (MicroRTI)
@@ -161,7 +187,8 @@ Federate handle
 
 Federate Protocol
 : The network protocol of HLA 4 between federates and the RTI (12.13): protobuf messages in a session
-  with heartbeats and resume, over TCP (port 15164), TLS (port 15165), WebSocket or secure WebSocket. See
+  with heartbeats and resume, over TCP, TLS, WebSocket or secure WebSocket. The standard's default ports
+  are 15164 for TCP and 15165 for TLS (12.13.5), and the `microrti` server uses them. See
   [the Federate Protocol](/docs/learn/concepts/#the-federate-protocol).
 
 Federate Resigned †
@@ -316,7 +343,7 @@ Next Message Request
   requested time if no message comes before. See [asking to advance](/docs/learn/time/#asking-to-advance).
 
 Non-Regulated Grant
-: A switch of the federation execution, new in HLA 4 and disabled by default, that decides whether a
+: A switch of the federation execution, disabled by default and fixed at creation, that decides whether a
   time-constrained federate may advance when no other federate is time-regulating (8.1.6;
   IEEE 1516.2-2025, 4.13). See
   [when no other federate is regulating](/docs/learn/time/#when-no-other-federate-is-regulating).
@@ -346,6 +373,17 @@ Ownership
   transferable with the services of clause 7. See [ownership](/docs/learn/concepts/#ownership).
 
 ## P
+
+Preferred order type
+: The order, timestamp or receive, in which a message is to travel when the conditions allow it (8.1.4).
+  The FOM gives it for each class attribute and interaction class. A federate changes it for instance
+  attributes it owns (Change Attribute Order Type, 8.24) and for interaction classes (Change Interaction
+  Order Type, 8.26). See [timestamp order and receive order](/docs/learn/time/#timestamp-order-and-receive-order).
+
+Producing federate
+: The federate that registered an instance, sent an update or sent an interaction. HLA 4 callbacks such
+  as Discover Object Instance †, Reflect Attribute Values † and Receive Interaction † always carry it
+  (6.9, 6.11, 6.13). See [Why HLA 4](/docs/learn/why-hla-4/#new-services).
 
 Protobuf
 : Protocol Buffers, a language-neutral format for structured messages with code generators for most
@@ -377,6 +415,11 @@ Register
 : Register Object Instance (6.8) creates an object instance; the subscribers discover it. See
   [object management](/docs/learn/concepts/#object-management).
 
+Reserve Object Instance Name
+: The service (6.2) with which a federate reserves a name before it registers an object instance under
+  it; Object Instance Name Reserved † (6.3) answers. A name is unique in the federation execution. The
+  chat names each participant's object that way. See [object management](/docs/learn/concepts/#object-management).
+
 Resign action
 : What a federate asks the RTI to do with what it still holds when it resigns (4.12): divest its
   attributes, delete its object instances, cancel its pending ownership acquisitions, a combination, or
@@ -401,9 +444,9 @@ RTI ambassador
   and Python clients. See [ambassadors and callbacks](/docs/learn/concepts/#ambassadors-and-callbacks).
 
 `RTI_TIMEOUT_HEART`, `RTI_TIMEOUT_PURGE`
-: Federate Protocol settings of the RTI: how long a session may stay silent before it becomes inactive
-  (180 seconds by default in MicroRTI), and how long an inactive session waits to be resumed before it is
-  purged and its federate lost (600 seconds). In the RID: `rti_timeout_heart` and `rti_timeout_purge`. See
+: Federate Protocol settings of the RTI. The first is how long a session may stay silent before it
+  becomes inactive (180 seconds by default in MicroRTI). The second is how long an inactive session waits
+  to be resumed before it is purged and its federate lost (600 seconds). In the RID: `rti_timeout_heart` and `rti_timeout_purge`. See
   [configure the RTI](/docs/server/configure/).
 
 ## S
@@ -427,8 +470,9 @@ Support services
 
 Switch
 : A setting of the federation execution or of one federate, such as an advisory switch or the automatic
-  resign directive. Initial values come from the switches table of the FOM; a federate changes its own
-  with the support services. See [declaration management](/docs/learn/concepts/#declaration-management-publish-and-subscribe).
+  resign directive. Initial values come from the switches table of the FOM. A federate reads every switch
+  and sets its own per-federate switches with the support services (10.34 to 10.56). See
+  [federate](/docs/learn/concepts/#federate) and [Why HLA 4](/docs/learn/why-hla-4/#switches-fixed-at-creation).
 
 Synchronization point
 : A label that a set of federates must all reach before they go on. See
@@ -459,6 +503,11 @@ Timestamp order (TSO)
   messages with the same timestamp is left undefined (8.1.4). See
   [timestamp order and receive order](/docs/learn/time/#timestamp-order-and-receive-order).
 
+TLS
+: Transport Layer Security, which encrypts a connection and lets the client check the identity of the
+  server. The Federate Protocol uses TLS 1.3 (12.13.5.1); the `microrti` server serves it when it has a
+  certificate. See [TLS and authorisation](/docs/server/security/).
+
 Transportation type
 : How a message travels, reliable or best effort; see `HLAreliable`, `HLAbestEffort`.
 
@@ -476,6 +525,13 @@ Update rate reduction
 User-supplied tag
 : Bytes a federate attaches to an update, an interaction or another service, passed along by the RTI
   without being read. See [object management](/docs/learn/concepts/#object-management).
+
+## W
+
+WebSocket
+: A protocol that carries messages over an HTTP connection, through the ports and proxies of the web,
+  and that web browsers can open. The Federate Protocol may run over WebSocket or secure WebSocket
+  (12.13.5.2). See [why HLA 4](/docs/learn/why-hla-4/#federates-reach-the-rti-over-todays-networks).
 
 ## Next steps
 

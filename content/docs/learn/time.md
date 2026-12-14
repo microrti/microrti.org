@@ -20,11 +20,11 @@ compute the situation at 10:00:06 before it has received the aircraft position f
 of the same scenario give two different results.
 
 **Logical time** is the simulated time of the federation: a value on an axis that all federates share,
-independent of the wall clock. Messages are stamped with it. To the federates that ask for it, the RTI
-gives two guarantees: a federate's logical time moves only when the RTI grants it, and a federate never
-receives a timestamped message from its own past.
+independent of the wall clock. Messages are stamped with it. The RTI gives two guarantees. Every
+federate's logical time moves only when the RTI grants it. A federate that asks to be time-constrained
+never receives a timestamped message from its own past.
 
-Not every federation needs this. The chat of the repository does not: a line arrives when it arrives. Use
+Not every federation needs this. MicroRTI's chat example does not: a line arrives when it arrives. Use
 time management when the order and the simulated time of events matter, when federates must not run ahead
 of each other, or when you want the same results from the same inputs.
 
@@ -75,9 +75,9 @@ InvalidLogicalTime: timestamp 1 is not allowed for federate 2: the lowest timest
 Every update, interaction and deletion travels in one of two orders. It is sent in **timestamp order**
 (TSO) when three conditions hold:
 
-* its attribute or interaction class has `TimeStamp` as preferred order type: the `order` column of the
-  FOM, which a federate can change for itself with Change Attribute Order Type (8.24) and Change
-  Interaction Order Type (8.26);
+* its **preferred order type** is `TimeStamp`. The `order` column of the FOM gives it for each class
+  attribute and interaction class. A federate can change it for instance attributes it owns with Change
+  Attribute Order Type (8.24), and for an interaction class with Change Interaction Order Type (8.26);
 * the sender is time-regulating;
 * the sender gave a timestamp.
 
@@ -109,9 +109,9 @@ which the [next section](#galt-and-lits-in-plain-words) explains.
 | --- | --- | --- |
 | Time Advance Request (8.8) | your federate steps through time | at the requested time t, once no TSO message stamped t or earlier can still arrive; all of them are delivered before the grant |
 | Time Advance Request Available (8.9) | the same, with zero lookahead | at t, once nothing stamped earlier than t can arrive; more messages stamped exactly t may follow the grant |
-| Next Message Request (8.10) | your federate jumps from event to event | at the timestamp of the next TSO message, with every message of that timestamp, if it comes before t; otherwise at t |
+| Next Message Request (8.10) | your federate jumps from event to event | at the timestamp of the next TSO message, with every message of that timestamp, if it is at or before t; otherwise at t |
 | Next Message Request Available (8.11) | the same, with zero lookahead | as Next Message Request, with more messages at the granted time allowed to follow |
-| Flush Queue Request (8.12) | you want everything queued, now | without waiting for the other federates, with every message of the queue whatever its timestamp; the grant is the smallest of t, GALT and the earliest timestamp delivered, and Flush Queue Grant also gives an optimistic time, the one it would have granted without the GALT bound (8.13) |
+| Flush Queue Request (8.12) | you want everything queued, now | without waiting for the other federates, with every message of the queue whatever its timestamp. The grant is the smallest of t, GALT and the earliest timestamp delivered. Flush Queue Grant also gives an optimistic time, the one it would have granted without the GALT bound (8.13) |
 
 ## GALT and LITS in plain words
 
@@ -258,9 +258,10 @@ that differ.
 MicroRTI's engine is deterministic: the same sequence of service calls gives the same callbacks. Between
 federates on separate connections, though, the order in which calls reach the RTI changes from one run to
 the next. The repository checks by experiment what a federation can still count on
-([`crates/microrti/tests/reproducibility.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti/tests/reproducibility.rs):
-five federates on their own TCP sessions, played many times with different join orders and random
-pauses). The TSO messages each federate receives (timestamps, classes, values, senders by name) and the
+([`crates/microrti/tests/reproducibility.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti/tests/reproducibility.rs)).
+Five federates on their own TCP sessions play the same scenario with different join orders and random
+pauses. The test suite plays it four times per variant; on request it plays it more often, 200 times in
+the command the architecture page gives. The TSO messages each federate receives (timestamps, classes, values, senders by name) and the
 times it is granted are the same in every run when the federation keeps to four rules:
 
 1. Every federate is time-regulating and time-constrained before the first timestamped message is sent,
@@ -271,7 +272,8 @@ times it is granted are the same in every run when the federation keeps to four 
    moment an instance is discovered, not on handle values, not on the wall clock.
 4. No two federates send with the same timestamp, or each federate sorts the messages of one timestamp
    by a key of its own (their content, for example) before it acts on them at the grant. MicroRTI
-   delivers equal timestamps in order of arrival, and that order differed in every run of the experiment.
+   delivers equal timestamps in order of arrival, and in the experiment that order differed in every
+   execution.
 
 Some things are never reproducible: the order of receive-order messages, the handles of federates and
 object instances, and whatever the wall clock drives (MOM periodic reports, update rate reduction,
@@ -279,12 +281,15 @@ timeouts). The removals caused by a federate that resigns or is lost belong here
 rule 1 says "stays so". The experiment does not cover the "available" and flush services, the final
 logical time, zero lookahead, save and restore, ownership transfer or DDM.
 
-There is a cost in latency. A TSO message stamped exactly with the receiver's GALT is delivered only when
-no other message with that timestamp can still arrive, and at the latest before the grant. A message
-stamped with its sender's time plus lookahead therefore reaches the receiver at least one request of the
-sender later than it could have; it never delays a grant. In practice, a federate should not sit in the
-granted state waiting for another federate to react to such a message: it would wait forever. It should
-ask to advance first.
+There is a cost in latency. Take a federate waiting for the grant of a Time Advance Request, and a TSO
+message stamped exactly with its GALT. The RTI delivers that message only once no other message with the
+same timestamp can still arrive, and at the latest before the grant. A message stamped with its sender's
+logical time plus lookahead is such a message. It reaches the receiver at least one request of the
+sender later than it could have. It never delays a grant.
+
+The practical rule follows. A federate must not stay granted and wait for another federate to react to
+such a message: the message may not have been delivered yet, and it would wait forever. It should ask to
+advance first; the message arrives before its next grant.
 
 The full reasoning, with clause references, is section 10 of the
 [architecture page](/docs/reference/architecture/#10-reproducibility).

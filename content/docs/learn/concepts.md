@@ -76,8 +76,10 @@ over (see [ownership](#ownership)). Its pending requests to acquire attributes c
 combination of these is allowed, or nothing.
 
 A federate that vanishes without resigning, because its process crashed or its network went away, is
-**lost**. The RTI then resigns it on its behalf (4.1.6) with the **automatic resign directive**, a switch
-that holds the resign action to use in that case. `Chat.xml` sets it to `CancelThenDeleteThenDivest`,
+**lost**. The RTI then resigns it on its behalf (4.1.6) with the **automatic resign directive**. That is
+a **switch**: a setting of the federation execution or of one federate, whose initial value comes from
+the switches table of the FOM (IEEE 1516.2-2025, 4.13). This one holds the resign action to use when a
+federate is lost. `Chat.xml` sets it to `CancelThenDeleteThenDivest`,
 which is also the standard's default (IEEE 1516.2-2025, 4.13.3): pending acquisitions are cancelled,
 then the participant's object is deleted, so the others see `* alice left`.
 
@@ -109,9 +111,9 @@ another federate's past) and coordinates logical time. Federates never open conn
 
 In MicroRTI the RTI is
 [`microrti-engine`](https://github.com/microrti/microrti/tree/main/crates/microrti-engine), a
-deterministic state machine without any input or output of its own. It runs in one of two hosts: the
-`microrti` server, which puts it behind Federate Protocol listeners on TCP, TLS, WebSocket and secure
-WebSocket, or `EmbeddedRti` in the client library, which runs it inside your process
+deterministic state machine without any input or output of its own. It runs in one of two hosts. The
+`microrti` server puts it behind Federate Protocol listeners on TCP, TLS, WebSocket and secure
+WebSocket. `EmbeddedRti`, in the Rust and Python clients, makes it an RTI inside your process
 ([an RTI inside your process](/docs/clients/embedded/)). The
 [architecture page](/docs/reference/architecture/) shows how the pieces fit.
 
@@ -163,14 +165,14 @@ Protocol session as they become due, and the client holds them back or delivers 
 ## FOM modules and the MIM
 
 The FOM says what a federation can exchange: object classes with their attributes, interaction classes
-with their parameters, the data type of each attribute and parameter, and a few more tables (dimensions
-for regions, transportation types, the logical time types, switches). It is an XML document in the format
+with their parameters, and the data type of each attribute and parameter. It has a few more tables, such
+as dimensions for regions, transportation types, the logical time types and switches. It is an XML document in the format
 of IEEE 1516.2-2025, the Object Model Template.
 
 A FOM is usually split into modules: a base module that every federate uses, plus modules for one domain
 or one federate. The federate that creates the federation execution gives a list of modules, and a
-federate that joins may add more. The RTI merges them into the current FOM of the federation execution,
-The **current FOM** of a federation execution is the union of its modules and of the MIM (see below).
+federate that joins may add more. The RTI merges them into the **current FOM** of the federation
+execution: the union of its modules and of the MIM (see below).
 From it the RTI extracts the data it works with, the **FDD** (FOM Document Data, 4.1.4): class trees,
 attributes and parameters with their transportation and order, dimensions, switches and a few more
 tables. Modules must agree where they overlap, or the RTI refuses them with `InconsistentFOM`.
@@ -178,8 +180,8 @@ tables. Modules must agree where they overlap, or the RTI refuses them with `Inc
 The **MIM** (MOM and Initialization Module, Annex G of 1516.1) is a module the RTI loads before all others.
 It defines the roots `HLAobjectRoot` and `HLAinteractionRoot`, the classes of the Management Object Model,
 the standard data types such as `HLAunicodeString` and `HLAinteger32BE`, the transportation types
-`HLAreliable` and `HLAbestEffort`, and the time types. Your modules build on it: `Chat.xml` uses
-`HLAunicodeString` without defining it.
+`HLAreliable` and `HLAbestEffort`. Your modules build on it: `Chat.xml` uses `HLAunicodeString` without
+defining it. The standard time types are not in the MIM: clause 12.4 of 1516.1 defines them.
 
 In MicroRTI,
 [`microrti-fom`](https://github.com/microrti/microrti/tree/main/crates/microrti-fom) reads, checks and
@@ -207,7 +209,9 @@ interaction.
 Classes form two trees, under `HLAobjectRoot` and `HLAinteractionRoot`, and a subclass inherits the
 attributes or parameters of its parents. A federate receives things as the class it subscribed to. In the
 Restaurant FOM of IEEE 1516.2, a guest that subscribes to `Food.Drink` and to `Food.Drink.Soda` discovers
-a glass of water as a `Drink` and a soda as a `Soda`. `restaurant demo` runs that case and checks it.
+a glass of water as a `Drink` and a soda as a `Soda`. The class a federate registered an instance with,
+or discovered it as, is the instance's **known class** for that federate (IEEE 1516.1-2025, 3.1).
+`restaurant demo` runs that case and checks it.
 
 In the FOM everything has a name, but services take **handles**, short values the RTI hands out. A
 federate asks for them once with Get Object Class Handle (10.4), Get Attribute Handle (10.9), Get
@@ -228,13 +232,13 @@ Services: Publish Object Class Attributes (5.2), Publish Interaction Class (5.4)
 Attributes (5.8) and Subscribe Interaction Class (5.10), with their Unpublish and Unsubscribe
 counterparts (5.3, 5.5, 5.9, 5.11). HLA 4 adds directed interactions, addressed to one object instance,
 with their own publish and subscribe services (5.6, 5.7, 5.12, 5.13) and Send Directed Interaction
-(6.14). A federate receives one if it owns an attribute of that instance, or if it subscribed universally
-and knows the instance (5.12, 6.1.8).
+(6.14). A federate receives one if it subscribed by ownership and owns an attribute of that instance,
+or if it subscribed universally and knows the instance (5.12, 6.1.8).
 
-The RTI can also tell a publisher whether anybody listens, so that it stays quiet otherwise: Start
-Registration For Object Class † and Stop Registration For Object Class † (5.14, 5.15), Turn Interactions
-On † and Turn Interactions Off † (5.16, 5.17). A federate turns these advisories on or off with switches
-(10.35, 10.41).
+The RTI can also tell a publisher whether anybody listens, so that it stays quiet otherwise. It does so
+with Start Registration For Object Class † and Stop Registration For Object Class † (5.14, 5.15), Turn
+Interactions On † and Turn Interactions Off † (5.16, 5.17). A federate turns these advisories on or off
+with switches (10.35, 10.41).
 
 Each `chat` publishes `Participant` (attribute `Name`) and `Communication`, then subscribes to both. In
 MicroRTI the handlers are in
@@ -309,15 +313,14 @@ In MicroRTI the handlers are in
 
 At any moment each attribute of each object instance has at most one **owner**, the only federate allowed
 to update it. The federate that registers an instance owns the attributes it publishes; the RTI owns the
-attributes of the Management Object Model. Ownership can move. One federate gives attributes away, at once
-(Unconditional Attribute Ownership Divestiture, 7.2) or only when somebody takes them (Negotiated
-Attribute Ownership Divestiture, 7.3); another asks for them (Attribute Ownership Acquisition, 7.8, or
-Attribute Ownership Acquisition If Available, 7.9); Query Attribute Ownership (7.17) and Is Attribute
-Owned By Federate (7.19) tell who owns what.
+attributes of the Management Object Model. Ownership can move. One federate gives attributes away, at once (Unconditional Attribute Ownership Divestiture, 7.2) or only
+when somebody takes them (Negotiated Attribute Ownership Divestiture, 7.3). Another asks for them
+(Attribute Ownership Acquisition, 7.8, or Attribute Ownership Acquisition If Available, 7.9). Query
+Attribute Ownership (7.17) and Is Attribute Owned By Federate (7.19) tell who owns what.
 
 You need it for hand-overs, such as an aircraft whose position comes from a flight simulator until it
-lands and from an airport ground model afterwards, and to split one object between federates: one
-federate updates the position of a vehicle, another its fuel.
+lands and from an airport ground model afterwards. You also need it to split one object between
+federates: one federate updates the position of a vehicle, another its fuel.
 
 The chat does not transfer anything. The interoperability scenario of the repository
 ([`interop_scenario.rs`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/examples/interop_scenario.rs))
@@ -353,10 +356,10 @@ creates a region and sets a range on each dimension, the lower bound included an
 excluded. Subscribers attach regions to their subscriptions, senders to their updates and interactions,
 and the RTI delivers only where a sender's region overlaps a subscriber's.
 
-Services: Create Region (9.2), Set Range Bounds (10.28), Commit Region Modifications (9.3), Subscribe
-Object Class Attributes With Regions (9.8), Subscribe Interaction Class With Regions (9.10), Register
-Object Instance With Regions (9.5), Associate Regions For Updates (9.6), Send Interaction With Regions
-(9.12), Delete Region (9.4).
+Services: Create Region (9.2), Set Range Bounds (10.28) and Commit Region Modifications (9.3) build a
+region. Subscribe Object Class Attributes With Regions (9.8), Subscribe Interaction Class With Regions
+(9.10), Register Object Instance With Regions (9.5), Associate Regions For Updates (9.6) and Send
+Interaction With Regions (9.12) use it. Delete Region (9.4) removes it.
 
 The interoperability scenario of the repository shows it with the FOM module
 [`Interop.xml`](https://github.com/microrti/microrti/blob/main/crates/microrti-examples/fom/Interop.xml),
@@ -440,7 +443,7 @@ the choices made where clause 11 leaves room are listed in the
 Up to HLA Evolved (2010), federates were written against the programming interfaces of the standard,
 mostly in Java and C++. Each RTI product shipped its own library implementing them, linked into every
 federate, and that library spoke the product's own protocol to its RTI. A federate was built for one RTI
-product, and federates using different products could not share a federation.
+product, and in practice every federate of a federation used the same product.
 
 HLA 4 defines a standard protocol for that link, the Federate Protocol (12.13). The service calls and
 callbacks are protobuf messages (Annex D), carried by a session layer with heartbeats and resume after a
@@ -451,8 +454,9 @@ the 2025 edition changes.
 
 Between processes, MicroRTI's server and its Rust and Python clients speak only this protocol. The
 protocol layer is
-[`microrti-fedpro`](https://github.com/microrti/microrti/tree/main/crates/microrti-fedpro); the default
-ports are 15164 for TCP and 15165 for TLS. The Java and C++ clients, both from the open-source Pitch FedProClient
+[`microrti-fedpro`](https://github.com/microrti/microrti/tree/main/crates/microrti-fedpro). The `microrti`
+server uses the standard's default ports unless told otherwise (12.13.5): 15164 for TCP and, when it
+has a TLS certificate, 15165 for TLS. The Java and C++ clients, both from the open-source Pitch FedProClient
 library, run against the `microrti` server, and a C++ federate built on it has shared the chat room with
 the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
 
