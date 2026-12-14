@@ -77,4 +77,4 @@ what this edition changes and why. MicroRTI has not been certified; its
 | [Glossary](/docs/learn/glossary/) | Short definitions of the HLA terms and of the names used by MicroRTI, from "advisory" to "user-supplied tag". |
 
 If you would rather try something first, [install the RTI](/docs/start/install/) and come back. Common
-questions about versions, platforms and licences are answered in [questions and answers](/docs/guides/faq/).
+questions about versions, platforms and licences are answered in [questions and answers](/docs/evaluate/faq/).

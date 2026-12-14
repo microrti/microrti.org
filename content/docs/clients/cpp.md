@@ -300,12 +300,12 @@ exception:
 | `ConnectionFailed: Failed to start FedPro session: Could not connect: Connection refused` | Nothing listens at that address. |
 | `RTIinternalError: Setting 'connect.port=//127.0.0.1' is invalid: ...` | The address starts with `tcp://`. Give `host:port` only. |
 | `ConnectionFailed: Failed to start FedPro session: Unimplemented transport type 'websocket'` | `FedPro.connect.protocol` is not `tcp`. The C++ client has no other transport. |
-| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI, which reads no designator without a URL scheme, whatever its settings ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). |
+| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI, which reads no designator without a URL scheme, whatever its settings ([FOM modules named by URL](/docs/server/fom-urls/)). |
 
 ## Next steps
 
 * [Clients](/docs/clients/): how the other clients compare.
 * [Java client](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
-* [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
+* [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.

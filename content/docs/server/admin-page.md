@@ -1,7 +1,8 @@
 ---
+aliases: ["/docs/guides/admin-page/"]
 title: "The administration page"
 seoTitle: "HLA federation monitor in your browser | MicroRTI"
-weight: 32
+weight: 30
 description: "Open the administration page of the MicroRTI HLA 4 RTI in a browser: see who holds logical time back, which federate is slow or lost, and trace its calls."
 ---
 
@@ -74,7 +75,7 @@ FOM:
 the button next to it, "Trace Vessels each time it joins", has the RTI trace the federate from its Join
 Federation Execution on, whenever you start it again. For a federate that has never joined, use "Trace
 federates as they join", under "Details of the federation execution", or
-[`microrti-cli trace-rules`](/docs/guides/operate/#trace-a-federate-from-its-first-call-trace-rules).
+[`microrti-cli trace-rules`](/docs/server/operate/#trace-a-federate-from-its-first-call-trace-rules).
 
 In the screen of the federation execution, "Objects and values" has the last value of each attribute and
 who owns it, "Traffic" what the federates send as they send it, and "FOM" the merged FOM.
@@ -94,7 +95,7 @@ Paste the address in the browser of your own machine. It works once, and for one
 session open: the page goes through it.
 
 Without SSH, the API has to be open to other machines, with HTTPS and
-[tokens of your own](/docs/guides/security/#tokens-of-your-own). Then run the command on your machine, with
+[tokens of your own](/docs/server/security/#tokens-of-your-own). Then run the command on your machine, with
 one of the tokens:
 
 ```sh
@@ -121,6 +122,6 @@ page = false
 
 ## Next steps
 
-* [Watch and operate a federation](/docs/guides/operate/): the same from a terminal, with `microrti-cli`.
-* [Protect the administration API](/docs/guides/security/#protect-the-administration-api): tokens and HTTPS.
+* [Watch and operate a federation](/docs/server/operate/): the same from a terminal, with `microrti-cli`.
+* [Protect the administration API](/docs/server/security/#protect-the-administration-api): tokens and HTTPS.
 * [Logical time, explained](/docs/learn/time/): lookahead, GALT, and why one federate can hold the others.

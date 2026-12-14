@@ -1,7 +1,9 @@
 ---
+aliases: ["/docs/guides/operate/"]
 title: "Watch and operate a federation"
+linkTitle: "microrti-cli: watch and operate"
 seoTitle: "Monitor an HLA federation with microrti-cli | MicroRTI"
-weight: 30
+weight: 32
 description: "Watch a running HLA federation with microrti-cli and the MicroRTI administration API: list federates, read decoded traffic and events, resign a federate."
 ---
 
@@ -47,11 +49,11 @@ listen = "127.0.0.1:15170"
 On your own machine there is nothing else to set up. The API wants a token with every request, but the RTI
 generates one at each start and `microrti-cli` finds it. For a program other than `microrti-cli`, another
 user or another machine, see
-[protect the administration API](/docs/guides/security/#protect-the-administration-api).
-[Configure the RTI](/docs/guides/configure/#administration-api) lists every key of `[admin]`.
+[protect the administration API](/docs/server/security/#protect-the-administration-api).
+[Configure the RTI](/docs/server/configure/#administration-api) lists every key of `[admin]`.
 
 The server also has a page for your browser, which `microrti-cli page` opens:
-[the administration page](/docs/guides/admin-page/).
+[the administration page](/docs/server/admin-page/).
 
 The API reads a copy of the engine's state, taken under the engine lock and turned into JSON after the
 lock is released. Its streams go through bounded buffers: a reader that is too slow loses records, and is
@@ -395,7 +397,7 @@ Federation Execution on:
 microrti-cli trace-rules add --federation Chat --federate-name dave --to both
 ```
 
-Start dave, or start it again. The [administration page](/docs/guides/admin-page/) shows its calls, and they
+Start dave, or start it again. The [administration page](/docs/server/admin-page/) shows its calls, and they
 also go to a file in the `trace_directory` of the server, `trace-rule-<rule>-<start time>-1.jsonl`. Without
 `--to both`, there is no file. A rule can choose by federation execution, federate name and federate type
 (`--federate-type`); what you leave out matches any. `--services` and `--no-callbacks` are the options of
@@ -640,7 +642,7 @@ microrti-cli api GET /v1/federations
 ```
 
 Any HTTP client can do the same: the [reference of the API](/docs/reference/admin-api/) describes every
-operation. [Operate MicroRTI with an AI agent](/docs/guides/agents/) has prompts that use these commands.
+operation. [Operate MicroRTI with an AI agent](/docs/server/agents/) has prompts that use these commands.
 
 ### The OpenAPI document
 
@@ -654,7 +656,7 @@ microrti-cli api GET /v1/openapi.json > openapi.json
 ```
 
 Any other HTTP client must send a token, and the reader token is enough. With curl, this is the token that
-the RTI generated ([where it is](/docs/guides/security/#the-token-the-rti-generates)):
+the RTI generated ([where it is](/docs/server/security/#the-token-the-rti-generates)):
 
 ```sh
 printf 'Authorization: Bearer %s' "$(cat ~/.microrti/tokens/admin-127.0.0.1-15170*.token)" |
@@ -703,7 +705,7 @@ These are the messages you will see:
 | Message | When |
 | --- | --- |
 | `administration API listening` | at start, when the API is on; `endpoint` is its URL |
-| `no token is configured for the administration API: one was generated` | at start, when the settings give the API no token; `file` is [where the token is](/docs/guides/security/#the-token-the-rti-generates) |
+| `no token is configured for the administration API: one was generated` | at start, when the settings give the API no token; `file` is [where the token is](/docs/server/security/#the-token-the-rti-generates) |
 | `the administration API is open to other hosts over plain HTTP` (WARN) | at start: its address can be reached from other machines and is not `https://`, so the tokens cross the network in clear |
 | `session created`, `session opened` | a federate opened a Federate Protocol session; `peer` is its address and port |
 | `federate connected`, `federate disconnected` | the Connect and Disconnect services |
@@ -717,11 +719,11 @@ These are the messages you will see:
 | `federate lost` (WARN) | the federate of a lost session was still joined, so the RTI resigned it for its federation execution (4.1.6) |
 | `authorization refused` (WARN) | the authorisation service refused a service, usually Connect with a wrong or missing password; `peer` is the address it came from |
 | `TLS handshake failed; connection dropped` | a connection to a `tls` or `wss` listener did not get through the TLS handshake; `peer` is its address and `error` the reason. The same failure from the same address is logged once a minute, its repetitions at `debug` with `repeated=true`. Not logged when the peer closes the connection during the handshake, as a port scan does |
-| `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/guides/security/#browser-pages-and-websocket-listeners)) |
-| `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
+| `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)) |
+| `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/server/fom-urls/)) |
 | `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
-| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by an older server (see [federation saves](/docs/guides/configure/#federation-saves)) |
-| `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/guides/configure/#message-size)) |
+| `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by an older server (see [federation saves](/docs/server/federation-saves/)) |
+| `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/server/configure/#message-size)) |
 
 Reading the API leaves no line in this log. The event log of the API holds most of the same events in a
 structured form. It also records every action taken through the API as an `admin_action` event, and the
@@ -751,7 +753,7 @@ Stopping the RTI with Ctrl-C or `SIGTERM` ends the remaining sessions and prints
 Federates still joined at that moment get a `session lost` and a `federate lost` line each.
 
 A client that fails the TLS handshake shows up as an `info` line, and a federate refused for its
-password as a warning, both with the address they came from. These two are from [TLS and authorisation](/docs/guides/security/):
+password as a warning, both with the address they came from. These two are from [TLS and authorisation](/docs/server/security/):
 
 ```text
 2026-12-09T23:42:13.705324Z  INFO microrti_fedpro::server: TLS handshake failed; connection dropped peer=127.0.0.1:62341 transport=tls error=transport error: TLS handshake: received fatal alert: UnknownCA
@@ -761,14 +763,14 @@ password as a warning, both with the address they came from. These two are from 
 Other failed service calls do not appear at `info`; start the RTI with `--log-level debug` to see them,
 or read them in the event log with `microrti-cli events --kind service_exception`. When nobody reads the
 standard error, the RTI drops log lines instead of slowing down, and says how many at shutdown.
-[Configure the RTI](/docs/guides/configure/#logging) has the details, including `RUST_LOG`.
+[Configure the RTI](/docs/server/configure/#logging) has the details, including `RUST_LOG`.
 
 ## Next steps
 
-* [Configure the RTI](/docs/guides/configure/): the listeners, timeouts, log level and `[admin]` table
+* [Configure the RTI](/docs/server/configure/): the listeners, timeouts, log level and `[admin]` table
   used above.
-* [The administration page](/docs/guides/admin-page/): the same in your browser.
-* [TLS and authorisation](/docs/guides/security/): tokens and HTTPS for the API, and a protected RTI.
-* [Operate MicroRTI with an AI agent](/docs/guides/agents/): the same commands, driven by an agent.
+* [The administration page](/docs/server/admin-page/): the same in your browser.
+* [TLS and authorisation](/docs/server/security/): tokens and HTTPS for the API, and a protected RTI.
+* [Operate MicroRTI with an AI agent](/docs/server/agents/): the same commands, driven by an agent.
 * [The concepts of HLA](/docs/learn/concepts/): federation executions, federates, objects and
   interactions.

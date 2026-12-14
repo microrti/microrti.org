@@ -78,7 +78,7 @@ talking with the `chat` example.
 
 For a new federate, start with Rust or Python. Both are maintained with the RTI, reach it over all four
 transports, and can run an RTI inside your process for tests and notebooks (see
-[An RTI inside your process](/docs/guides/embedded/)). Their APIs follow the services of
+[An RTI inside your process](/docs/clients/embedded/)). Their APIs follow the services of
 IEEE 1516.1-2025 one for one, but they are not the standard Java or C++ APIs.
 
 If you have Java or C++ code written against the standard HLA 4 APIs, or have to write against them, use
@@ -86,4 +86,4 @@ FedProClient. Your code stays on the standard API: the only part specific to Mic
 you give to Connect. In C++, plan for plain TCP.
 
 For a web page there is no client yet. The `microrti` server already listens on WebSocket and secure
-WebSocket, the transports a browser can open ([listeners](/docs/guides/configure/#listeners)).
+WebSocket, the transports a browser can open ([listeners](/docs/server/configure/#listeners)).

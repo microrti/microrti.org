@@ -16,13 +16,13 @@ Administration API (MicroRTI)
   `--admin-listen` turns it on. It shows the federation executions, federates, object instances with
   their last values, logical time, sessions and an event log, streams the traffic decoded, and resigns
   federates or destroys federation executions on request. It is not a federate. See
-  [watch and operate a federation](/docs/guides/operate/) and the
+  [watch and operate a federation](/docs/server/operate/) and the
   [reference of the API](/docs/reference/admin-api/).
 
 Administration page (MicroRTI)
 : The page of the `microrti` server for a browser, which `microrti-cli page` opens: what the
   administration API shows and does, for people. See
-  [the administration page](/docs/guides/admin-page/).
+  [the administration page](/docs/server/admin-page/).
 
 Advisory
 : A callback with which the RTI tells a federate whether what it produces is wanted, so that it can stop
@@ -57,7 +57,7 @@ Callback model
 
 `check-config` (MicroRTI)
 : `microrti check-config FILE` checks a RID file and prints the settings that would apply, without
-  starting the RTI. See [configure the RTI](/docs/guides/configure/).
+  starting the RTI. See [configure the RTI](/docs/server/configure/).
 
 Connect, Disconnect
 : The services (4.2, 4.3) that open and close a federate's connection to an RTI, before joining and after
@@ -87,7 +87,7 @@ Discover
 `EmbeddedRti` (MicroRTI)
 : The RTI engine running inside your own process, offered by the Rust client (cargo feature `embedded`)
   and by the Python client. The federates of that process share it without a server; `restaurant demo`
-  uses one. See [an RTI inside your process](/docs/guides/embedded/).
+  uses one. See [an RTI inside your process](/docs/clients/embedded/).
 
 Engine (MicroRTI)
 : The crate `microrti-engine`, the RTI itself: a deterministic state machine without input or output of
@@ -196,7 +196,7 @@ Lookahead
   `events`, `sessions`, `federations`, `federation` (with `watch` for the live traffic), `federates`,
   `federate`, `trace-rules`, `page`, `ping`, `api` and `describe`. It never joins a federation execution. It is in the release
   archives and on crates.io (`cargo install microrti-cli`). See
-  [watch and operate a federation](/docs/guides/operate/).
+  [watch and operate a federation](/docs/server/operate/).
 
 `microrti-client` (MicroRTI)
 : The Rust crate for writing federates, with `RtiAmbassador` and `FederateAmbassador`. See the
@@ -263,7 +263,7 @@ RID
 : RTI initialization data, the standard's name for the settings of an RTI. In MicroRTI, the TOML file
   that `microrti` reads with `--config`. Command line options take precedence over it, and
   `microrti.example.toml` in the repository documents every key. See
-  [configure the RTI](/docs/guides/configure/).
+  [configure the RTI](/docs/server/configure/).
 
 RTI
 : The Run-Time Infrastructure, the software every federate talks to. It keeps the federation executions
@@ -277,7 +277,7 @@ RTI ambassador
 : Federate Protocol settings of the RTI: how long a session may stay silent before it becomes inactive
   (180 seconds by default in MicroRTI), and how long an inactive session waits to be resumed before it is
   purged and its federate lost (600 seconds). In the RID: `rti_timeout_heart` and `rti_timeout_purge`. See
-  [configure the RTI](/docs/guides/configure/).
+  [configure the RTI](/docs/server/configure/).
 
 Save, restore
 : A federation save records the state of the RTI and of every federate under a label; a restore returns
@@ -307,7 +307,7 @@ Synchronization point
 
 Tick (MicroRTI)
 : The work the engine does on the wall clock (MOM periodic reports, update rate reduction), run every
-  `tick_period_ms` milliseconds, 100 by default. See [tick period](/docs/guides/configure/#tick-period).
+  `tick_period_ms` milliseconds, 100 by default. See [tick period](/docs/server/configure/#tick-period).
 
 Time Advance Request, Time Advance Grant
 : The request (8.8) by which a federate asks to advance its logical time to a given value, and the

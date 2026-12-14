@@ -169,7 +169,7 @@ ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_A
 Against a server that requires a password, a wrong one raises `Unauthorized` with the detail
 `wrong password`, and no credentials at all gives `this RTI requires credentials`. The password travels
 in the clear inside the connection, so use `tls://` or `wss://`. Setting up the server side is in
-[TLS and authorisation](/docs/guides/security/).
+[TLS and authorisation](/docs/server/security/).
 
 ### Losing the connection
 
@@ -242,14 +242,14 @@ RTI's work driven by the wall clock.
 It reads the FOM modules named by URL as the server does by default. `embedded.set_fom_url_policy()`
 restricts that, with `FomUrlPolicy.refused()` or `FomUrlPolicy.directory(path)`, and
 `embedded.set_fom_url_reader(FomUrlReader(policy).with_timeout(seconds))` also sets the time limit, 30
-seconds by default ([An RTI inside your process](/docs/guides/embedded/#fom-modules-named-by-url)).
+seconds by default ([An RTI inside your process](/docs/clients/embedded/#fom-modules-named-by-url)).
 
 `embedded.register("embedded")` makes the embedded RTI reachable by a plain `RtiAmbassador()` at the
 address `embedded:` (the result of Connect then has `address_used=True`). A federate that takes its RTI
 address from the command line can then run against the in-process RTI in a test, and against a server
 otherwise, without a code change. There is no network session in between, so the result names any `FED_`
 or `TLS_` key as `without effect on the federate side`.
-[An RTI inside your process](/docs/guides/embedded/) covers the idea for both clients.
+[An RTI inside your process](/docs/clients/embedded/) covers the idea for both clients.
 
 ## Callbacks
 
@@ -355,7 +355,7 @@ docstring names the service and its clause: the one of `time_advance_request` be
 | user-supplied tag | `bytes`, which you may leave out when it is the last argument |
 | logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution |
 | enumerations | `enum.Enum` classes such as `ResignAction.DELETE_OBJECTS` or `OrderType.TIMESTAMP` |
-| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. With `.url`, the RTI reads the module: the `microrti` server and `EmbeddedRti` read `file:`, `http:` and `https:` URLs by default and refuse a name without a scheme, such as `FomModule.url("Chat.xml")`, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)) |
+| FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. With `.url`, the RTI reads the module: the `microrti` server and `EmbeddedRti` read `file:`, `http:` and `https:` URLs by default and refuse a name without a scheme, such as `FomModule.url("Chat.xml")`, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/server/fom-urls/)) |
 | results the RTI may not have | `None`, as from `query_galt` when there is no GALT |
 | small records | named tuples, such as `JoinResult(federate_handle, logical_time_implementation_name, time_kind)` |
 
@@ -576,7 +576,7 @@ The network demonstrations on this page used version 0.3.0 of the package with a
 version 0.5.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
 federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
-TLS connection with a password of [TLS and authorisation](/docs/guides/security/).
+TLS connection with a password of [TLS and authorisation](/docs/server/security/).
 
 ## Limits
 

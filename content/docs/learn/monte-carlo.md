@@ -62,7 +62,7 @@ in coordination adds up over thousands of steps and thousands of runs.
 
 ## What MicroRTI offers
 
-Logical time costs little. On the machine of [Speed and footprint](/docs/guides/performance/)
+Logical time costs little. On the machine of [Speed and footprint](/docs/evaluate/performance/)
 (8 cores, 16 GB), 4 federates that each send one timestamped interaction per step make 2 300 steps per
 second, and 16 federates 325. A federate that computes for 1 ms per step pays about 0.45 ms of
 coordination per step, with 4 federates.
@@ -70,14 +70,14 @@ coordination per step, with 4 federates.
 Every run gives the same results. The engine is deterministic, and
 [getting the same results every run](/docs/learn/time/#getting-the-same-results-every-run) lists the four
 rules under which every federate receives the same timestamped messages and the same grants in every
-run. In the measurements of [Speed and footprint](/docs/guides/performance/#logical-time), every
+run. In the measurements of [Speed and footprint](/docs/evaluate/performance/#logical-time), every
 federate was checked at every step: it had all the messages of the step before its grant, and all the
 federates computed the same sums.
 
 Each run can have an RTI of its own, or none at all. The server starts in 14 ms and takes 8.6 MB of memory, so each run
 can have its own, started and stopped by whatever drives the campaign. When all the federates of a run
 are in Rust or Python, the RTI can run inside their process instead
-([an RTI inside your process](/docs/guides/embedded/)).
+([an RTI inside your process](/docs/clients/embedded/)).
 
 Runs can go in parallel. On the same machine, runs of 4 federates and 10 000 steps each, where every
 federate sends one timestamped interaction per step, were started one at a time, then 8 at a time:
@@ -123,10 +123,10 @@ HLA interactions.
 * Federates that advance in logical time. A federate written for real time, paced by the wall clock, has
   to be changed to advance with Time Advance Request (8.8) or its variants.
 * Certification. MicroRTI has not been through a formal conformance test
-  ([questions and answers](/docs/guides/faq/#is-microrti-certified)).
+  ([questions and answers](/docs/evaluate/faq/#is-microrti-certified)).
 
 ## Next steps
 
 * [Logical time, explained](/docs/learn/time/)
-* [Speed and footprint](/docs/guides/performance/)
-* [An RTI inside your process](/docs/guides/embedded/)
+* [Speed and footprint](/docs/evaluate/performance/)
+* [An RTI inside your process](/docs/clients/embedded/)

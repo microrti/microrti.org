@@ -1,4 +1,5 @@
 ---
+aliases: ["/docs/guides/agents/"]
 title: "Operate MicroRTI with an AI agent"
 seoTitle: "Operate an HLA RTI with an AI agent | MicroRTI"
 weight: 35
@@ -36,7 +37,7 @@ microrti --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170 --admin-r
 Nobody can then resign a federate or destroy anything through the API.
 
 While the agent works, you can watch the same federation in your browser, its actions included, on the
-[administration page](/docs/guides/admin-page/).
+[administration page](/docs/server/admin-page/).
 
 ## Discover the tool
 
@@ -77,4 +78,4 @@ tries to create a room that exists or to destroy one that others still use: an a
 is right, but they are not faults. Actions such as `federate resign` and `federation destroy` need
 `--yes` and the admin token, which the agent has unless you gave it a reader token; leave them out of a
 prompt unless you want the agent to take them. For more commands, output examples and the format of the
-API, see [Watch and operate a federation](/docs/guides/operate/).
+API, see [Watch and operate a federation](/docs/server/operate/).

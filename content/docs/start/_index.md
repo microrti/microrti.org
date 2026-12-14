@@ -125,7 +125,7 @@ HANDLE  NAME   TYPE  HOST       SESSION           REGULATING  CONSTRAINED  JOINE
 RTI through its administration API, so it never joins `Chat` and does not appear in the list above.
 
 To look at the room in a browser instead, `./target/debug/microrti-cli page` opens the
-[administration page](/docs/guides/admin-page/) of the RTI.
+[administration page](/docs/server/admin-page/) of the RTI.
 
 ### Talk
 
@@ -243,7 +243,7 @@ check.
 * [Install and run the RTI](/docs/start/install/) on a server or on your own machine.
 * Write [your first federate in Rust](/docs/start/first-federate-rust/) or
   [in Python](/docs/start/first-federate-python/).
-* [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli` and the administration
+* [Watch and operate a federation](/docs/server/operate/) with `microrti-cli` and the administration
   API.
-* [An RTI inside your process](/docs/guides/embedded/): how the restaurant demo runs without a server.
-* [Questions and answers](/docs/guides/faq/): HLA versions, platforms, speed, licence.
+* [An RTI inside your process](/docs/clients/embedded/): how the restaurant demo runs without a server.
+* [Questions and answers](/docs/evaluate/faq/): HLA versions, platforms, speed, licence.

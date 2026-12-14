@@ -1,4 +1,5 @@
 ---
+aliases: ["/docs/guides/security/"]
 title: "TLS and authorisation"
 seoTitle: "HLA RTI security: TLS, passwords and tokens | MicroRTI"
 weight: 20
@@ -504,7 +505,7 @@ table, or the RTI gets `--admin-listen`. It shows everything that goes through t
 and lets whoever holds the right token resign federates, destroy federation executions and stop the
 server. It refuses every request without a token. Only what holds no data goes without: `GET /healthz`,
 which `microrti-cli health` uses and which says that the server is up, and the files of the
-[administration page](/docs/guides/admin-page/), which then asks for a token or for a link of
+[administration page](/docs/server/admin-page/), which then asks for a token or for a link of
 `microrti-cli page`.
 
 If you start the RTI and run `microrti-cli` on the same machine, there is nothing to do: the RTI
@@ -766,7 +767,7 @@ the proxy case, where every connection comes from the loopback interface. Two se
   certificate, the private key, the password file and the save directory outside it.
 
 The details and the exact messages are in
-[Configure the RTI](/docs/guides/configure/#fom-modules-named-by-url).
+[Configure the RTI](/docs/server/fom-urls/).
 
 ## Limits
 
@@ -782,8 +783,8 @@ The details and the exact messages are in
 
 ## Next steps
 
-* [Configure the RTI](/docs/guides/configure/): every other setting of the RID.
-* [Watch and operate a federation](/docs/guides/operate/): what `microrti-cli` reads and does through the
+* [Configure the RTI](/docs/server/configure/): every other setting of the RID.
+* [Watch and operate a federation](/docs/server/operate/): what `microrti-cli` reads and does through the
   administration API.
 * [Rust client](/docs/clients/rust/) and [Python client](/docs/clients/python/): the full connection
   settings.

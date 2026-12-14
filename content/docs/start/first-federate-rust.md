@@ -639,4 +639,4 @@ subscribed, and that greeting is not heard.
   encoding and errors.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): objects, ownership, time and the rest of HLA.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
-* [An RTI inside your process](/docs/guides/embedded/): more about the `embedded` feature.
+* [An RTI inside your process](/docs/clients/embedded/): more about the `embedded` feature.

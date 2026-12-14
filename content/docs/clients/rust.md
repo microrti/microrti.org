@@ -174,7 +174,7 @@ rti.connect_with_configuration(NullFederateAmbassador, CallbackModel::Evoked, &c
 ```
 
 Settings given in the additional settings of a Connect are applied on top of these options.
-[TLS and authorisation](/docs/guides/security/) explains the server side.
+[TLS and authorisation](/docs/server/security/) explains the server side.
 
 ### Credentials
 
@@ -387,7 +387,7 @@ A FOM module is designated by `FomModule::file(path)` (read when the service is 
 first three send the module itself. With `url`, the RTI reads the module: a `file:` URL on its own
 machine, an `http:` or `https:` URL from the network. The `microrti` server and an embedded RTI read all
 three schemes by default, and their operator can restrict them
-([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). A name without a scheme,
+([FOM modules named by URL](/docs/server/fom-urls/)). A name without a scheme,
 such as `FomModule::url("Chat.xml")`, is not a URL and is refused with `CouldNotOpenFOM`; for a file of
 the federate's machine, use `FomModule::file`.
 
@@ -486,7 +486,7 @@ println!("{}", codec.decode("HLAunicodeString", &bytes)?);
 
 This prints `"Hello"`. The administration API of the `microrti` server uses the same codec to decode the
 values that `microrti-cli federation watch` and `federation object` show (see
-[Watch and operate a federation](/docs/guides/operate/)).
+[Watch and operate a federation](/docs/server/operate/)).
 
 ## Errors
 
@@ -547,7 +547,7 @@ rti.connect(NullFederateAmbassador, CallbackModel::Evoked)?;
 `embedded.register("embedded")` makes it reachable by `RtiAmbassador::new()` with the RTI address
 `embedded:`, so code written for a server runs unchanged; the last section of
 [Your first federate in Rust](/docs/start/first-federate-rust/) does that.
-[An RTI inside your process](/docs/guides/embedded/) has the details.
+[An RTI inside your process](/docs/clients/embedded/) has the details.
 
 For other transports, `RtiLink` is the interface between the RTI ambassador and whatever carries the
 service messages, `LinkFactory` opens links for an address, and `register_connector` adds a connector for

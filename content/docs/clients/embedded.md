@@ -1,7 +1,8 @@
 ---
+aliases: ["/docs/guides/embedded/"]
 title: "An RTI inside your process"
 seoTitle: "Embedded HLA RTI for Rust and Python programs | MicroRTI"
-weight: 40
+weight: 50
 description: "Run the MicroRTI HLA 4 RTI inside a Rust or Python program, with no server and no network: for tests, notebooks, single-process simulations and demos."
 ---
 
@@ -210,7 +211,7 @@ embedded.set_fom_url_reader(FomUrlReader::new(FomUrlPolicy::refused()).with_time
 
 The setting applies to the calls that begin afterwards. With `FomUrlPolicy::refused()`, the answer is the
 one the server gives with `fom_urls = "none"`
-([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). The reading happens
+([FOM modules named by URL](/docs/server/fom-urls/)). The reading happens
 outside the lock of the RTI, so the other federates of the process go on while one call waits for its
 modules.
 
@@ -368,12 +369,12 @@ connected federates: 1
 
 Any Federate Protocol client on the same machine, such as a Python federate or a Java federate, can
 connect to the printed address while the server runs. `ServerSettings` has the same settings as the RID file of
-[Configure the RTI](/docs/guides/configure/), `save_directory` and the FOM URL settings included. Its
+[Configure the RTI](/docs/server/configure/), `save_directory` and the FOM URL settings included. Its
 field `admin` is the `[admin]` table: with a `listen` address, the server also serves the administration
 API, and `RunningServer::admin_endpoint` gives its URL for `microrti-cli`. When the settings have no token
 for the API, `listen` must be a loopback address, and the server generates one: `microrti-cli` finds it,
 and `RunningServer::admin_token_file` gives the path of its file for any other client
-([the token the RTI generates](/docs/guides/security/#the-token-the-rti-generates)). An `EmbeddedRti` has
+([the token the RTI generates](/docs/server/security/#the-token-the-rti-generates)). An `EmbeddedRti` has
 no administration API.
 
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the

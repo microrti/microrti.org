@@ -202,7 +202,7 @@ implementation is on the class path. A few points that are specific to this clie
   content, so the file only has to exist where the federate runs. If the client finds no such file, nor
   a resource of that name on the class path, it sends the name to the RTI as a URL, and `microrti`
   refuses it with `CouldNotOpenFOM` (see
-  [questions and answers](/docs/guides/faq/#why-is-my-fom-module-refused-with-couldnotopenfom)).
+  [questions and answers](/docs/evaluate/faq/#why-is-my-fom-module-refused-with-couldnotopenfom)).
 * With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
   With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
 
@@ -264,7 +264,7 @@ Rust, a Java and a C++ federate in one room.
 
 ## Other transports
 
-`microrti` serves TCP, TLS, WebSocket and secure WebSocket (see [Configure the RTI](/docs/guides/configure/)).
+`microrti` serves TCP, TLS, WebSocket and secure WebSocket (see [Configure the RTI](/docs/server/configure/)).
 FedProClient picks the transport from the setting `FedPro.connect.protocol`:
 
 | `microrti` listener | FedProClient settings |
@@ -318,7 +318,7 @@ FedPro.connect.protocol=tls,FedPro.keystore.path=trust.jks,FedPro.keystore.passw
 
 ### Send a password
 
-When the RTI requires authorisation (see [TLS and authorisation](/docs/guides/security/)), pass the
+When the RTI requires authorisation (see [TLS and authorisation](/docs/server/security/)), pass the
 password as `HLAplainTextPassword` credentials, and only over `tls` or `websocketsecure`:
 
 ```java
@@ -344,6 +344,6 @@ Each of these was provoked against a local `microrti`. The exception comes out o
 
 * [Clients](/docs/clients/): how the other clients compare.
 * [C++ client](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
-* [Configure the RTI](/docs/guides/configure/): listeners, transports and timeouts.
+* [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.

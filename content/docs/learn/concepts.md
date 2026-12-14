@@ -107,7 +107,7 @@ In MicroRTI the RTI is
 deterministic state machine without any input or output of its own. It runs in one of two hosts: the
 `microrti` server, which puts it behind Federate Protocol listeners on TCP, TLS, WebSocket and secure
 WebSocket, or `EmbeddedRti` in the client library, which runs it inside your process
-([an RTI inside your process](/docs/guides/embedded/)). The
+([an RTI inside your process](/docs/clients/embedded/)). The
 [architecture page](/docs/reference/architecture/) shows how the pieces fit.
 
 ## Ambassadors and callbacks
@@ -375,7 +375,7 @@ services complete the set (4.24 to 4.26, 4.33 to 4.35).
 MicroRTI saves the whole state of the federation execution, the Management Object Model included. By
 default the `microrti` server keeps saves in its memory, so they last as long as the RTI process. With
 the setting `save_directory`, each save is a file that survives a restart of the RTI, and a restore can
-read it later ([federation saves](/docs/guides/configure/#federation-saves)).
+read it later ([federation saves](/docs/server/federation-saves/)).
 
 ## The Management Object Model
 
@@ -433,5 +433,5 @@ the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
 
 * [Logical time, explained](/docs/learn/time/), with a worked example
 * [Your first federate in Rust](/docs/start/first-federate-rust/) or [in Python](/docs/start/first-federate-python/)
-* [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli` and the administration API
+* [Watch and operate a federation](/docs/server/operate/) with `microrti-cli` and the administration API
 * [Glossary](/docs/learn/glossary/)

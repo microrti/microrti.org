@@ -1,7 +1,8 @@
 ---
+aliases: ["/docs/guides/faq/"]
 title: "Questions and answers"
 seoTitle: "MicroRTI FAQ: HLA versions, licence, platforms, speed"
-weight: 50
+weight: 30
 description: "Short answers about MicroRTI: certification, HLA versions, 2010 FOM modules, platforms, speed, other languages and RTIs, licence, save and restore, MOM, logs."
 ---
 
@@ -82,7 +83,7 @@ runs on Ubuntu 24.04.
 
 ## How fast is it?
 
-[Speed and footprint](/docs/guides/performance/) gives measured figures for MicroRTI 0.5.0, with the
+[Speed and footprint](/docs/evaluate/performance/) gives measured figures for MicroRTI 0.5.0, with the
 conditions of the tests. On one computer with 8 cores and 16 GB of memory, over loopback: a round trip
 between two federates through the RTI takes about 160 µs over TCP, the RTI delivers up to about 150 000
 interactions per second, 8 time-managed federates that each send one timestamped interaction per step
@@ -138,7 +139,7 @@ whole state of the federation execution in the RTI, the Management Object Model 
 federate saves its own state when the RTI tells it to. By default the `microrti` server keeps saves in
 memory, and they are lost when it stops. Set `save_directory` in the RID (or `--save-directory`) and each
 save becomes a file that a restore can read after a restart of the RTI; see
-[federation saves](/docs/guides/configure/#federation-saves). Since version 0.5.0 that file ends with a
+[federation saves](/docs/server/federation-saves/). Since version 0.5.0 that file ends with a
 checksum, and a damaged file is refused; a file written by a 0.4 server cannot be restored by 0.5. The
 interoperability scenarios save and restore two federates. See
 [save and restore](/docs/learn/concepts/#save-and-restore).
@@ -174,13 +175,13 @@ rest, down to the points where the standard is unclear.
 Both work. `EmbeddedRti` runs the RTI inside your process, for tests, scripts and notebooks, in Rust and
 in Python. The federates of that process share it as they would share a server, but federates in other
 processes cannot reach it. See
-[an RTI inside your process](/docs/guides/embedded/).
+[an RTI inside your process](/docs/clients/embedded/).
 
 ## Can I protect the RTI with TLS and a password?
 
 Yes. The server listens on TLS (TLS 1.3) and secure WebSocket with your certificate or a self-signed one,
 and can require one global password through the predefined authorizer `HLAauthorizer` (12.6). See
-[TLS and authorisation](/docs/guides/security/).
+[TLS and authorisation](/docs/server/security/).
 
 ## Why is a tool refused with Unauthorized by an RTI that has no password?
 
@@ -224,7 +225,7 @@ Run the federate where the file is, or give it the full path of the file. If the
 on the RTI's machine, give the federate a URL instead of a name: with the RTI started with
 `--fom-url-directory foms` and `Chat.xml` in `foms`, the Java and the C++ federates of this site created
 their federation execution with the designator `file:Chat.xml`. See
-[FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url).
+[FOM modules named by URL](/docs/server/fom-urls/).
 
 ## Is there a Python client?
 

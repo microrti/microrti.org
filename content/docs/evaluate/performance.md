@@ -1,7 +1,8 @@
 ---
+aliases: ["/docs/guides/performance/"]
 title: "Speed and footprint"
 seoTitle: "HLA RTI performance: latency, throughput, memory | MicroRTI"
-weight: 45
+weight: 20
 description: "Measured figures for the MicroRTI 0.5.0 HLA 4 RTI: memory, start time, latency, throughput, logical time steps per second, and the conditions of the tests."
 ---
 
@@ -186,7 +187,7 @@ federates wait longer for the answer to each call and messages queue up, but non
 
 ## Next steps
 
-* [Configure the RTI](/docs/guides/configure/), including the Federate Protocol timeouts
-* [An RTI inside your process](/docs/guides/embedded/)
+* [Configure the RTI](/docs/server/configure/), including the Federate Protocol timeouts
+* [An RTI inside your process](/docs/clients/embedded/)
 * [Logical time, explained](/docs/learn/time/)
 * [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/)

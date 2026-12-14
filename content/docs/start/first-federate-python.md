@@ -465,5 +465,5 @@ the address differs.
   and the rest of the vocabulary.
 * [Logical time, explained](/docs/learn/time/), then `examples/time_management.py` of the
   [repository](https://github.com/microrti/microrti-python).
-* [Watch and operate a federation](/docs/guides/operate/): follow the federates of a running server
+* [Watch and operate a federation](/docs/server/operate/): follow the federates of a running server
   with `microrti-cli` and its administration API.

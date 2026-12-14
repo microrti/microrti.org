@@ -9,7 +9,7 @@ description: "Install the MicroRTI server and microrti-cli on macOS, Windows or 
 
 This page installs MicroRTI, an open-source HLA 4 RTI (IEEE 1516-2025), on macOS, Windows or Linux.
 It has two programs: `microrti` runs the RTI server, and `microrti-cli` reads its administration API to
-check that it answers, list federation executions and [watch their traffic](/docs/guides/operate/). You
+check that it answers, list federation executions and [watch their traffic](/docs/server/operate/). You
 can install either one on its own.
 
 ## Run the installers
@@ -124,7 +124,7 @@ own PEM files, or `--tls-self-signed` for encryption without authentication of t
 `--admin-listen` adds the HTTP administration API, which `microrti-cli` reads. It is off unless you give
 it, and its standard port is 15170. On a loopback address, such as `127.0.0.1`, there is nothing else to
 set up. Before you open it to other machines, see
-[protect the administration API](/docs/guides/security/#protect-the-administration-api).
+[protect the administration API](/docs/server/security/#protect-the-administration-api).
 
 For each listener, the RTI prints one `listening on` line on the standard output, with the port it
 really got. Here is one RTI on all four transports and with its administration API, on the loopback
@@ -172,7 +172,7 @@ The first is about FOM modules. The MicroRTI clients send the content of a modul
 instead name it by a `file:`, `http:` or `https:` URL, and by default the RTI then reads it: any file its
 process may read, any address its host can reach. That suits a machine of your own. When federates you
 do not trust can reach the RTI, restrict it with `fom_urls = "none"` or `fom_url_directory`
-([FOM modules named by URL](/docs/guides/configure/#fom-modules-named-by-url)). On a listener that other
+([FOM modules named by URL](/docs/server/fom-urls/)). On a listener that other
 hosts can reach, such as `0.0.0.0`, this line is a warning, worded for that case:
 
 ```text
@@ -180,7 +180,7 @@ hosts can reach, such as `0.0.0.0`, this line is a warning, worded for that case
 ```
 
 The second line says that federation saves are kept in memory unless you give the RTI a directory for
-them ([Configure the RTI](/docs/guides/configure/#federation-saves)).
+them ([Configure the RTI](/docs/server/federation-saves/)).
 
 > [!NOTE]
 > Coming from 0.4? Version 0.5.0 changes three things for an operator. The server now reads the FOM
@@ -188,7 +188,7 @@ them ([Configure the RTI](/docs/guides/configure/#federation-saves)).
 > `fom_urls = "none"` gives back the default of 0.4. A designator without a scheme, such as `Chat.xml`,
 > is no longer read, not even under `fom_url_directory`, where you now write `file:Chat.xml`. And a save
 > that a 0.4 server wrote in its `save_directory` cannot be restored by 0.5, which writes a new save
-> format; see [federation saves](/docs/guides/configure/#federation-saves).
+> format; see [federation saves](/docs/server/federation-saves/).
 
 If a port is taken, `microrti` stops at once with `cannot open the listeners: ... Address already in
 use` and exit status 1. On macOS it also refuses a port that another program already serves on an
@@ -217,8 +217,8 @@ microrti-cli health && echo the RTI is up
 `microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
 federation executions; on a fresh RTI it prints `no federation executions`. `server info` shows the
 version, the listeners and the counts of sessions and federates. `page` opens the
-[administration page](/docs/guides/admin-page/) of the RTI in your browser.
-[Watch and operate a federation](/docs/guides/operate/) covers the other commands.
+[administration page](/docs/server/admin-page/) of the RTI in your browser.
+[Watch and operate a federation](/docs/server/operate/) covers the other commands.
 
 To check a Federate Protocol listener itself, whether or not the API is on, `ping --fedpro` opens a
 session, connects, disconnects, and tells you how long it took:
@@ -239,13 +239,13 @@ the `listening on` lines tell you that the listeners are open.
 > federation execution. `--rti` is now the URL of that API, so start the server with `--admin-listen`.
 > `ping` without `--fedpro` asks the API, `list` is `federations list`, `members` is `federates list`,
 > `monitor` is `federation watch`, and `send` is gone: see
-> [Watch and operate a federation](/docs/guides/operate/).
+> [Watch and operate a federation](/docs/server/operate/).
 
 > [!NOTE]
 > Coming from 0.6? Every request to the administration API now needs a token, on a loopback address too.
 > Update `microrti-cli` along with the server and your commands stay the same. A script that calls the API
 > by other means must send the token: see
-> [coming from 0.6](/docs/guides/security/#coming-from-06).
+> [coming from 0.6](/docs/server/security/#coming-from-06).
 
 ## Check a configuration file
 
@@ -500,14 +500,14 @@ The standard Federate Protocol ports are 15164 for TCP and 15165 for TLS. When t
 and no listener is configured, it listens on both. The administration API, when you turn it on, uses
 15170. In your firewall, open the ports of the listeners you configure and nothing else; keep the API on
 the loopback interface unless you give it HTTPS and tokens
-([protect the administration API](/docs/guides/security/#protect-the-administration-api)).
+([protect the administration API](/docs/server/security/#protect-the-administration-api)).
 
-To write the settings down in a file, see [Configure the RTI](/docs/guides/configure/); for certificates,
-encrypted transports and passwords, see [TLS and authorisation](/docs/guides/security/).
+To write the settings down in a file, see [Configure the RTI](/docs/server/configure/); for certificates,
+encrypted transports and passwords, see [TLS and authorisation](/docs/server/security/).
 
 ## Next steps
 
 * [Your first federate in Rust](/docs/start/first-federate-rust/) or
   [in Python](/docs/start/first-federate-python/).
-* [Configure the RTI](/docs/guides/configure/) with a RID file.
-* [Watch and operate a federation](/docs/guides/operate/) with `microrti-cli`.
+* [Configure the RTI](/docs/server/configure/) with a RID file.
+* [Watch and operate a federation](/docs/server/operate/) with `microrti-cli`.

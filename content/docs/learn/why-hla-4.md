@@ -74,7 +74,7 @@ With MicroRTI, the Java and C++ clients are Pitch FedProClient, an open-source l
 not write, used against the `microrti` server ([Java client](/docs/clients/java/),
 [C++ client](/docs/clients/cpp/)). In the other direction, the Rust and Python clients of MicroRTI
 can join another RTI that serves the protocol
-([questions and answers](/docs/guides/faq/#can-microrti-federates-join-another-rti)).
+([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).
 
 ### A federate can be written in any language
 
@@ -89,7 +89,7 @@ in, so one federation can mix them:
 TLS 1.3 encrypts the link and lets a federate check which RTI it is talking to (12.13.5.1). WebSocket
 carries the protocol over the ports and proxies of the web (12.13.5.2), and web browsers can open
 WebSocket connections, so a web page can in principle be a federate. The `microrti` server serves all four
-transports ([listeners](/docs/guides/configure/#listeners), [TLS and authorisation](/docs/guides/security/)).
+transports ([listeners](/docs/server/configure/#listeners), [TLS and authorisation](/docs/server/security/)).
 MicroRTI has no browser client yet.
 
 ### A broken connection does not take the federate out of the federation
@@ -99,7 +99,7 @@ connection breaks, or stays silent past a heartbeat timeout, the federate may re
 its session; the RTI resends what the federate did not receive, the federate does the same, and the
 federate carries on in its federation execution (12.13.4.4). The federate is lost only if it does not
 come back in time (4.1.6). The two timeouts of MicroRTI are described in
-[Federate Protocol timeouts](/docs/guides/configure/#federate-protocol-timeouts).
+[Federate Protocol timeouts](/docs/server/configure/#federate-protocol-timeouts).
 
 ## Authorisation
 
@@ -111,7 +111,7 @@ other services can be registered in its place (12.11.3). The Connect service of 
 credentials at all.
 
 MicroRTI has `HLAauthorizer` with one password for the whole RTI, to use together with TLS so that the
-password is not sent in clear: see [TLS and authorisation](/docs/guides/security/).
+password is not sent in clear: see [TLS and authorisation](/docs/server/security/).
 
 ## New services
 
@@ -163,7 +163,7 @@ protocol between federate and RTI, TLS and WebSocket, session resume, authorisat
 interactions.
 
 Logical time is older than HLA 4, and MicroRTI keeps its cost low
-([speed and footprint](/docs/guides/performance/#logical-time)). A federation that runs as fast as
+([speed and footprint](/docs/evaluate/performance/#logical-time)). A federation that runs as fast as
 possible, with the same results every run, can be run hundreds or thousands of times for a Monte-Carlo
 campaign or a design of experiments, a use that version 3 of the RPR FOM and the HLA 4 tutorial of
 I/ITSEC 2024 point to: see [Monte-Carlo runs and designs of experiments](/docs/learn/monte-carlo/).
@@ -172,5 +172,5 @@ I/ITSEC 2024 point to: see [Monte-Carlo runs and designs of experiments](/docs/l
 
 * [The Federate Protocol](/docs/learn/concepts/#the-federate-protocol), among the concepts of HLA
 * [Clients](/docs/clients/): which library to use, in which language
-* [TLS and authorisation](/docs/guides/security/)
+* [TLS and authorisation](/docs/server/security/)
 * [Compliance matrix](/docs/reference/compliance/): every service and its state in MicroRTI
