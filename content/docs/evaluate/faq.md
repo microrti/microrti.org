@@ -86,9 +86,10 @@ an RTI listens.
 describes a self-checking scenario of 24 steps for that case. It comes with a 2010-format copy of its FOM
 module, for an RTI that does not read the 2025 format.
 
-Little has been checked so far. The repository records one successful run of the scenario against one
-other RTI; session resume, TLS, WebSocket, authorisation and more than two federates have not been tried
-against another RTI. An RTI without the Federate Protocol cannot be reached at all.
+Little has been checked so far. The scenario passes against Pitch pRTI Free 5.5.10 through its Federate
+Protocol server, with the 2010-format FOM (pRTI is a trademark of Pitch Technologies; MicroRTI is not
+affiliated with Pitch). Session resume, TLS, WebSocket, authorisation and more than two federates have
+not been tried against another RTI. An RTI without the Federate Protocol cannot be reached at all.
 
 ## What is the licence? Can I use MicroRTI commercially?
 

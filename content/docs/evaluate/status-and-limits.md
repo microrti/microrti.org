@@ -132,8 +132,8 @@ test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This 
 * Scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four transports
   and in C++ over TCP. A GitHub workflow runs them against a server built from the main branch; its
   [runs](https://github.com/microrti/microrti/actions/workflows/interop.yml) are public.
-* A scenario of 24 steps that the Rust client passed against MicroRTI and against one other RTI that
-  serves the Federate Protocol ([`interop/other-rti`](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md)).
+* A scenario of 24 steps that the Rust client passed against MicroRTI and against Pitch pRTI Free
+  5.5.10 through its Federate Protocol server ([`interop/other-rti`](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md)).
 
 The third-party scenarios use two federates at most, and leave some services out; the
 [state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists which.
@@ -142,9 +142,11 @@ The third-party scenarios use two federates at most, and leave some services out
 
 Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own Rust
 and Python ones included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
-join another RTI that serves that protocol, with its FOM modules. This has been tried once so far:
-one run of a 24-step scenario against one other RTI
+join another RTI that serves that protocol, with its FOM modules. This has been tried with one other RTI
+so far, Pitch pRTI Free, on a 24-step scenario
 ([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).
+
+pRTI is a trademark of Pitch Technologies; MicroRTI is not affiliated with Pitch.
 
 ## Support
 

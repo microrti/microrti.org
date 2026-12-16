@@ -594,9 +594,10 @@ cargo doc -p microrti-client --no-deps --open
   crate, put a Python federate and the Rust `chat` example in one room.
 * The `interop_scenario` example plays two federates through this client against any RTI that serves
   the Federate Protocol. Its
-  [README](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md) records one
-  successful run against one other RTI. Session resume, TLS, WebSocket, authorisation and more than two
-  federates have not been tried against another RTI.
+  [README](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md) records its
+  24 steps passing against Pitch pRTI Free 5.5.10 (a trademark of Pitch Technologies; MicroRTI is not
+  affiliated with Pitch). Session resume, TLS, WebSocket, authorisation and more than two federates have
+  not been tried against another RTI.
 * Continuous integration runs these tests on Ubuntu 24.04 (x86-64) only. On macOS, Windows and Linux
   ARM64 it builds and starts the server, without running the tests.
 
