@@ -83,8 +83,23 @@ gateways on the same DIS network do not relay each other's traffic in circles.
 
 ## Try it
 
+The gateway has binaries for macOS, Windows and Linux, on x86-64 and ARM, on its
+[releases page](https://github.com/microrti/microrti-dis-gateway/releases). The installers choose the one
+for your system; the RTI installs the same way ([install the RTI](/docs/start/install/)).
+
 ```sh
-cargo install microrti microrti-dis-gateway                 # the RTI and the gateway
+# macOS and Linux
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/microrti/microrti-dis-gateway/releases/latest/download/microrti-dis-gateway-installer.sh | sh
+```
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -Command "irm https://github.com/microrti/microrti-dis-gateway/releases/latest/download/microrti-dis-gateway-installer.ps1 | iex"
+```
+
+With Rust 1.88 or later, `cargo install microrti-dis-gateway` builds it instead. Then:
+
+```sh
 microrti --listen tcp://127.0.0.1:15164                     # an RTI
 microrti-dis-gateway example-config > gateway.toml          # every key, with its default
 # edit [hla] fom_modules: the RPR FOM 2.0 modules
@@ -113,5 +128,5 @@ IEEE 1278.1: the same fields and the same octets, both ways.
 - No HLA time management: DIS is real time, and so is the gateway.
 - IPv4 only on the DIS side.
 
-The gateway has its own versions, starting at 0.1.0: [source](https://github.com/microrti/microrti-dis-gateway),
-[crates.io](https://crates.io/crates/microrti-dis-gateway), [changelog](https://github.com/microrti/microrti-dis-gateway/blob/main/CHANGELOG.md).
+The gateway has its own versions: [source](https://github.com/microrti/microrti-dis-gateway),
+[releases](https://github.com/microrti/microrti-dis-gateway/releases), [crates.io](https://crates.io/crates/microrti-dis-gateway), [changelog](https://github.com/microrti/microrti-dis-gateway/blob/main/CHANGELOG.md).

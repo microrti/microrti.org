@@ -13,7 +13,7 @@ it changing.
 
 | Gateway | Other side | Source and download |
 | --- | --- | --- |
-| [DIS gateway](/docs/gateways/dis/) | DIS (IEEE 1278.1), versions 6 and 7, older ones tolerated, through the RPR FOM 2.0 | [microrti-dis-gateway](https://github.com/microrti/microrti-dis-gateway), [crates.io](https://crates.io/crates/microrti-dis-gateway) |
+| [DIS gateway](/docs/gateways/dis/) | DIS (IEEE 1278.1), versions 6 and 7, older ones tolerated, through the RPR FOM 2.0 | [microrti-dis-gateway](https://github.com/microrti/microrti-dis-gateway), [binaries](https://github.com/microrti/microrti-dis-gateway/releases), [crates.io](https://crates.io/crates/microrti-dis-gateway) |
 
 Each gateway has its own repository and its own versions, and is built on the published MicroRTI crates,
 like any other federate.
