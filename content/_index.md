@@ -36,6 +36,8 @@ WebSocket.
 - **Four languages, one protocol.** MicroRTI's own [Rust](/docs/clients/rust/) and
   [Python](/docs/clients/python/) clients, and for [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/)
   an open-source third-party client: your code stays on the standard HLA 4 APIs.
+- **Your DIS simulators too.** The [DIS gateway](/docs/gateways/dis/) brings simulators that speak DIS
+  (IEEE 1278.1) into an HLA 4 federation through the RPR FOM 2.0, both ways, without changing them.
 - **No server for tests.** In Rust and Python, the RTI can run inside your process, as [an embedded HLA RTI](/docs/clients/embedded/):
   unit tests and [Monte-Carlo runs](/docs/learn/monte-carlo/) need no network.
 - **See inside a federation without joining it.** A [page in your browser](/docs/server/admin-page/) and

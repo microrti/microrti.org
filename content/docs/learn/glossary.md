@@ -132,6 +132,11 @@ Directed interaction
   subscribed universally and knows the instance (5.12, 6.1.8). See
   [declaration management](/docs/learn/concepts/#declaration-management-publish-and-subscribe).
 
+DIS
+: Distributed Interactive Simulation (IEEE 1278.1), the protocol of networked training simulators that
+  came before HLA: each simulator sends fixed-format packets (PDUs) to the others over UDP, without an
+  RTI. See the [DIS gateway](/docs/gateways/dis/).
+
 Discover
 : Discover Object Instance † (6.9) tells a federate that an object instance of a class it subscribes to
   exists. See [object management](/docs/learn/concepts/#object-management).
@@ -436,6 +441,11 @@ RID
   that `microrti` reads with `--config`. Command line options take precedence over it, and
   `microrti.example.toml` in the repository documents every key. See
   [configure the RTI](/docs/server/configure/).
+
+RPR FOM
+: The Real-time Platform Reference FOM (SISO), a FOM that carries the concepts of DIS in HLA:
+  entities, weapons fire and detonations, radios. Gateways between DIS and HLA translate to and from it.
+  See the [DIS gateway](/docs/gateways/dis/).
 
 RTI
 : The Run-Time Infrastructure, the software every federate talks to. It keeps the federation executions

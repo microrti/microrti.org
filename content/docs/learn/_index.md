@@ -55,7 +55,9 @@ chat room that the next pages use as their running example: two `chat` federates
 
 ## A short history
 
-HLA started at the US Department of Defense in the 1990s. Its version 1.3 (1998) was followed by the
+HLA started at the US Department of Defense in the 1990s, to go further than DIS, the protocol of
+networked training simulators, which many simulators still speak (the [DIS gateway](/docs/gateways/dis/)
+brings them into an HLA 4 federation). Its version 1.3 (1998) was followed by the
 first IEEE standard, IEEE 1516-2000, which was revised in 2010 as "HLA Evolved". The current revision,
 IEEE 1516-2025 or "HLA 4", adds among other things the Federate Protocol, a standard network protocol
 between federates and the RTI, so that a federate is no longer tied to the library of one RTI product.
