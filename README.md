@@ -5,6 +5,9 @@ with [Hugo](https://gohugo.io) and the [Hugo Book](https://github.com/alex-shpak
 published on GitHub Pages.
 
 - `content/_index.md`: the home page.
+- `assets/video/` holds the two matching 16:9 cuts of *Why MicroRTI?* and their English captions.
+  Keep their timings identical so `{{< film >}}` can switch between themes during playback.
+  The play button uses the site colours. The player requests the selected MP4 on first play.
 - `content/docs/`: the documentation section. Its pages are not written here: `_content.gotmpl` takes
   `README.md` and files of `docs/` from a checkout of microrti/microrti next to this repository
   (`../microrti`, see the mounts in `hugo.toml`), and their relative links lead to the matching page or
@@ -47,4 +50,5 @@ theme's own link hook, and `assets/search-data.json` its search index; compare t
 after an update.
 
 The site content is under the Apache License, Version 2.0, like MicroRTI. The theme is under the MIT
-licence (`themes/hugo-book/LICENSE`).
+licence (`themes/hugo-book/LICENSE`). The soundtrack of *Why MicroRTI?* includes “B2B” by Positive_Sound.
+The music remains under its own licence and is excluded from the site's Apache licence.

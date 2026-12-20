@@ -10,19 +10,23 @@ description: "An open-source HLA 4 RTI (IEEE 1516-2025) for distributed simulati
   <img src="microrti.svg" alt="" width="72" height="72">
   <div>
     <h1>MicroRTI</h1>
-    <p>An open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025): one server for macOS, Windows and Linux, federates in Rust, Python, Java or C++ over the standard Federate Protocol.</p>
+    <p>An open-source HLA 4 Run-Time Infrastructure for distributed simulation.</p>
   </div>
 </div>
 
-MicroRTI implements HLA 4, the 2025 edition of [the High Level Architecture](/docs/learn/) for distributed simulation
-(IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025). It has a Run-Time Infrastructure (RTI), the server
-`microrti`, which links the programs of a simulation, called **federates**. Federates reach it over
-the **Federate Protocol**, [the standard network protocol of HLA 4](/docs/learn/federate-protocol/) (12.13 of 1516.1-2025), on TCP, TLS or
-WebSocket.
+{{< film >}}
 
 {{< button href="/docs/start/" >}}Get started{{< /button >}}
 {{< button href="/docs/evaluate/" >}}Evaluate{{< /button >}}
 {{< button href="https://github.com/microrti/microrti" >}}Source code{{< /button >}}
+
+[High Level Architecture (HLA)](/docs/learn/) lets simulators work together. The **Run-Time
+Infrastructure (RTI)** sends data to the simulators that need it and coordinates simulation time.
+
+MicroRTI implements HLA 4 (IEEE Std 1516-2025, 1516.1-2025 and 1516.2-2025). The `microrti` server runs on
+macOS, Windows and Linux. Your simulation programs, called **federates**, can use Rust, Python, Java or C++.
+They connect over TCP, TLS or WebSocket using the [standard HLA 4 Federate Protocol](/docs/learn/federate-protocol/)
+(12.13 of 1516.1-2025).
 
 ## Why MicroRTI {anchor=false}
 

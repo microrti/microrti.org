@@ -1,0 +1,78 @@
+{{- $light := (resources.Get "video/microrti-light.mp4").RelPermalink -}}
+{{- $dark := (resources.Get "video/microrti-dark.mp4").RelPermalink -}}
+{{- $captions := (resources.Get "video/microrti-en.vtt").RelPermalink -}}
+<div class="mrti-film">
+  <button type="button" aria-label="Play Why MicroRTI? (1 minute, English)" hidden>
+    <svg viewBox="0 0 800 240" fill="none" aria-hidden="true">
+      <g id="mrti-traces" stroke="currentColor" stroke-width="2">
+        <path opacity=".6" d="M56 36H206L254 84H340 M32 78H190L214 102H340 M0 120H340 M32 162H190L214 138H340 M56 204H206L254 156H340"/>
+        <g fill="var(--body-background)">
+          <circle cx="56" cy="36" r="5"/><circle cx="32" cy="78" r="5"/>
+          <circle cx="32" cy="162" r="5"/><circle cx="56" cy="204" r="5"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="152" cy="36" r="4"/><circle cx="247" cy="102" r="4"/>
+          <circle cx="88" cy="120" r="4"/><circle cx="124" cy="162" r="4"/><circle cx="236" cy="174" r="4"/>
+        </g>
+      </g>
+      <use href="#mrti-traces" transform="translate(800 240) rotate(180)"/>
+      <g transform="translate(400 120)">
+        <circle r="104" fill="var(--body-background)" stroke="var(--gray-200)" stroke-width="2"/>
+        <circle r="92" stroke="var(--gray-500)" stroke-width="10" stroke-dasharray="1.5 8.136"/>
+        <g stroke="currentColor" stroke-linecap="round" stroke-width="4">
+          <path d="M0 -104A104 104 0 0 1 90 -52 M0 104A104 104 0 0 1 -90 52"/>
+          <circle cx="90" cy="-52" r="4" fill="currentColor"/><circle cx="-90" cy="52" r="4" fill="currentColor"/>
+        </g>
+        <circle r="72" fill="currentColor"/>
+        <path d="M-17 -31Q-22 -34 -22 -27V27Q-22 34 -17 31L32 3Q37 0 32 -3Z" fill="var(--body-background)"/>
+      </g>
+    </svg>
+    <strong>Why MicroRTI?</strong>
+    <span>Watch the video · 1 min</span>
+  </button>
+  <video controls playsinline preload="none" width="1920" height="1080" aria-label="Why MicroRTI?">
+    <source media="(prefers-color-scheme: dark)" src="{{ $dark }}" type="video/mp4">
+    <source src="{{ $light }}" type="video/mp4">
+    <track kind="captions" label="English" srclang="en" src="{{ $captions }}">
+  </video>
+</div>
+<script>
+(function () {
+  const film = document.currentScript.previousElementSibling;
+  const video = film.querySelector('video');
+  const cover = film.querySelector('button');
+  const [dark, light] = video.querySelectorAll('source');
+  const system = matchMedia(dark.media);
+  const root = document.documentElement;
+
+  // Without JavaScript the native player follows the system colour scheme.
+  function source() {
+    const mode = root.dataset.theme;
+    return mode === 'dark' || (mode === 'auto' && system.matches) ? dark.src : light.src;
+  }
+
+  function switchTheme() {
+    if (video.hidden || video.src === source()) return;
+    const time = video.currentTime;
+    const rate = video.playbackRate;
+    const playing = !video.paused;
+    video.src = source();
+    video.currentTime = time;
+    video.playbackRate = rate;
+    if (playing) video.play().catch(() => {});
+  }
+
+  video.hidden = true;
+  cover.hidden = false;
+  cover.addEventListener('click', () => {
+    cover.hidden = true;
+    video.hidden = false;
+    video.src = source();
+    video.preload = 'auto';
+    video.play().catch(() => {});
+    video.focus({preventScroll: true});
+  });
+  system.addEventListener('change', switchTheme);
+  new MutationObserver(switchTheme).observe(root, {attributeFilter: ['data-theme']});
+})();
+</script>

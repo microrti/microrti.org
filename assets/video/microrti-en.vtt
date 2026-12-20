@@ -1,0 +1,66 @@
+WEBVTT
+
+00:00:00.160 --> 00:00:03.090 line:0
+HLA, or High Level Architecture,
+
+00:00:03.090 --> 00:00:06.360 line:0
+lets different simulators
+share data and work together.
+
+00:00:06.400 --> 00:00:09.470 line:0
+The Run-Time Infrastructure, or RTI,
+
+00:00:09.470 --> 00:00:12.500 line:0
+routes data
+and coordinates simulation time.
+
+00:00:12.500 --> 00:00:16.600 line:0
+With MicroRTI,
+run in real time, or faster.
+
+00:00:16.640 --> 00:00:20.080 line:0
+A design of experiments
+sets the input combinations.
+
+00:00:20.080 --> 00:00:24.620 line:0
+For each one, run Monte Carlo trials
+with different random seeds.
+
+00:00:24.660 --> 00:00:26.800 line:0
+In our test, eight parallel runs
+
+00:00:26.800 --> 00:00:29.450 line:0
+took over thirty seconds
+with a shared server,
+
+00:00:29.450 --> 00:00:32.200 line:0
+and under six with an embedded RTI.
+
+00:00:32.240 --> 00:00:34.830 line:0
+Compare designs, calibrate your models,
+
+00:00:34.830 --> 00:00:37.250 line:0
+or train and test AI agents.
+
+00:00:37.290 --> 00:00:40.970 line:0
+Connect Rust, Python, Java and C++.
+
+00:00:40.970 --> 00:00:43.950 line:0
+Keep your HLA Evolved code
+with a new client.
+
+00:00:43.950 --> 00:00:46.400 line:0
+Bring in your DIS simulators too.
+
+00:00:46.440 --> 00:00:49.900 line:0
+We built MicroRTI so AI agents can run it.
+
+00:00:49.900 --> 00:00:52.760 line:0
+You oversee their work
+from the admin dashboard.
+
+00:00:52.800 --> 00:00:56.720 line:0
+MicroRTI implements every HLA 4 service.
+
+00:00:56.720 --> 00:00:59.680 line:0
+It’s free. Try it with your own federate.

@@ -104,7 +104,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 1.5rem 0 2rem;
+  margin: 1rem 0 1.5rem;
 }
 
 /* The logo file is cropped to the drawing, so its box is the drawing itself. */
@@ -123,6 +123,75 @@
 .markdown .mrti-hero p {
   margin: 0;
   color: var(--gray-500);
+}
+
+/* The dial and data paths on the play button echo the film's end card. */
+.mrti-film {
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.5rem;
+  color: var(--color-link);
+  background: var(--gray-100);
+  border-radius: 0.875rem;
+  box-shadow: 0 0 0 1px var(--gray-200), 0 8px 24px rgb(0 28 44 / 8%);
+}
+
+.mrti-film video,
+.mrti-film button {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.mrti-film video:not([hidden]) {
+  display: block;
+}
+
+.mrti-film button:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.2;
+}
+
+.mrti-film svg {
+  width: 100%;
+  margin-bottom: 0.6cqw;
+}
+
+.mrti-film strong {
+  font-size: 6cqw;
+  letter-spacing: -0.035em;
+  color: var(--body-font-color);
+}
+
+.mrti-film span {
+  font-size: max(0.875rem, 2.4cqw);
+  font-weight: 500;
+}
+
+.mrti-film button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mrti-film button:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 4px;
+}
+
+@media (max-width: 23rem) {
+  .book-layout-landing .markdown a.book-btn[href] {
+    padding-inline: 0.45rem;
+  }
 }
 
 /* Secondary text in a colour of its own rather than with opacity, which would also fade the links: 5.9:1
