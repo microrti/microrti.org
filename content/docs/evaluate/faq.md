@@ -135,8 +135,8 @@ interoperability scenarios save and restore two federates. See
 Yes, clause 11: the `HLAfederation` and `HLAfederate` objects with their attributes, the request,
 report, adjust and service interactions, and service reporting, sent to subscribers or written to one file
 per federate in the directory `service_report_directory` of the RID. The Java interoperability harness
-checks a large part of it, with a third-party client and with MicroRTI's own Java client. A few points depart from clause 11, and where it
-leaves room for choice, or contradicts itself, MicroRTI made choices:
+checks a large part of it, with a third-party client and with MicroRTI's own Java client. A few points
+depart from clause 11, and where it leaves room for choice, or contradicts itself, MicroRTI made choices:
 [deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up,
 [conformance claims and choices](/docs/evaluate/conformance/) lists them with a test each, and the
 [engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
@@ -152,8 +152,8 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 ## What does MicroRTI not do?
 
 Its RTI has no logical time types of your own: logical time comes in the two representations the
-standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)); only the
-Rust and Java clients can join such a federation execution on another RTI. It has no user
+standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). The Rust
+and Java clients can join a federation execution of another RTI that has one. MicroRTI has no user
 accounts or roles for federates, and no library for the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
 the full list, with links to the points where the standard is unclear.
 

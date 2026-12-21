@@ -27,9 +27,9 @@ The key exchange uses X25519, P-256 or P-384. The `tls` and `wss` listeners, and
 administration API, take the first of these three that the client lists. The Rust client, the Python and
 Java clients built on it, and `microrti-cli` list X25519 first and send an X25519 key share, as OpenSSL,
 the JDK and browsers do, so the handshake takes one round trip. Since 0.7.2 this does not depend on the
-version of rustls, the TLS library, that a build picks up. Before, a build with a newer rustls than the
-release's own, which `cargo install` without `--locked` can give, could prefer P-384 and cost those
-clients one more round trip. None of the three groups protects against a quantum computer.
+version of rustls, the TLS library, that a build picks up. Before 0.7.2, a build that picked up a newer
+rustls, as `cargo install` without `--locked` can do, could prefer P-384 and cost those clients one more
+round trip. None of the three groups protects against a quantum computer.
 
 Authorisation decides who may use the RTI (4.1.7, 12.5). MicroRTI has the predefined authorisation
 service of the standard, `HLAauthorizer` (12.6): one global password, which each federate sends at

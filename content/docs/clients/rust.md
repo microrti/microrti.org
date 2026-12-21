@@ -160,8 +160,8 @@ RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional se
 Once trust anchors are in effect, a `TLS_` line the client cannot use can no longer turn the check off:
 it is reported in the result and the connection is made, as with an empty `TLS_SERVER_NAME`. Lines whose
 key starts with neither `FED_` nor `TLS_` are not read by the client, except to look for trust anchors as
-above; the RTI receives the whole text in the Connect request. The same settings can be set in code, through `FedProOptions` and a
-`FedProConnector` of your own:
+above; the RTI receives the whole text in the Connect request. The same settings can be set in code,
+through `FedProOptions` and a `FedProConnector` of your own:
 
 ```rust
 use std::time::Duration;

@@ -104,8 +104,8 @@ remaining points.
 MicroRTI 0.7.2 departs from the text of the standard in three places, each on purpose:
 
 * `HLAfederateHost` (clause 11, Table 19) is the IP address of the peer, not a host name: every federate
-  can read it, and the name of a computer is not the RTI's to show. A program that embeds the server can
-  choose names; an RTI inside your process gives the host name of its computer.
+  can read it, and the `microrti` binary has no setting to show the names of computers. A program that
+  embeds the server can choose names; an RTI inside your process gives the host name of its computer.
 * The credentials of a FOM module named by URL (`https://user:password@host/fom.xml`) show as `***`
   wherever the RTI shows the designator (4.1.4.2): MOM, exceptions, log and administration API.
 * Connect over `tls://` and `wss://` (4.2). On the federate side, when no trust anchors are in effect, a
