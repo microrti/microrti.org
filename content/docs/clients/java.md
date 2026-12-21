@@ -1,349 +1,297 @@
 ---
 title: "Java client"
 linkTitle: "Java"
-seoTitle: "HLA 4 Java client: hla.rti1516_2025 example | MicroRTI"
+seoTitle: "HLA 4 Java client: hla.rti1516_2025 on Maven Central | MicroRTI"
 weight: 30
-description: "Write an HLA 4 federate in Java with the standard hla.rti1516_2025 API and the open-source FedProClient, and run it on MicroRTI over TCP, TLS or WebSocket."
+description: "The MicroRTI Java client: the standard HLA 4 API hla.rti1516_2025 in one jar from Maven Central, with an RTI inside your process, for Java 11 or later."
 ---
 
 # Java client
 
-The open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache
-License 2.0), a client that MicroRTI did not write, is the Java client for HLA 4 federates on
-MicroRTI. It implements the standard HLA 4 Java API, package `hla.rti1516_2025`, on
-top of the Federate Protocol of IEEE 1516.1-2025. This page gets the client, writes a small federate against the standard API and runs
-it against a local `microrti`.
+`org.microrti:microrti` is the Java client of MicroRTI for HLA 4 federates. It implements the standard
+Java API of IEEE 1516.1-2025, package `hla.rti1516_2025`, on top of the MicroRTI Rust client, which it
+calls through the Java Native Interface. A federate written against the standard API needs no change
+other than its library. The client talks the Federate Protocol to any HLA 4 RTI and also contains
+[an RTI inside your process](#an-rti-inside-your-process). The source, the issue tracker and the examples
+are at [github.com/microrti/microrti-java](https://github.com/microrti/microrti-java), under the Apache
+License 2.0.
 
-## What has been tested
+## What the jar covers
 
-The repository's [Java interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
-runs scripted scenarios with FedProClient v2.1.1 against `microrti` over TCP, TLS, WebSocket and secure
-WebSocket. They cover federation management, publication and subscription, objects and interactions, ownership,
-time management, data distribution management, synchronization points, save and restore and much of the
-Management Object Model, with two federates at most. It does not prove conformance, and its README lists
-what it leaves out. The federate on this page was run with v2.1.1 built from source and with v2.1.0 from
-Maven Central, on macOS with JDK 11.
+| Part | Content |
+| --- | --- |
+| `RTIambassador` | every service of clauses 4 to 10, each with exactly the exceptions of its signature |
+| `FederateAmbassador` | every callback, in the callback models `HLA_EVOKED` and `HLA_IMMEDIATE` |
+| Logical time | `HLAinteger64Time` and `HLAfloat64Time`, found by `LogicalTimeFactoryFactory` |
+| Encoding | the encoding helpers of `hla.rti1516_2025.encoding`, from `RtiFactory.getEncoderFactory()` |
+| Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `org.microrti.EmbeddedRti` |
+| Dependencies | none at run time: the jar holds the standard API, the client and its native libraries |
 
-## What you need
+`RtiFactoryFactory` finds the client under the name `MicroRTI`. The jar needs Java 11 or later.
+MicroRTI, this client included, is not certified and has not been through a formal conformance test.
 
-* JDK 11 or later.
-* Maven, or Git to build the client from source.
-* A `microrti` server: see [Install and run the RTI](/docs/start/install/).
+## Installation
 
-## Get FedProClient
-
-### From Maven Central
-
-Version 2.1.0 is on Maven Central as `se.pitch.oss.fedpro:fedpro-client`. It brings the standard API
-(`hla-4-api`) and its other dependencies with it. A `pom.xml` for the federate below:
+The client is on [Maven Central](https://central.sonatype.com/artifact/org.microrti/microrti). With
+Maven:
 
 ```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>chat</groupId>
-  <artifactId>hello</artifactId>
-  <version>1.0</version>
-  <properties>
-    <maven.compiler.release>11</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-  </properties>
-  <dependencies>
-    <dependency>
-      <groupId>se.pitch.oss.fedpro</groupId>
-      <artifactId>fedpro-client</artifactId>
-      <version>2.1.0</version>
-    </dependency>
-  </dependencies>
-</project>
+<dependency>
+  <groupId>org.microrti</groupId>
+  <artifactId>microrti</artifactId>
+  <version>0.1.0</version>
+</dependency>
 ```
 
-Other build tools that read Maven Central take the same coordinates.
+With Gradle, `implementation("org.microrti:microrti:0.1.0")` in the Kotlin DSL, or
+`implementation 'org.microrti:microrti:0.1.0'` in Groovy, with `mavenCentral()` among the repositories.
 
-### From source
+The same jar runs on eight platforms, with nothing to compile and no Rust:
 
-Maven Central has 2.1.0; tag v2.1.1, the version the interoperability harness uses, is only on GitHub.
-The project's own build uses Gradle and needs JDK 17 (see its `java/README.md`). Plain `javac` needs only
-JDK 11 and builds what a federate uses, the HLA 4 API and the client, from about 1,300 source files. It
-took under a minute on a laptop:
+| System | Processors | Needs |
+| --- | --- | --- |
+| Linux with glibc | x86-64, ARM64 | glibc 2.28 or later |
+| Linux with musl (Alpine) | x86-64, ARM64 | musl 1.2 or later, and `libgcc` |
+| macOS | Apple Silicon, Intel | macOS 11 (Apple Silicon), 10.12 (Intel) |
+| Windows | x86-64, ARM64 | Windows 10 or later |
+
+At the first use, the client copies the native library of the platform out of the jar into the
+directory of temporary files and loads it. `-Dorg.microrti.native.directory=DIR` chooses another
+directory, and `-Dorg.microrti.native.path=FILE` loads that library file instead of the one in the jar.
+On Alpine Linux, install `libgcc` first (`apk add libgcc`); without it the error says which package is
+missing.
+
+## A first federation
+
+`examples/hello/Hello.java` in the repository puts two federates in one federation execution, on an RTI
+inside the process. One sends an interaction and the other receives it. Java 11 and later run a single
+source file directly, so the jar and the file are all you need:
 
 ```sh
-git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
-cd FedProClient/java
-mkdir -p build/classes
-find api/HLA1516-2025/src protobuf/src/java session/src client_common/src client/src client/gensrc \
-  -name '*.java' > build/sources.txt
-javac --release 11 -nowarn -proc:none -encoding UTF-8 -cp "lib/*" -d build/classes @build/sources.txt
-cp -R client/resources/META-INF build/classes/
-jar cf build/fedpro-client-hla4.jar -C build/classes .
-cd ../..
+curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.0/microrti-0.1.0.jar
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/hello/Hello.java
+java -cp microrti-0.1.0.jar Hello.java
 ```
 
-`javac` prints a note about unchecked operations; it is harmless. Do not skip the copy of `META-INF`:
-it holds the service files through which `RtiFactoryFactory` finds the client and its time factories. The
-jars the client needs at run time (protobuf, Java-WebSocket, SLF4J and the JCIP annotations) come with
-the clone, in `FedProClient/java/lib`.
-
-## A federate in one file
-
-The federate joins the chat room of MicroRTI's `chat` example: federation execution `Chat`, FOM module
-`Chat.xml`, interaction class `Communication` with two parameters, `Sender` and `Message`, both of type
-`HLAunicodeString`. It creates the federation execution unless somebody already has, joins, publishes
-and subscribes `Communication`, says hello once and prints every line it hears for a number of seconds.
-Then it resigns, destroys the federation execution if nobody else is in it, and disconnects.
-
-Fetch the FOM module into a new directory, next to the federate:
-
-```sh
-mkdir hello-java && cd hello-java
-curl -O https://raw.githubusercontent.com/microrti/microrti/main/crates/microrti-examples/fom/Chat.xml
+```text
+received: hello, federation
 ```
 
-Then `Hello.java` (with Maven, put it in `src/main/java/` and `pom.xml` next to `Chat.xml`):
+The program uses the standard API alone. Its main part:
 
 ```java
-import hla.rti1516_2025.CallbackModel;
-import hla.rti1516_2025.FederateHandle;
-import hla.rti1516_2025.InteractionClassHandle;
-import hla.rti1516_2025.NullFederateAmbassador;
-import hla.rti1516_2025.ParameterHandle;
-import hla.rti1516_2025.ParameterHandleValueMap;
-import hla.rti1516_2025.RTIambassador;
-import hla.rti1516_2025.RegionHandleSet;
-import hla.rti1516_2025.ResignAction;
-import hla.rti1516_2025.RtiConfiguration;
-import hla.rti1516_2025.RtiFactory;
-import hla.rti1516_2025.RtiFactoryFactory;
-import hla.rti1516_2025.TransportationTypeHandle;
-import hla.rti1516_2025.encoding.DecoderException;
-import hla.rti1516_2025.encoding.EncoderFactory;
-import hla.rti1516_2025.encoding.HLAunicodeString;
-import hla.rti1516_2025.exceptions.FederatesCurrentlyJoined;
-import hla.rti1516_2025.exceptions.FederationExecutionAlreadyExists;
+RtiFactory factory = RtiFactoryFactory.getRtiFactory("MicroRTI");
+RtiConfiguration embedded = RtiConfiguration.createConfiguration().withRtiAddress("embedded:");
+RTIambassador speaker = factory.getRtiAmbassador();
+RTIambassador listener = factory.getRtiAmbassador();
+Listener heard = new Listener();
+speaker.connect(new NullFederateAmbassador(), CallbackModel.HLA_EVOKED, embedded);
+listener.connect(heard, CallbackModel.HLA_EVOKED, embedded);
 
-/** Joins the chat room of MicroRTI's examples, says hello and prints what it hears for a while. */
-public class Hello extends NullFederateAmbassador {
-   private final EncoderFactory encoders;
-   private ParameterHandle sender;
-   private ParameterHandle message;
+speaker.createFederationExecution("Hello", fom.toString());
+speaker.joinFederationExecution("speaker", "example", "Hello");
+listener.joinFederationExecution("listener", "example", "Hello");
 
-   private Hello(EncoderFactory encoders) {
-      this.encoders = encoders;
-   }
+InteractionClassHandle greeting = speaker.getInteractionClassHandle("Greeting");
+ParameterHandle text = speaker.getParameterHandle(greeting, "Text");
+heard.text = text;
+speaker.publishInteractionClass(greeting);
+listener.subscribeInteractionClass(greeting);
 
-   @Override
-   public void receiveInteraction(InteractionClassHandle interactionClass, ParameterHandleValueMap values,
-         byte[] tag, TransportationTypeHandle transportation, FederateHandle producer, RegionHandleSet regions) {
-      System.out.println("<" + text(values.get(sender)) + "> " + text(values.get(message)));
-   }
+ParameterHandleValueMap values = speaker.getParameterHandleValueMapFactory().create(1);
+values.put(text, "hello, federation".getBytes(StandardCharsets.UTF_8));
+speaker.sendInteraction(greeting, values, new byte[0]);
 
-   private String text(byte[] encoded) {
-      HLAunicodeString string = encoders.createHLAunicodeString();
-      try {
-         string.decode(encoded);
-         return string.getValue();
-      } catch (DecoderException | NullPointerException e) {
-         return "?";
-      }
-   }
-
-   public static void main(String[] args) throws Exception {
-      String address = args.length > 0 ? args[0] : "localhost:15164";
-      String name = args.length > 1 ? args[1] : "java";
-      double seconds = args.length > 2 ? Double.parseDouble(args[2]) : 10;
-
-      RtiFactory factory = RtiFactoryFactory.getRtiFactory();
-      EncoderFactory encoders = factory.getEncoderFactory();
-      RTIambassador rti = factory.getRtiAmbassador();
-      Hello federate = new Hello(encoders);
-
-      rti.connect(federate, CallbackModel.HLA_EVOKED, RtiConfiguration.createConfiguration().withRtiAddress(address));
-      try {
-         rti.createFederationExecution("Chat", "Chat.xml");
-      } catch (FederationExecutionAlreadyExists e) {
-         // somebody else opened the room first
-      }
-      rti.joinFederationExecution(name, "hello", "Chat");
-      System.out.println("joined Chat as " + name);
-
-      InteractionClassHandle communication = rti.getInteractionClassHandle("Communication");
-      federate.sender = rti.getParameterHandle(communication, "Sender");
-      federate.message = rti.getParameterHandle(communication, "Message");
-      rti.publishInteractionClass(communication);
-      rti.subscribeInteractionClass(communication);
-
-      ParameterHandleValueMap hello = rti.getParameterHandleValueMapFactory().create(2);
-      hello.put(federate.sender, encoders.createHLAunicodeString(name).toByteArray());
-      hello.put(federate.message, encoders.createHLAunicodeString("hello from Java").toByteArray());
-      rti.sendInteraction(communication, hello, new byte[0]);
-
-      long end = System.nanoTime() + (long) (seconds * 1e9);
-      while (System.nanoTime() < end) {
-         rti.evokeMultipleCallbacks(0.1, 0.5); // HLA_EVOKED: callbacks run only in here
-      }
-
-      rti.resignFederationExecution(ResignAction.NO_ACTION);
-      try {
-         rti.destroyFederationExecution("Chat");
-         System.out.println("left; the room is closed");
-      } catch (FederatesCurrentlyJoined e) {
-         System.out.println("left; others are still in the room");
-      }
-      rti.disconnect();
-   }
+// With the callback model HLA_EVOKED, callbacks are delivered here, on this thread.
+while (!heard.greeted) {
+   listener.evokeCallback(1.0);
 }
 ```
 
-Nothing in the code names FedProClient: `RtiFactoryFactory.getRtiFactory()` finds whichever HLA 4
-implementation is on the class path. A few points that are specific to this client:
+`fom` is the path of a FOM module that the program writes to a temporary file first, and `Listener` is
+a `NullFederateAmbassador` whose `receiveInteraction` prints the text. At the end, both federates resign,
+the listener destroys the federation execution, and both disconnect. The RTI address `embedded:` names
+an RTI inside the process; give a server's address instead and nothing else changes.
 
-* The RTI address is `host:port`, without the `tcp://` prefix that MicroRTI's own tools use. The transport
-  is a separate setting (see [Other transports](#other-transports)).
-* `createFederationExecution` gets the path of the FOM module. The client reads the file and sends its
-  content, so the file only has to exist where the federate runs. If the client finds no such file, nor
-  a resource of that name on the class path, it sends the name to the RTI as a URL, and `microrti`
-  refuses it with `CouldNotOpenFOM` (see
-  [logs and troubleshooting](/docs/server/logs-and-troubleshooting/#a-fom-module-is-refused-with-couldnotopenfom)).
-* With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
-  With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
+## Connect to an RTI server
 
-## Run it
+The RTI address of the `RtiConfiguration` given to Connect selects the RTI:
 
-Start an RTI in a terminal of its own:
-
-```sh
-microrti --listen tcp://127.0.0.1:0
-```
-
-```text
-listening on tcp://127.0.0.1:64006
-```
-
-Port 0 lets the system choose a free port, and the line says which one it chose. Without `--listen`,
-`microrti` listens on `0.0.0.0:15164`; 15164 is the standard Federate Protocol port.
-
-A federate does not receive its own interactions, so one copy of `Hello` alone hears nothing. Run two.
-In a second terminal, with the classes built from source:
-
-```sh
-RTI=127.0.0.1:64006      # the address your microrti printed, without tcp://
-CP="../FedProClient/java/build/fedpro-client-hla4.jar:../FedProClient/java/lib/*"
-javac -cp "$CP" Hello.java
-java -cp "$CP:." Hello $RTI alice 20
-```
-
-In a third terminal, within those 20 seconds (set `RTI` and `CP` there too):
-
-```sh
-java -cp "$CP:." Hello $RTI bob 3
-```
-
-With Maven, the same two runs are
-`mvn -q compile exec:java -Dexec.mainClass=Hello -Dexec.args="$RTI alice 20"` and the same with
-`bob 3`. Either way, `alice` prints:
-
-```text
-joined Chat as alice
-<bob> hello from Java
-left; the room is closed
-```
-
-and `bob` prints:
-
-```text
-joined Chat as bob
-left; others are still in the room
-```
-
-`alice` heard `bob`. `bob` heard nothing: `alice` said hello before `bob` had subscribed, and the RTI does
-not keep interactions for subscribers who come later. `bob` left first and could not destroy the
-federation execution; `alice` was the last one in it and did.
-
-The `chat` example of the repository uses the same FOM module and the same federation execution name, so
-`Hello` can talk to it. [Clients](/docs/clients/#several-languages-in-one-federation) shows a run with a
-Rust, a Java and a C++ federate in one room.
-
-## Other transports
-
-`microrti` serves TCP, TLS, WebSocket and secure WebSocket (see [Configure the RTI](/docs/server/configure/)).
-FedProClient picks the transport from the setting `FedPro.connect.protocol`:
-
-| `microrti` listener | FedProClient settings |
+| RTI address | RTI |
 | --- | --- |
-| `tcp://` | none: `tcp` is the default |
-| `ws://` | `FedPro.connect.protocol=websocket` |
-| `tls://` with `--tls-cert` and `--tls-key` | `FedPro.connect.protocol=tls`, and a trust store unless the JDK already trusts the certificate |
-| `tls://` with `--tls-self-signed` | `FedPro.connect.protocol=tls,FedPro.tls.mode=ENCRYPTED` |
-| `wss://` | `FedPro.connect.protocol=websocketsecure`, with the same TLS settings as `tls://` |
+| `tcp://host[:port]`, or a bare `host[:port]` | an RTI server over TCP, port 15164 by default |
+| `tls://host[:port]` | the same over TLS 1.3, port 15165 by default |
+| `ws://host[:port][/path]`, `wss://host[:port][/path]` | the same over WebSocket and secure WebSocket |
+| `embedded:` | the RTI inside this process, created the first time it is named |
+| a scheme given to `EmbeddedRti.register` | that RTI inside the process |
 
-Pass them as the additional settings of the configuration, separated by commas:
+Connect without a configuration reaches `tcp://localhost:15164`. The repository's chat example,
+`examples/chat/Chat.java`, uses the FOM module of the other MicroRTI chat examples and shares a room with
+them. Here it joined a room over WebSocket, where Rust, Python and C++ federates already were (the whole
+run is in [Federate clients](/docs/clients/#several-languages-in-one-federation)):
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/chat/Chat.java
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/chat/Chat.xml
+java -cp microrti-0.1.0.jar Chat.java --name java --rti ws://127.0.0.1:52237 --fom Chat.xml
+```
+
+```text
+* java joined Chat at ws://127.0.0.1:52237; type a line to say it, end the input to leave
+* rust joined
+* python joined
+<cpp> hello from C++
+<python> hello from Python
+<rust> hello from Rust
+* python left
+* left Chat
+```
+
+### Settings, TLS and passwords
+
+The additional settings of the configuration take one `KEY=VALUE` per line, with the keys of the Rust
+client: `FED_INT_HEART`, `FED_TIMEOUT_HEART`, `FED_TIMEOUT_RECONNECT`, `FED_INT_RECONNECT`,
+`FED_TIMEOUT_CONNECT`, `TLS_TRUST_ANCHORS` and `TLS_SERVER_NAME`
+([what they mean](/docs/clients/python/#settings-and-credentials)). The password of an RTI started with
+`--authorization true` goes in `HLAplainTextPassword` credentials:
 
 ```java
 RtiConfiguration configuration = RtiConfiguration.createConfiguration()
-      .withRtiAddress("rti.example.org:8080")
-      .withAdditionalSettings("FedPro.connect.protocol=websocket");
-rti.connect(federate, CallbackModel.HLA_EVOKED, configuration);
+      .withRtiAddress("tls://rti.example.org:15165")
+      .withAdditionalSettings("TLS_TRUST_ANCHORS=ca.pem");
+ConfigurationResult result = rti.connect(federate, CallbackModel.HLA_EVOKED, configuration,
+      new HLAplainTextPassword("lunch is ready"));
 ```
 
-Settings that start with `FedPro.` are for the client and are not sent to the RTI. The same settings also
-work without touching the code, as Java system properties or, without the prefix, in the environment
-variable `FEDPRO_CLIENT_SETTINGS`. Both apply only to keys the code does not set itself:
+Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who the RTI is. The
+`ConfigurationResult` says what was done with the settings. Against a `microrti` server, with
+`FED_INT_HEART=5` and `color=blue` on two lines, its `message` was
+`applied on the federate side: FED_INT_HEART; additional settings ignored by the RTI: color`, with the code
+`SETTINGS_APPLIED`. A key the client does not know gives `SETTINGS_FAILED_TO_PARSE` and a message that
+names the line, and the connection is made without it, except over `tls://` and `wss://` for a `TLS_`
+line: Connect then fails, since the line may be the trust anchors written wrong.
 
-```sh
-java -DFedPro.connect.protocol=websocket -cp "$CP:." Hello $RTI alice 20
-FEDPRO_CLIENT_SETTINGS=connect.protocol=websocket java -cp "$CP:." Hello $RTI alice 20
-```
-
-Over WebSocket the client logs one `INFO` line through `java.util.logging` when the connection closes.
-
-### Check the RTI's certificate
-
-`FedPro.tls.mode=ENCRYPTED` encrypts but accepts any certificate. To check the certificate of the RTI
-against your own certificate authority, put the authority's certificate in a Java trust store and give
-its path and the path of a file that holds its password:
-
-```sh
-keytool -importcert -noprompt -alias rti-ca -file ca.pem -keystore trust.jks -storepass changeit
-printf 'changeit' > trust.pass
-```
-
-```text
-FedPro.connect.protocol=tls,FedPro.keystore.path=trust.jks,FedPro.keystore.password.path=trust.pass
-```
-
-> [!WARNING]
-> In a test with v2.1.1, `tls` accepted a certificate that chained to the trust store but was issued for
-> another host name; `websocketsecure` refused the same certificate with
-> `No subject alternative DNS name matching localhost found`. If you need the host name checked, use a
-> `wss` listener and `websocketsecure`.
-
-### Send a password
-
-When the RTI requires authorisation (see [TLS and authorisation](/docs/server/security/)), pass the
-password as `HLAplainTextPassword` credentials, and only over `tls` or `websocketsecure`:
-
-```java
-import hla.rti1516_2025.auth.HLAplainTextPassword;
-
-rti.connect(federate, CallbackModel.HLA_EVOKED, configuration, new HLAplainTextPassword("lunch is ready"));
-```
-
-A wrong password makes `connect` raise `Unauthorized` with the message `wrong password`.
-
-## When it does not connect
+### When it does not connect
 
 Each of these was provoked against a local `microrti`. The exception comes out of `connect`:
 
 | Exception | Cause |
 | --- | --- |
-| `ConnectionFailed: Failed to start FedPro session: Failed to connect to FedPro server at 127.0.0.1:1 (java.net.ConnectException: Connection refused ...)` | Nothing listens at that address. |
-| `ConnectionFailed: Setting 'connect.hostname=tcp,connect.port=//127.0.0.1:64176' is invalid: ...` | The address starts with `tcp://`. Give `host:port` only. |
-| `ConnectionFailed: Failed to start FedPro session: Could only read 0 of 4 bytes` | The transport does not match the listener: here a TCP client against a `ws://` listener. |
-| `ConnectionFailed: Failed to start FedPro session: Failed to initiate TLS handshake` | The client does not trust the certificate: add a trust store, or use `FedPro.tls.mode=ENCRYPTED` with `--tls-self-signed`. |
+| `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:1: transport error: cannot connect to tcp://127.0.0.1:1: Connection refused (os error 61)` | Nothing listens at that address. The end of the message comes from the operating system (macOS here). |
+| `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:52275: transport error: connection closed by the RTI during session start` | The transport does not match the listener: here a `tcp://` address on a `ws://` port. |
+| `ConnectionFailed: ... TLS handshake with tls://localhost:52274 failed: invalid peer certificate: UnknownIssuer` | The certificate of the RTI does not chain to the trust anchors given. |
+| `ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting ...` | A `TLS_` setting the client cannot use, over `tls://` or `wss://`. |
+| `Unauthorized: wrong password` | The RTI requires another password. `this RTI requires credentials` when none was given. |
+
+## Callbacks
+
+With `HLA_EVOKED`, callbacks run on the thread that calls `evokeCallback` or `evokeMultipleCallbacks`
+(10.57, 10.58), and only then. With `HLA_IMMEDIATE`, they run as they arrive, on a daemon thread of the
+ambassador, one for each connection. In both models:
+
+* The callbacks of one federate never run concurrently.
+* A callback may call any service except the six of 12.8 (Connect, Disconnect, Join and Resign
+  Federation Execution, and the two Evoke services), which throw `CallNotAllowedFromWithinCallback`.
+* An exception thrown by a callback does not stop the delivery. The client reports it to the RTI as
+  `FederateInternalError` and logs it through the `System.Logger` named `org.microrti`.
+
+## An RTI inside your process
+
+`org.microrti.EmbeddedRti` is an RTI inside the Java process. A federate written against the standard API
+alone reaches the shared one with the RTI address `embedded:`, as `Hello.java` does. To choose its
+settings, make one yourself:
+
+```java
+try (EmbeddedRti rti = EmbeddedRti.builder().password("open sesame").build()) {
+   RTIambassador ambassador = rti.ambassador();
+   ambassador.connect(federateAmbassador, CallbackModel.HLA_IMMEDIATE,
+         new HLAplainTextPassword("open sesame"));
+   // ...
+}
+```
+
+The builder also takes `tickPeriod`, the period of the RTI's work driven by the wall clock.
+`register("lab")` makes the RTI reachable at the address `lab:` for the ambassadors of the `MicroRTI`
+factory, until `unregister("lab")`. `setFomUrlPolicy` with `FomUrlPolicy.refused()` or
+`FomUrlPolicy.directory(path)` restricts the FOM modules it reads by URL, as `fom_urls` and
+`fom_url_directory` do for the server ([FOM modules named by URL](/docs/server/fom-urls/)), and
+`setFomUrlTimeout` limits the time they take.
+The RTI ends once it is closed and no ambassador and no scheme uses it any more.
+[An RTI inside your process](/docs/clients/embedded/) says what differs from a server.
+
+## FOM modules
+
+Create and Join Federation Execution take the FOM modules as strings. A file path, a `file:` URI or a
+`jar:` URL (a resource of the class path) names a file of the federate: the client reads it and sends its
+content, which every RTI accepts, and a ZIP archive goes as a compressed module. A missing file throws
+`CouldNotOpenFOM: Chat.xml: java.nio.file.NoSuchFileException: Chat.xml`. An `http:` or `https:` URL goes
+to the RTI as it is, for the RTI to read.
+
+## When the virtual machine stops
+
+When the virtual machine stops, at the end of `main` or with `System.exit` or Ctrl-C, the client closes
+the connections still open. The RTI then resigns each federate still joined with its Automatic Resign
+Directive (4.1.6) at once, where it would otherwise keep the session for a reconnection. Before it
+closes them, the client waits up to 2 seconds for the connections to end, so a shutdown hook of your own
+can still resign with the action it chooses and disconnect. A program that ends with a connection still
+open therefore takes 2 seconds longer to exit: 2.6 s instead of 0.6 s with `exit.grace` set to 0, in a
+test.
+
+| Property | Effect |
+| --- | --- |
+| `-Dorg.microrti.exit.grace=MILLISECONDS` | how long to wait for the connections to end; 2000 by default |
+| `-Dorg.microrti.exit.close=false` | no shutdown hook at all, read when the first ambassador is made |
+
+A process that is killed runs no hook: the RTI keeps its sessions until they time out. Every ambassador is
+also an `org.microrti.MicroRtiAmbassador`, with two methods outside the standard: `close()` ends the
+connection without Disconnect, whatever the state of the federate, and `isConnected()` tells whether
+there is one. An ambassador that is no longer reachable is closed, except while it is connected in
+`HLA_IMMEDIATE`: keep a reference to it for as long as its federate must stay joined.
+
+## What has been tested
+
+* The test suite of the repository, nearly 600 tests, covers the services of clauses 4 to 10 and the
+  Management Object Model on the RTI inside the process, and connects to a `microrti` server over the
+  four transports.
+* On every push and pull request, continuous integration runs it on Linux, macOS and Windows, each on
+  x86-64 and ARM64, with Java 11 and Java 25, against the `microrti` server of a MicroRTI release.
+* A release builds each native library on its own platform, runs the tests on the libraries taken out of
+  the jar, and runs `Hello.java` with the jar and a JDK alone on each system, on AlmaLinux 8 (glibc 2.28)
+  and on Alpine Linux.
+* A Java federate shared a chat room with Rust, Python and C++ federates
+  ([several languages in one federation](/docs/clients/#several-languages-in-one-federation)).
+* No run of this client against another RTI is recorded.
+
+## Limits
+
+* Logical time is limited to `HLAinteger64Time` and `HLAfloat64Time`; joining a federation execution
+  with another time implementation throws `CouldNotCreateLogicalTimeFactory`.
+* A thread waiting in Evoke Callback is not woken by `Thread.interrupt()`: give the wait a bound. Two
+  threads that evoke the callbacks of one ambassador take turns.
+* A service waits for the answer of the RTI without a time limit of its own.
+* Authorisation is the RTI's: the client presents credentials and has no `Authorizer` of its own.
+* The project follows Semantic Versioning: until 1.0, a minor release may break the classes of
+  `org.microrti`, which are not part of the standard API. The
+  [changelog](https://github.com/microrti/microrti-java/blob/main/CHANGELOG.md) lists every change.
+
+The [README of the repository](https://github.com/microrti/microrti-java#what-the-standard-leaves-to-the-library)
+says how the client settles what the standard leaves to the library: null arguments, conveyed regions,
+logical time arithmetic and the encoding helpers.
+
+## Other Java clients
+
+The `microrti` server speaks only the standard Federate Protocol, so other Java clients of that protocol
+can join too. The open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient)
+(Apache License 2.0), a client that MicroRTI did not write, implements the same `hla.rti1516_2025` API.
+Version 2.1.0 is on Maven Central as `se.pitch.oss.fedpro:fedpro-client`. The repository's
+[Java interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md)
+runs scripted scenarios with its v2.1.1 against `microrti` over the four transports, in a GitHub workflow.
+It takes the RTI address as `host:port` and chooses the transport with a setting of its own; see its
+documentation. [Coming from HLA Evolved](/docs/start/from-hla-evolved/) uses its HLA Evolved variant.
 
 ## Next steps
 
 * [Federate clients](/docs/clients/): how the other clients compare.
-* [C++ client](/docs/clients/cpp/): the same federate with the C++ half of FedProClient.
-* [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
-* [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
+* [An RTI inside your process](/docs/clients/embedded/): tests and simulations without a server.
+* [Install and run the RTI](/docs/start/install/): the server your federates connect to.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
