@@ -25,14 +25,14 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 
 ## Install the package
 
-Create a virtual environment and install [`microrti` 0.5.0 from PyPI](https://pypi.org/project/microrti/0.5.0/).
+Create a virtual environment and install [`microrti` 0.6.0 from PyPI](https://pypi.org/project/microrti/0.6.0/).
 
 ```sh
 mkdir greetings
 cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install microrti==0.5.0
+python -m pip install microrti==0.6.0
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
@@ -52,7 +52,7 @@ python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
 ```
 
 ```text
-0.5.0 IEEE 1516-2025
+0.6.0 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
@@ -255,12 +255,12 @@ Port 0 lets the system pick a free port. The server prints the address it got on
 in the `listening on` line, and its log on the standard error:
 
 ```text
-2026-12-02T21:05:32.215971Z  INFO microrti: microrti starting version="0.7.0"
-2026-12-02T21:05:32.218977Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-02T21:05:32.219182Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-02T21:05:32.221680Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:59144 transport=tcp
-2026-12-02T21:05:32.221602Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:59144
-listening on tcp://127.0.0.1:59144
+2026-12-21T18:00:28.482202Z  INFO microrti: microrti starting version="0.7.1"
+2026-12-21T18:00:28.482303Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-21T18:00:28.482324Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+listening on tcp://127.0.0.1:52173
+2026-12-21T18:00:28.482759Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:52173
+2026-12-21T18:00:28.482869Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52173 transport=tcp
 ```
 
 Your port number will be different; use yours below. Without `--listen`, the server listens on port
@@ -399,17 +399,17 @@ the normal way out.
 In a second terminal, start bob with the address the server printed:
 
 ```sh
-python listener.py tcp://127.0.0.1:59144
+python listener.py tcp://127.0.0.1:52173
 ```
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:59144, waiting
+bob: joined Greetings at tcp://127.0.0.1:52173, waiting
 ```
 
 In a third terminal, alice says three lines:
 
 ```sh
-python talker.py tcp://127.0.0.1:59144 "Hello, bob" "Nice weather on the bus today" bye
+python talker.py tcp://127.0.0.1:52173 "Hello, bob" "Nice weather on the bus today" bye
 ```
 
 ```text
@@ -422,7 +422,7 @@ alice: left
 Bob's terminal now reads:
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:59144, waiting
+bob: joined Greetings at tcp://127.0.0.1:52173, waiting
 bob: alice says 'Hello, bob'
 bob: alice says 'Nice weather on the bus today'
 bob: alice says 'bye'
@@ -432,12 +432,12 @@ bob: left
 And the server logged the life of the federation execution (an extract):
 
 ```text
-2026-12-02T21:05:32.776187Z  INFO microrti::service: federation execution created session=961f509f22e995b4 federation=Greetings
-2026-12-02T21:05:32.791336Z  INFO microrti::service: federate joined session=961f509f22e995b4 federation=Greetings federate=bob federate_type=greeter
-2026-12-02T21:05:34.911420Z  INFO microrti::service: federate joined session=3057cdc082b9321a federation=Greetings federate=alice federate_type=greeter
-2026-12-02T21:05:34.917816Z  INFO microrti::service: federate resigned session=3057cdc082b9321a federation=Greetings federate=alice federate_type=greeter
-2026-12-02T21:05:34.921609Z  INFO microrti::service: federate resigned session=961f509f22e995b4 federation=Greetings federate=bob federate_type=greeter
-2026-12-02T21:05:34.922119Z  INFO microrti::service: federation execution destroyed session=961f509f22e995b4 federation=Greetings
+2026-12-21T18:00:28.792435Z  INFO microrti::service: federation execution created session=3df60eb289406b4e federation=Greetings
+2026-12-21T18:00:28.793580Z  INFO microrti::service: federate joined session=3df60eb289406b4e federation=Greetings federate=bob federate_type=greeter
+2026-12-21T18:00:30.821579Z  INFO microrti::service: federate joined session=f7ff2f9d014b2cdc federation=Greetings federate=alice federate_type=greeter
+2026-12-21T18:00:30.843082Z  INFO microrti::service: federate resigned session=f7ff2f9d014b2cdc federation=Greetings federate=alice federate_type=greeter
+2026-12-21T18:00:30.862244Z  INFO microrti::service: federate resigned session=3df60eb289406b4e federation=Greetings federate=bob federate_type=greeter
+2026-12-21T18:00:30.862594Z  INFO microrti::service: federation execution destroyed session=3df60eb289406b4e federation=Greetings
 ```
 
 Bob has to start first. An interaction reaches the federates that are subscribed when it is sent, and
@@ -452,7 +452,7 @@ the address differs.
 
 | What you see | What it means |
 | --- | --- |
-| `ERROR: Could not find a version that satisfies the requirement microrti==0.5.0 (from versions: none)` | The virtual environment was made with a Python older than 3.11, which the package does not support. A recent pip says so on the line before: `ERROR: Ignored the following versions that require a different python version: ... 0.5.0 Requires-Python >=3.11`. Delete `.venv` and make it again with a newer interpreter. |
+| `ERROR: Could not find a version that satisfies the requirement microrti==0.6.0 (from versions: none)` | The virtual environment was made with a Python older than 3.11, which the package does not support. A recent pip says so on the line before: `ERROR: Ignored the following versions that require a different python version: ... 0.6.0 Requires-Python >=3.11`. Delete `.venv` and make it again with a newer interpreter. |
 | `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The same cause, for the source archive. |
 | `is not a supported wheel on this platform` | Check the CPython version, the architecture and the C library against the [installation table](/docs/clients/python/#installation). |
 | `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |

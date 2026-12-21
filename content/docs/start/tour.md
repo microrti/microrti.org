@@ -183,7 +183,7 @@ The tour needs no Rust if the chat is in Python. The server and `microrti-cli` c
 of [Install and run the RTI](/docs/start/install/), which need no Rust either. The Python client has its
 own chat example, `examples/chat.py`, with the same FOM module and conventions as the Rust `chat`, so
 the two can sit in the same room. The example is in the
-[repository of the Python client](https://github.com/microrti/microrti-python/tree/v0.5.0/examples) and
+[repository of the Python client](https://github.com/microrti/microrti-python/tree/v0.6.0/examples) and
 in its source archive on PyPI, not in the package that pip installs. With CPython 3.11 or later:
 
 ```sh
@@ -191,10 +191,10 @@ mkdir py-chat
 cd py-chat
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install microrti==0.5.0
+python -m pip install microrti==0.6.0
 mkdir fom
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-python/v0.5.0/examples/chat.py
-curl -fsSL -o fom/Chat.xml https://raw.githubusercontent.com/microrti/microrti-python/v0.5.0/examples/fom/Chat.xml
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-python/v0.6.0/examples/chat.py
+curl -fsSL -o fom/Chat.xml https://raw.githubusercontent.com/microrti/microrti-python/v0.6.0/examples/fom/Chat.xml
 ```
 
 On Windows, create and activate the environment as
