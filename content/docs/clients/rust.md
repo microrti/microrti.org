@@ -145,17 +145,22 @@ ConfigurationResult { configuration_used: false, address_used: true, additional_
 ```
 
 Check the result code if a mistyped setting matters to you. There is one exception, a deliberate
-departure from 4.2. On a `tls://` or `wss://` address, when no trust anchors are set in code, a `TLS_` line the client cannot use
-(an unknown key, an empty value, a line without `=`) fails Connect with `ConnectionFailed`. Such a line
-may be the trust anchors written wrong, and connecting anyway would skip the check of the RTI's
+departure from 4.2. On a `tls://` or `wss://` address, when no trust anchors are in effect (none set in
+code, no usable `TLS_TRUST_ANCHORS` line), a line that may be the trust anchors written wrong fails Connect
+with `ConnectionFailed`: a `TLS_` line the client cannot use (an unknown key, an empty
+`TLS_TRUST_ANCHORS`, a server name with a blank, `=`, `;` or `,`), a line without `=` that starts with
+`TLS_`, and since 0.7.2 any line that names trust anchors, behind another key too
+(`export TLS_TRUST_ANCHORS=...`, `TRUST_ANCHORS=...`). Connecting anyway would skip the check of the RTI's
 certificate that you asked for:
 
 ```text
 RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made" }
 ```
 
-Lines whose key starts with neither `FED_` nor `TLS_` are not read by the client; the RTI receives the
-whole text in the Connect request. The same settings can be set in code, through `FedProOptions` and a
+Once trust anchors are in effect, a `TLS_` line the client cannot use can no longer turn the check off:
+it is reported in the result and the connection is made, as with an empty `TLS_SERVER_NAME`. Lines whose
+key starts with neither `FED_` nor `TLS_` are not read by the client, except to look for trust anchors as
+above; the RTI receives the whole text in the Connect request. The same settings can be set in code, through `FedProOptions` and a
 `FedProConnector` of your own:
 
 ```rust

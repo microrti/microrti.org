@@ -38,8 +38,9 @@ The three known deviations of 0.7.2:
 * A FOM module named by a URL with credentials, such as `https://user:password@host/fom.xml`, is shown as
   `https://***@host/fom.xml` wherever the RTI shows its designator (4.1.4.2): in the MOM, in exceptions,
   in the log and in the administration API. The module is still read with the URL as given.
-* Over `tls://` and `wss://`, Connect fails on the federate side when a line of the additional settings may
-  be the trust anchors written wrong, where 4.2 lets settings that cannot be used pass
+* Over `tls://` and `wss://`, without trust anchors in effect, Connect fails on the federate side when a
+  line of the additional settings may be the trust anchors written wrong, where 4.2 lets settings that
+  cannot be used pass
   ([connection settings](/docs/clients/rust/#connection-settings)).
 
 A few of the choices, to show what a row settles:

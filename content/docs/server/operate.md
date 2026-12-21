@@ -395,7 +395,10 @@ tracing federate alice of Chat (stream)
 2026-12-09T23:38:52.342Z call     SendInteraction class=HLAinteractionRoot.Communication parameters=Message="yes" Sender="alice" -> debug=SendInteractionResponse(SendInteractionResponse) (204 us)
 ```
 
-The first line goes to the standard error. `--services` keeps some services, or groups of them such as
+The first line goes to the standard error. The server keeps the last 1024 records of a trace, 64 MiB at
+most; a stream that falls further behind, or stops reading, loses the older ones, and `microrti-cli` says
+how many on the standard error (`the server dropped N records: this reader was too slow`). A stream holds
+nothing back in the server. `--services` keeps some services, or groups of them such as
 `group:time_management`, and `--no-callbacks` leaves the callbacks out. When the command ends, the trace
 setting the federate had before is put back. With `--to file`, the server writes the trace to JSON-lines
 files in its `trace_directory` instead, and goes on until `federate trace ... --off`.
@@ -726,6 +729,10 @@ for any reader:
   `{"text": "alice"}`, `{"boolean": true}`, `{"int32": 7}`, `{"int64": "7"}`, `{"enumerator": ...}`,
   `{"record": ...}`. The FOM data type decides the member, never the number: an `HLAinteger64BE` that
   holds 7 is `{"int64": "7"}`;
+* the decoded values of one answer share 4 MiB of memory in the server: those of one object, of every
+  object in `server dump`, or of one record of traffic or of a trace. The FOM modules, which federates
+  supply, decide what a value decodes into, and a few octets per attribute could otherwise make an answer
+  of hundreds of megabytes. A value past the budget is not decoded: it keeps `raw`, and `error` says why;
 * in the answers of the API, a field without a value is left out rather than written as `null`. A list
   that `microrti-cli` assembles from several pages has no `next_cursor` either, like the last page of the
   API.

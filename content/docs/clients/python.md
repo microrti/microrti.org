@@ -164,9 +164,11 @@ not usable on the federate side: line 1: FED_TIMEOUT_CONECT: unknown setting (kn
 ```
 
 Check the result when you pass settings: the client raises nothing for a line it drops. Over `tls://`
-and `wss://`, a `TLS_` line the client cannot use is different, because it may be the trust anchors
-written wrong, and connecting without them would skip the check of the RTI certificate. Connect fails
-instead, a deliberate departure of MicroRTI from 4.2. With `TLS_TRUST_ANCHOR=ca.pem`, the key misspelt:
+and `wss://`, when no trust anchors are in effect, a `TLS_` line the client cannot use is different,
+because it may be the trust anchors written wrong, and connecting without them would skip the check of the
+RTI certificate. Connect fails instead, a deliberate departure of MicroRTI from 4.2; so does any other
+line that names trust anchors ([the rule in full](/docs/clients/rust/#connection-settings)). With
+`TLS_TRUST_ANCHOR=ca.pem`, the key misspelt:
 
 ```text
 ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made

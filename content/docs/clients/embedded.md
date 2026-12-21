@@ -339,6 +339,7 @@ the engine differs:
 | TLS, message size limit | yes | not applicable |
 | Log | `info` lines for sessions, joins and resigns | no session lines; only the failure of the tick thread, through `tracing` |
 | MOM service report logs (11.5.2) | files in `service_report_directory` | kept in memory |
+| MOM attribute `HLAfederateHost` | the IP address of the federate's peer | the host name of the computer (an empty string before 0.7.2) |
 | Federation saves | in memory, or files in `save_directory` | in memory, unless you give the engine a store of your own (`Rti::set_snapshot_store`) |
 | FOM modules named by URL | `file:`, `http:` and `https:` URLs read by default; `fom_urls` or `fom_url_directory` restrict them | the same by default; `set_fom_url_policy` restricts them |
 | Lifetime | until the process is stopped | until the last handle and the last connection are dropped |
@@ -407,6 +408,16 @@ for the API, `listen` must be a loopback address, and the server generates one: 
 and `RunningServer::admin_token_file` gives the path of its file for any other client
 ([the token the RTI generates](/docs/server/security/#the-token-the-rti-generates)). An `EmbeddedRti` has
 no administration API.
+
+The MOM attribute `HLAfederateHost` of each federate is the IP address of its peer, as with the `microrti`
+binary: every federate can read it, and a host name would tell them what the operator has not chosen to
+show. A program that hosts the server can choose names instead, for the sessions opened after the call,
+with `RunningServer::set_federate_host_names`: `FederateHostNames::local()` names this computer for the
+federates that connect from the loopback interface, without a look-up; `FederateHostNames::dns()` also asks
+the DNS for the names of the other computers, and keeps a name only when it leads back to the address;
+`FederateHostNames::from_source` takes a source of names of your own (the trait `HostNames`) and a time
+limit. Only the session that starts the look-up of an address waits for it, one second at most with
+`dns()`, and keeps the address when no name comes in time.
 
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the
 default, `None` or `Directory(path)`), and added `fom_url_timeout` and `fom_url_root_certificates` to

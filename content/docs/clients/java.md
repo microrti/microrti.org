@@ -168,8 +168,10 @@ Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who 
 `FED_INT_HEART=5` and `color=blue` on two lines, its `message` was
 `applied on the federate side: FED_INT_HEART; additional settings ignored by the RTI: color`, with the code
 `SETTINGS_APPLIED`. A key the client does not know gives `SETTINGS_FAILED_TO_PARSE` and a message that
-names the line, and the connection is made without it, except over `tls://` and `wss://` for a `TLS_`
-line: Connect then fails, since the line may be the trust anchors written wrong.
+names the line, and the connection is made without it, except over `tls://` and `wss://` when no trust
+anchors are in effect: a `TLS_` line the client cannot use, or another line that names trust anchors,
+then makes Connect fail, since it may be the trust anchors written wrong
+([the rule in full](/docs/clients/rust/#connection-settings)).
 
 ### When it does not connect
 
@@ -180,7 +182,7 @@ Each of these was provoked against a local `microrti`. The exception comes out o
 | `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:1: transport error: cannot connect to tcp://127.0.0.1:1: Connection refused (os error 61)` | Nothing listens at that address. The end of the message comes from the operating system (macOS here). |
 | `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:52275: transport error: connection closed by the RTI during session start` | The transport does not match the listener: here a `tcp://` address on a `ws://` port. |
 | `ConnectionFailed: ... TLS handshake with tls://localhost:52274 failed: invalid peer certificate: UnknownIssuer` | The certificate of the RTI does not chain to the trust anchors given. |
-| `ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting ...` | A `TLS_` setting the client cannot use, over `tls://` or `wss://`. |
+| `ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting ...` | A `TLS_` setting the client cannot use, over `tls://` or `wss://` without trust anchors. |
 | `Unauthorized: wrong password` | The RTI requires another password. `this RTI requires credentials` when none was given. |
 
 ## Callbacks

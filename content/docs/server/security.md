@@ -23,6 +23,14 @@ TLS encrypts the connection between a federate and the RTI. The `tls` and `wss` 
 (TLS 1.3, see 12.13.5.1 of IEEE 1516.1). On its own, TLS does not tell the federate who is at the other
 end: for that the federate needs trust anchors, the certificates the RTI's certificate must chain to.
 
+The key exchange uses X25519, P-256 or P-384. The `tls` and `wss` listeners, and the HTTPS listener of the
+administration API, take the first of these three that the client lists. The Rust client, the Python and
+Java clients built on it, and `microrti-cli` list X25519 first and send an X25519 key share, as OpenSSL,
+the JDK and browsers do, so the handshake takes one round trip. Since 0.7.2 this does not depend on the
+version of rustls, the TLS library, that a build picks up. Before, a build with a newer rustls than the
+release's own, which `cargo install` without `--locked` can give, could prefer P-384 and cost those
+clients one more round trip. None of the three groups protects against a quantum computer.
+
 Authorisation decides who may use the RTI (4.1.7, 12.5). MicroRTI has the predefined authorisation
 service of the standard, `HLAauthorizer` (12.6): one global password, which each federate sends at
 Connect as `HLAplainTextPassword` credentials. The password is sent as plain text, so over a `tcp://` or
@@ -370,9 +378,9 @@ refused: wrong password
 
 `ca.pem` is read from the working directory of the federate; give an absolute path in real use.
 
-Over `tls://` and `wss://`, a `TLS_` line the client cannot use fails Connect with `ConnectionFailed`, so
-that a misspelt trust anchor setting never leaves the RTI unchecked. With `TLS_TRUST_ANCHOR=ca.pem`
-(the final `S` missing):
+Over `tls://` and `wss://`, when no trust anchors are in effect, a `TLS_` line the client cannot use, or
+any other line that names trust anchors, fails Connect with `ConnectionFailed`, so that a misspelt trust
+anchor setting never leaves the RTI unchecked. With `TLS_TRUST_ANCHOR=ca.pem` (the final `S` missing):
 
 ```text
 cannot connect: ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made
@@ -775,6 +783,9 @@ settings, what a federate learns from the answers, and the
   the RTI as a library can give the engine an authorisation service of its own (`Rti::with_authorizer`)
   and start it with `RtiServer::start_with_rti`.
 * The RTI does not ask federates for client certificates.
+* The `tls` and `wss` listeners do not bound the number of connections still in their handshake. A peer
+  that opens connections and stalls holds each one for up to 10 seconds; one that sent 60 KB of a
+  ClientHello takes about 130 KiB of memory meanwhile (measured on macOS).
 * The administration API has two roles, reader and admin, each with one token.
 * The certificate, the passwords and the tokens are read at start. To change them, restart the RTI;
   federates still joined at that moment are lost for their federation execution.
