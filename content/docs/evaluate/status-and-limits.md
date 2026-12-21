@@ -13,9 +13,9 @@ where it departs from the standard, how it is checked in place of a certificatio
 
 ## Current version
 
-MicroRTI 0.7.1 was released on 21 December 2026. The current Python client is version 0.5.0, built on
-the 0.7.0 crates: the Python package has version numbers of its own, and its release notes name the crates
-it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
+MicroRTI 0.7.1 was released on 21 December 2026. The Python client that goes with it is version 0.6.0,
+built on the 0.7.1 crates: the Python package has version numbers of its own, and its release notes name
+the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 
 The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and

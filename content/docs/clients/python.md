@@ -57,22 +57,23 @@ integration ([What has been tested](#what-has-been-tested)).
 On other systems, pip builds the native extension from the source distribution and requires
 [Rust](https://rustup.rs/) 1.88 or later.
 
-The [v0.5.0 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.5.0)
-provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.5.0/SHA256SUMS).
-Version 0.5.0 is built on MicroRTI 0.7.0: its `EmbeddedRti` is the RTI of that version. Its API is the one
-of 0.3.2, so a federate needs no change.
+The [v0.6.0 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.6.0)
+provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.6.0/SHA256SUMS).
+Version 0.6.0 is built on MicroRTI 0.7.1: its `EmbeddedRti` is the RTI of that version. It adds
+`is_joined()`, `is_within_callback()`, `EmbeddedRti.unregister()` and `EmbeddedRti.registered_schemes()`
+to the API of 0.5.0 and changes nothing else, so a federate needs no change.
 
 | System | GitHub download |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.5.0-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-manylinux_2_28_x86_64.whl) |
-| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.5.0-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-manylinux_2_28_aarch64.whl) |
-| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.5.0-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-musllinux_1_2_x86_64.whl) |
-| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.5.0-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-musllinux_1_2_aarch64.whl) |
-| macOS 11 or later, Apple Silicon | [`microrti-0.5.0-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-macosx_11_0_arm64.whl) |
-| macOS 10.12 or later, Intel | [`microrti-0.5.0-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-macosx_10_12_x86_64.whl) |
-| Windows, x86-64 | [`microrti-0.5.0-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-win_amd64.whl) |
-| Windows, ARM64 | [`microrti-0.5.0-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0-cp311-abi3-win_arm64.whl) |
-| Source distribution, with Rust 1.88 or later | [`microrti-0.5.0.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.5.0/microrti-0.5.0.tar.gz) |
+| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.6.0-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-manylinux_2_28_x86_64.whl) |
+| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.6.0-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-manylinux_2_28_aarch64.whl) |
+| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.6.0-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-musllinux_1_2_x86_64.whl) |
+| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.6.0-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-musllinux_1_2_aarch64.whl) |
+| macOS 11 or later, Apple Silicon | [`microrti-0.6.0-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-macosx_11_0_arm64.whl) |
+| macOS 10.12 or later, Intel | [`microrti-0.6.0-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-macosx_10_12_x86_64.whl) |
+| Windows, x86-64 | [`microrti-0.6.0-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-win_amd64.whl) |
+| Windows, ARM64 | [`microrti-0.6.0-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0-cp311-abi3-win_arm64.whl) |
+| Source distribution, with Rust 1.88 or later | [`microrti-0.6.0.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.6.0/microrti-0.6.0.tar.gz) |
 
 Pass a downloaded file to `python -m pip install` to install it directly. To reuse a source build,
 run `python -m pip wheel <archive or URL> -w dist` and install the resulting wheel on compatible
@@ -234,8 +235,11 @@ True | no response from the RTI within the call timeout of 1s to CreateFederatio
 The RTI may still carry out a service that was given up, so do not simply call it again.
 `evoke_callback_counted(seconds)` and `evoke_multiple_callbacks_counted(minimum, maximum)` are Evoke
 Callback and Evoke Multiple Callbacks returning an `EvokeOutcome`, with the number of callbacks
-delivered: `EvokeOutcome(delivered=0, pending=False)` for an idle federate. `close`, the time limit and
-the counted evocations are extensions of MicroRTI, not services of the standard.
+delivered: `EvokeOutcome(delivered=0, pending=False)` for an idle federate. `is_joined()` tells whether the
+federate is joined to a federation execution: from a successful Join Federation Execution until it resigns,
+the RTI resigns it, or the connection ends. `close`, the time limit, the counted evocations, `is_joined()`
+and `is_within_callback()` (see [callbacks](#callback-models-and-the-interpreter-lock)) are extensions of
+MicroRTI, not services of the standard.
 
 ### An RTI inside your process
 
@@ -247,8 +251,10 @@ RTI's work driven by the wall clock.
 
 `embedded.register("embedded")` makes it reachable by a plain `RtiAmbassador()` at the address
 `embedded:`, so a federate that takes its RTI address from the command line runs against it in a test
-and against a server otherwise. `embedded.set_fom_url_policy()` and `embedded.set_fom_url_reader()`
-restrict the FOM modules it reads by URL.
+and against a server otherwise. `embedded.unregister("embedded")` removes that registration, and
+`embedded.registered_schemes()` lists the schemes that still lead to the RTI.
+`embedded.set_fom_url_policy()` and `embedded.set_fom_url_reader()` restrict the FOM modules it reads by
+URL.
 [An RTI inside your process](/docs/clients/embedded/) covers these for both clients.
 
 ## Callbacks
@@ -299,6 +305,8 @@ In both models:
   Federation Execution, Evoke Callback and Evoke Multiple Callbacks, which raise
   `CallNotAllowedFromWithinCallback` (see 12.8). For example:
   `CallNotAllowedFromWithinCallback: Resign Federation Execution cannot be invoked from within a callback`.
+  `rti.is_within_callback()` is true on a thread that is running a callback of `rti`, `connection_lost`
+  included, and false anywhere else.
 * An exception raised in a callback does not stop delivery and does not come out of `evoke_callback`.
   It is logged with its traceback on the logger `microrti` (for example `the callback
   ReceiveInteraction failed`) and reported to the RTI as a failed callback (`FederateInternalError`).
@@ -577,14 +585,15 @@ The network demonstrations on this page used version 0.5.0 of the package with a
 version 0.7.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
 federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
-TLS connection with a password of [TLS and authorisation](/docs/server/security/).
+TLS connection with a password of [TLS and authorisation](/docs/server/security/). The tutorial scripts ran
+again, on all four transports, with version 0.6.0 of the package and a `microrti` server 0.7.1.
 
 ## What has been tested
 
 * On every push to the main branch and every pull request, continuous integration runs the test suite
   on Ubuntu 24.04 with CPython 3.11, 3.12, 3.13, 3.14 and 3.15. It also runs ruff, and mypy on the
   package, the examples and the tests against the stubs.
-* Those tests include network tests against the `microrti` server of MicroRTI 0.7.0, built from its
+* Those tests include network tests against the `microrti` server of MicroRTI 0.7.1, built from its
   repository. Python federates connect over every transport, with a password, and are told when the
   server goes away. A Python federate also shares a room with the Rust `chat` example.
 * Each wheel of a release runs two examples, and the macOS and Windows wheels the tests as well

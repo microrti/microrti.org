@@ -57,7 +57,7 @@ They connect over TCP, TLS or WebSocket using the [standard HLA 4 Federate Proto
 
 ## Two federates in one Python script {anchor=false}
 
-After `pip install microrti==0.5.0` (Python 3.11 or later), with `greetings.xml` from
+After `pip install microrti==0.6.0` (Python 3.11 or later), with `greetings.xml` from
 [the Python tutorial](/docs/start/first-federate-python/), which explains every line and the clean way
 out (resign, destroy, disconnect):
 
@@ -129,7 +129,7 @@ bob received: Hello, bob
 
 ## Project status {anchor=false}
 
-The current release is **0.7.1**, of 2026-12-21; the Python client 0.5.0 is built on 0.7.0. Each release has
+The current release is **0.7.1**, of 2026-12-21; the Python client 0.6.0 is built on it. Each release has
 [release notes](https://github.com/microrti/microrti/releases), and the
 [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md) lists every change. Versions
 follow Semantic Versioning: while the major number is 0, a breaking change raises the minor number. The
