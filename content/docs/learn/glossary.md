@@ -150,8 +150,8 @@ Divest
 
 `EmbeddedRti` (MicroRTI)
 : The type that gives an RTI inside your process: the RTI engine run in your own program, offered by the
-  Rust client (cargo feature `embedded`) and by the Python client. The federates of that process share it without a server; `restaurant demo`
-  uses one. See [an RTI inside your process](/docs/clients/embedded/).
+  Rust client (cargo feature `embedded`), by the Python client and, as `org.microrti.EmbeddedRti`, by the
+  Java client. The federates of that process share it without a server; `restaurant demo` uses one. See [an RTI inside your process](/docs/clients/embedded/).
 
 Engine (MicroRTI)
 : The crate `microrti-engine`, the RTI itself: a deterministic state machine without input or output of

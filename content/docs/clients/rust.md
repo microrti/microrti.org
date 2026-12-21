@@ -543,7 +543,7 @@ rti.connect(NullFederateAmbassador, CallbackModel::Evoked)?;
 `embedded.register("embedded")` makes it reachable by `RtiAmbassador::new()` at the RTI address
 `embedded:`, so code written for a server runs unchanged; the last section of
 [Your first federate in Rust](/docs/start/first-federate-rust/#run-it-without-a-server) does that.
-[An RTI inside your process](/docs/clients/embedded/) covers its settings and uses for both clients.
+[An RTI inside your process](/docs/clients/embedded/) covers its settings and uses for every client.
 
 For other transports, `RtiLink` is the interface between the RTI ambassador and whatever carries the
 service messages, `LinkFactory` opens links for an address, and `register_connector` adds a connector for

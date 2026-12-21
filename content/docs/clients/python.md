@@ -255,7 +255,7 @@ and against a server otherwise. `embedded.unregister("embedded")` removes that r
 `embedded.registered_schemes()` lists the schemes that still lead to the RTI.
 `embedded.set_fom_url_policy()` and `embedded.set_fom_url_reader()` restrict the FOM modules it reads by
 URL.
-[An RTI inside your process](/docs/clients/embedded/) covers these for both clients.
+[An RTI inside your process](/docs/clients/embedded/) covers these for every client.
 
 ## Callbacks
 

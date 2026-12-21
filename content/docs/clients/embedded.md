@@ -1,18 +1,19 @@
 ---
 aliases: ["/docs/guides/embedded/"]
 title: "An RTI inside your process"
-seoTitle: "Embedded HLA RTI for Rust and Python programs | MicroRTI"
+seoTitle: "Embedded HLA RTI for Rust, Python and Java programs | MicroRTI"
 weight: 50
-description: "Run the MicroRTI HLA 4 RTI inside a Rust or Python program, with no server and no network: for tests, notebooks, single-process simulations and demos."
+description: "Run the MicroRTI HLA 4 RTI inside a Rust, Python or Java program, with no server and no network: for tests, notebooks, single-process simulations and demos."
 ---
 
 # An RTI inside your process
 
 An RTI inside your process is the MicroRTI engine, the HLA 4 RTI itself, run in your own program. The
-Rust client `microrti-client` carries it with the cargo feature `embedded`, and the Python package has
-it as `EmbeddedRti`. Your program creates the RTI in its own memory, and its federates connect to it
-with plain function calls. There is no `microrti` server to start and no port to choose, and the
-Federate Protocol is not used. This page shows both clients, and what changes compared with a server.
+Rust client `microrti-client` carries it with the cargo feature `embedded`, the Python package has it as
+`EmbeddedRti`, and the Java client as `org.microrti.EmbeddedRti`. Your program creates the RTI in its own
+memory, and its federates connect to it with plain function calls. There is no `microrti` server to start
+and no port to choose, and the Federate Protocol is not used. This page shows the three clients, and what
+changes compared with a server.
 
 ## When to use it
 
@@ -26,8 +27,7 @@ An RTI inside your process fits when every federate runs in that process:
 * demos that must run from one binary. The repository's `restaurant demo` does this: it runs a waiter
   and a guest federate on an RTI inside its process unless you give it an RTI address with `--rti`.
 
-Federates in other processes or on other machines, or written in Java or C++, need a server they can
-reach over the network. That is the `microrti` binary, or the same server started from your Rust
+Federates in other processes or on other machines need a server they can reach over the network. That is the `microrti` binary, or the same server started from your Rust
 program (see [when other processes must reach it](#when-other-processes-must-reach-it)).
 
 ## Rust
@@ -295,6 +295,35 @@ The FOM modules named by URL follow the same rules as in Rust, with the same nam
 `embedded.set_fom_url_reader(FomUrlReader(FomUrlPolicy.refused()).with_timeout(5))` for a time limit in
 seconds. A reader carries its own policy, so set the reader first and the policy after it, or give the
 reader the policy you want.
+
+## Java
+
+The Java client has the same RTI as `org.microrti.EmbeddedRti`, and a federate written against the
+standard API alone reaches it by RTI address. `embedded:` names an RTI of the process that the client
+creates the first time it is named; `EmbeddedRti.builder()` makes one with a password or a tick period of
+your choice, and `register(scheme)` gives it an address of its own until `unregister(scheme)`:
+
+```java
+try (EmbeddedRti rti = EmbeddedRti.builder().password("open sesame").build()) {
+   rti.register("lab");
+   // Standard API only from here: the RTI address "lab:" leads to the RTI above.
+   RTIambassador federate = RtiFactoryFactory.getRtiFactory("MicroRTI").getRtiAmbassador();
+   RtiConfiguration lab = RtiConfiguration.createConfiguration().withRtiAddress("lab:");
+   federate.connect(new NullFederateAmbassador(), CallbackModel.HLA_EVOKED, lab,
+         new HLAplainTextPassword("open sesame"));
+   System.out.println("connected to lab:");
+   federate.disconnect();
+   System.out.println("unregistered: " + rti.unregister("lab"));
+}
+```
+
+```text
+connected to lab:
+unregistered: true
+```
+
+`setFomUrlPolicy` and `setFomUrlTimeout` restrict the FOM modules it reads by URL. The
+[Java client](/docs/clients/java/#an-rti-inside-your-process) page has the rest.
 
 ## What differs from a server
 
