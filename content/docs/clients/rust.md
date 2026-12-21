@@ -157,7 +157,7 @@ certificate that you asked for:
 RtiError { kind: ConnectionFailed, message: "cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting (known: FED_INT_HEART, FED_TIMEOUT_HEART, FED_TIMEOUT_RECONNECT, FED_INT_RECONNECT, FED_TIMEOUT_CONNECT, TLS_TRUST_ANCHORS, TLS_SERVER_NAME): over TLS such a line may be the trust anchors written wrong, and the RTI certificate cannot be validated as asked; no connection is made" }
 ```
 
-Once trust anchors are in effect, a `TLS_` line the client cannot use can no longer turn the check off:
+Once trust anchors are in effect, a `TLS_` line the client cannot use cannot turn the check off:
 it is reported in the result and the connection is made, as with an empty `TLS_SERVER_NAME`. Lines whose
 key starts with neither `FED_` nor `TLS_` are not read by the client, except to look for trust anchors as
 above; the RTI receives the whole text in the Connect request. The same settings can be set in code,
