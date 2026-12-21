@@ -278,9 +278,9 @@ left; others are still in the room
 ```
 
 `alice` heard `bob`; `bob` came after `alice`'s hello and heard nothing. The `chat` example of the
-repository uses the same FOM module and federation execution name, so `hello` can talk to it, and to
-the Java federate of the [Java client](/docs/clients/java/) page:
-[Clients](/docs/clients/#several-languages-in-one-federation) shows the three in one room.
+repository uses the same FOM module and federation execution name, so `hello` can talk to it, and so do
+the chat examples of the Python and Java clients:
+[Clients](/docs/clients/#several-languages-in-one-federation) shows the four in one room.
 
 ## Settings and logging
 
@@ -312,7 +312,7 @@ exception:
 ## Next steps
 
 * [Federate clients](/docs/clients/): how the other clients compare.
-* [Java client](/docs/clients/java/): the same federate with the Java half of FedProClient, on any transport.
+* [Java client](/docs/clients/java/): the standard HLA 4 API in Java, on all four transports.
 * [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.
