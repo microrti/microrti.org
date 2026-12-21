@@ -147,7 +147,10 @@ test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This 
 * Written claims, limits and choices, each choice with its clause and a test that fails if the behaviour
   changes ([conformance claims and choices](/docs/evaluate/conformance/)).
 * Scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four transports
-  and in C++ over TCP. A GitHub workflow runs them against a server built from the main branch; its
+  and in C++ over TCP. The Java scenario also passes with the project's own
+  [Java client](/docs/clients/java/#what-has-been-tested), on the four transports and with the certificate
+  of the server checked against a trust anchor. A weekly GitHub workflow runs them against a server built
+  from the main branch, the Java client in its latest release; its
   [runs](https://github.com/microrti/microrti/actions/workflows/interop.yml) are public.
 * A scenario of 24 steps that the Rust client passed against MicroRTI and against Pitch pRTI Free
   5.5.10 through its Federate Protocol server ([`interop/other-rti`](https://github.com/microrti/microrti/blob/main/interop/other-rti/README.md)).

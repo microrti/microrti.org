@@ -21,7 +21,7 @@ standard C++ API.
 | --- | --- | --- | --- | --- | --- |
 | Rust | `microrti-client` 0.7, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
 | Python | `microrti` 0.6, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with wheels for Linux, macOS and Windows and a source distribution, for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
-| Java | `org.microrti:microrti` 0.1, part of MicroRTI, the standard HLA 4 Java API `hla.rti1516_2025` on the Rust client | [Maven Central](https://central.sonatype.com/artifact/org.microrti/microrti), one jar for Linux, macOS and Windows, for Java 11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-java](https://github.com/microrti/microrti-java)), built on the published Rust crates | [Java client](/docs/clients/java/) |
+| Java | `org.microrti:microrti` 0.1, part of MicroRTI, the standard HLA 4 Java API `hla.rti1516_2025` on the Rust client | [Maven Central](https://central.sonatype.com/artifact/org.microrti/microrti), one jar for Linux, macOS and Windows, for Java 11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-java](https://github.com/microrti/microrti-java)), built on the published Rust crates; passes the repository's Java interoperability scenarios on the four transports | [Java client](/docs/clients/java/) |
 | C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and in a GitHub workflow on Ubuntu 24.04 | [C++ client](/docs/clients/cpp/) |
 
 [An RTI inside your process](/docs/clients/embedded/) is not a client of its own: it is the feature of
@@ -35,7 +35,9 @@ for its Java variant and
 [`interop/pitch-fedpro-cpp`](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro-cpp/README.md)
 for C++. Their READMEs list what each run covers and what it leaves out. A GitHub workflow of the
 repository, `interop.yml`, runs both on Ubuntu 24.04 against a server built from the same commit: Java on
-the four transports, C++ over TCP, each with one federate and then with two.
+the four transports, C++ over TCP, each with one federate and then with two. It also runs the Java
+scenario with the [Java client](/docs/clients/java/) of MicroRTI, its latest release on Maven Central, on
+the four transports and once more over TLS with the certificate of the server checked.
 [Its runs](https://github.com/microrti/microrti/actions/workflows/interop.yml) show when it last ran and
 with what result.
 

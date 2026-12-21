@@ -135,7 +135,7 @@ interoperability scenarios save and restore two federates. See
 Yes, clause 11: the `HLAfederation` and `HLAfederate` objects with their attributes, the request,
 report, adjust and service interactions, and service reporting, sent to subscribers or written to one file
 per federate in the directory `service_report_directory` of the RID. The Java interoperability harness
-checks a large part of it with a third-party client. A few points depart from clause 11, and where it
+checks a large part of it, with a third-party client and with MicroRTI's own Java client. A few points depart from clause 11, and where it
 leaves room for choice, or contradicts itself, MicroRTI made choices:
 [deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up,
 [conformance claims and choices](/docs/evaluate/conformance/) lists them with a test each, and the

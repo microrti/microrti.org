@@ -49,10 +49,12 @@ and include the network client and `EmbeddedRti`. Installing a wheel requires no
 `EmbeddedRti` runs without a separate RTI server.
 
 Each wheel is built on a machine of its platform; the Linux wheels are built inside the PyPA image of
-theirs. Every wheel then runs the examples `two_federates.py` and `time_management.py` with the oldest
-and the newest CPython at hand. Only the macOS and Windows wheels also run the tests. Their network tests
-are skipped there, because no `microrti` server is installed. The tests with a server run in continuous
-integration ([What has been tested](#what-has-been-tested)).
+theirs. Every wheel then runs the examples `two_federates.py` and `time_management.py` and the test
+suite, with CPython 3.11 and the newest CPython at hand. On Linux every test runs, the network tests
+against the `microrti` server of the MicroRTI release the package is built on. On macOS and Windows the
+16 tests that need that server, the `chat` federate or the sources of MicroRTI are skipped, and on Windows
+2 more that need POSIX signals; continuous integration runs the tests with a server
+([What has been tested](#what-has-been-tested)).
 
 On other systems, pip builds the native extension from the source distribution and requires
 [Rust](https://rustup.rs/) 1.88 or later.
@@ -598,7 +600,7 @@ again, on all four transports, with version 0.6.0 of the package and a `microrti
 * Those tests include network tests against the `microrti` server of MicroRTI 0.7.2, built from its
   repository. Python federates connect over every transport, with a password, and are told when the
   server goes away. A Python federate also shares a room with the Rust `chat` example.
-* Each wheel of a release runs two examples, and the macOS and Windows wheels the tests as well
+* Each wheel of a release runs two examples and the test suite before it is published
   ([Installation](#installation)).
 * No run of the Python client against another RTI is recorded.
 

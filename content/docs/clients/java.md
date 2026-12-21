@@ -272,14 +272,22 @@ there is one. An ambassador that is no longer reachable is closed, except while 
 
 ## What has been tested
 
-* The test suite of the repository, nearly 600 tests, covers the services of clauses 4 to 10 and the
+* The test suite of the repository, more than 600 tests, covers the services of clauses 4 to 10 and the
   Management Object Model on the RTI inside the process, and connects to a `microrti` server over the
   four transports.
 * On every push and pull request, continuous integration runs it on Linux, macOS and Windows, each on
-  x86-64 and ARM64, with Java 11 and Java 25, against the `microrti` server of a MicroRTI release.
-* A release builds each native library on its own platform, runs the tests on the libraries taken out of
-  the jar, and runs `Hello.java` with the jar and a JDK alone on each system, on AlmaLinux 8 (glibc 2.28)
-  and on Alpine Linux.
+  x86-64 and ARM64, with Java 11 and Java 25, against the `microrti` server of a MicroRTI release. On
+  Linux, the jar it has just built also runs the interoperability scenario below.
+* A release builds each native library on its own platform. Before the jar is sent, the test suite passes
+  on each of the eight libraries taken out of it, on its own platform (the two for musl in Alpine Linux
+  containers), all but the 13 tests that need a `microrti` server, which continuous integration runs.
+  `Hello.java` then runs with the jar and a JDK alone on each system, on AlmaLinux 8 (glibc 2.28) and on
+  Alpine Linux.
+* The interoperability scenario of the MicroRTI repository, a federate written against the standard Java
+  API, passes with this client: 99 steps with one federate and 247 with two, over TCP, TLS, WebSocket and
+  secure WebSocket, and with the certificate of the server checked against a trust anchor. A weekly
+  workflow of the MicroRTI repository runs it with the latest release of the client
+  ([interop/pitch-fedpro](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro/README.md#microrti-for-java)).
 * A Java federate shared a chat room with Rust, Python and C++ federates
   ([several languages in one federation](/docs/clients/#several-languages-in-one-federation)).
 * No run of this client against another RTI is recorded.
