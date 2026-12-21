@@ -329,7 +329,8 @@ without that wall-clock work, and the failure is logged through `tracing`.
 the last handle is dropped. Ambassadors still connected at that moment keep working, but nothing drives
 the wall-clock work any more; when they disconnect too, the RTI is gone, and its federation executions
 with it. `register` keeps a handle in the process-wide connectors, so a registered RTI lives until the
-process ends.
+process ends, another connector takes its scheme, or, since 0.7.1, `embedded.unregister("embedded")`
+removes the registration. `registered_schemes()` lists the schemes that still lead to it.
 
 ## When other processes must reach it
 
