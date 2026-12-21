@@ -13,13 +13,13 @@ where it departs from the standard, how it is checked in place of a certificatio
 
 ## Current version
 
-MicroRTI 0.7.1 was released on 21 December 2026. The Python client that goes with it is version 0.6.0,
-and the Java client version 0.1.0, both built on the 0.7.1 crates: each client has version numbers of its
+MicroRTI 0.7.2 was released on 22 December 2026. The Python client that goes with it is version 0.6.1,
+and the Java client version 0.1.1, both built on the 0.7.2 crates: each client has version numbers of its
 own, and its release notes name the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 
 The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and
-0.7.1 is the fourteenth. Releases come often, and until 1.0 a minor release may break APIs.
+0.7.2 is the fifteenth. Releases come often, and until 1.0 a minor release may break APIs.
 
 The project follows Semantic Versioning. Every crate of the repository has the same version, and a client
 and a server of the same version always work together. Before 1.0, an incompatible change raises the minor
@@ -31,14 +31,14 @@ number (0.6 to 0.7) and a compatible one the patch number. These count as incomp
   format is not read by another, and there is no migration.
 
 The changelog marks each incompatible change as **Breaking** (**Incompatible** in the entries of 0.5.0
-and earlier). 0.7.0 had several, most of them in the administration API; 0.7.1 has none. The Federate
-Protocol is fixed by the standard and does not change between versions. The crates need Rust 1.88 or
-later. A later release may raise that to a Rust version at least six months old, and the changelog says
-so.
+and earlier). 0.7.0 had several, most of them in the administration API; 0.7.1 and 0.7.2 have none.
+The Federate Protocol is fixed by the standard and does not change between versions. The crates need
+Rust 1.88 or later. A later release may raise that to a Rust version at least six months old, and the
+changelog says so.
 
 ## Platforms and downloads
 
-Release 0.7.1 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
+Release 0.7.2 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
 
 | System | Processors |
 | --- | --- |
@@ -97,7 +97,7 @@ remaining points.
 
 ## Deviations and choices
 
-These are the points where MicroRTI 0.7.1 departs from the standard or from its APIs, and the main
+These are the points where MicroRTI 0.7.2 departs from the standard or from its APIs, and the main
 readings it chose where the standard is silent or contradicts itself:
 
 * Management Object Model (clause 11). Service reporting gives a null callback model, in the first
@@ -115,7 +115,7 @@ readings it chose where the standard is silent or contradicts itself:
   `HLAauthorizer` (12.6), which has one password.
 * Logical time. Only the two standard time types exist (see above).
 
-The [engine README at 0.7.1](https://github.com/microrti/microrti/blob/v0.7.1/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+The [engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.
 
 ## Certification and testing

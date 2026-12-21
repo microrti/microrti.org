@@ -25,14 +25,14 @@ Federate Protocol. You do not need to know HLA: each idea is explained where it 
 
 ## Install the package
 
-Create a virtual environment and install [`microrti` 0.6.0 from PyPI](https://pypi.org/project/microrti/0.6.0/).
+Create a virtual environment and install [`microrti` 0.6.1 from PyPI](https://pypi.org/project/microrti/0.6.1/).
 
 ```sh
 mkdir greetings
 cd greetings
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install microrti==0.6.0
+python -m pip install microrti==0.6.1
 ```
 
 Use any interpreter of version 3.11 or later in the third line (`python3.12`, `python3.13`, or plain
@@ -45,14 +45,11 @@ pip selects the wheel for your system. The wheel already contains `EmbeddedRti`,
 this tutorial runs without a separate server. See
 [platform support and downloads](/docs/clients/python/#installation).
 
-Check that Python finds it.
+Check that Python finds it. This prints the version of the package you installed, then
+`IEEE 1516-2025`, the edition of HLA it implements:
 
 ```sh
 python -c 'import microrti; print(microrti.__version__, microrti.HLA_VERSION)'
-```
-
-```text
-0.6.0 IEEE 1516-2025
 ```
 
 Keep the virtual environment active for the rest of the tutorial: in every new terminal, run
@@ -452,7 +449,7 @@ the address differs.
 
 | What you see | What it means |
 | --- | --- |
-| `ERROR: Could not find a version that satisfies the requirement microrti==0.6.0 (from versions: none)` | The virtual environment was made with a Python older than 3.11, which the package does not support. A recent pip says so on the line before: `ERROR: Ignored the following versions that require a different python version: ... 0.6.0 Requires-Python >=3.11`. Delete `.venv` and make it again with a newer interpreter. |
+| `ERROR: Could not find a version that satisfies the requirement microrti==0.6.1 (from versions: none)` | The virtual environment was made with a Python older than 3.11, which the package does not support. A recent pip says so on the line before: `ERROR: Ignored the following versions that require a different python version:`, then each version with `Requires-Python >=3.11`. Delete `.venv` and make it again with a newer interpreter. |
 | `ERROR: Package 'microrti' requires a different Python: 3.9.6 not in '>=3.11'` from the `pip install` of the source archive | The same cause, for the source archive. |
 | `is not a supported wheel on this platform` | Check the CPython version, the architecture and the C library against the [installation table](/docs/clients/python/#installation). |
 | `microrti.ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` | Nothing listens at that address: the server is not running, or the port is not the one it printed. The error number depends on the operating system. |

@@ -39,12 +39,12 @@ Maven:
 <dependency>
   <groupId>org.microrti</groupId>
   <artifactId>microrti</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
-With Gradle, `implementation("org.microrti:microrti:0.1.0")` in the Kotlin DSL, or
-`implementation 'org.microrti:microrti:0.1.0'` in Groovy, with `mavenCentral()` among the repositories.
+With Gradle, `implementation("org.microrti:microrti:0.1.1")` in the Kotlin DSL, or
+`implementation 'org.microrti:microrti:0.1.1'` in Groovy, with `mavenCentral()` among the repositories.
 
 The same jar runs on eight platforms, with nothing to compile and no Rust:
 
@@ -68,9 +68,9 @@ inside the process. One sends an interaction and the other receives it. Java 11 
 source file directly, so the jar and the file are all you need:
 
 ```sh
-curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.0/microrti-0.1.0.jar
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/hello/Hello.java
-java -cp microrti-0.1.0.jar Hello.java
+curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.1/microrti-0.1.1.jar
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/hello/Hello.java
+java -cp microrti-0.1.1.jar Hello.java
 ```
 
 ```text
@@ -131,9 +131,9 @@ them. Here it joined a room over WebSocket, where Rust, Python and C++ federates
 run is in [Federate clients](/docs/clients/#several-languages-in-one-federation)):
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/chat/Chat.java
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.0/examples/chat/Chat.xml
-java -cp microrti-0.1.0.jar Chat.java --name java --rti ws://127.0.0.1:52237 --fom Chat.xml
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.java
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.xml
+java -cp microrti-0.1.1.jar Chat.java --name java --rti ws://127.0.0.1:52237 --fom Chat.xml
 ```
 
 ```text
