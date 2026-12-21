@@ -78,8 +78,11 @@ Pitch FedProClient, an open-source third-party client ([clients](/docs/clients/)
 
 ## What is not implemented
 
-* Logical time of your own. Only the two standard time types, `HLAinteger64Time` and `HLAfloat64Time`,
-  are available, although 4.1.5 allows a federation to bring its own.
+* Logical time of your own. The RTI creates federation executions in the two standard time types only,
+  `HLAinteger64Time` and `HLAfloat64Time`, although 4.1.5 allows a federation to bring its own. The Rust
+  and Java clients can join such a federation execution on another RTI
+  ([logical time, explained](/docs/learn/time/#the-two-time-representations)); that has not been tried
+  against an RTI of another origin.
 * Accounts and roles for federates. Authorisation is a global password, plus a password per federation
   execution if you want one ([TLS and authorisation](/docs/server/security/#a-password-per-federation-execution)).
   There are no user accounts, no roles and no client certificates. The administration API has two roles,
@@ -113,7 +116,7 @@ readings it chose where the standard is silent or contradicts itself:
   silently drop the check of the RTI certificate.
 * Authorisation. A password per federation execution is an extension of the predefined authorizer
   `HLAauthorizer` (12.6), which has one password.
-* Logical time. Only the two standard time types exist (see above).
+* Logical time. The RTI has only the two standard time types (see above).
 
 The [engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.

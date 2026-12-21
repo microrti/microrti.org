@@ -388,7 +388,8 @@ such as `FomModule::url("Chat.xml")`, is not a URL and is refused with `CouldNot
 the federate's machine, use `FomModule::file`.
 
 Logical times are `LogicalTime` and `LogicalTimeInterval` values, in one of the two standard
-representations, `HLAinteger64Time` and `HLAfloat64Time`; MicroRTI supports no other. Write them
+representations, `HLAinteger64Time` and `HLAfloat64Time`; the typed API has no other (see
+[other logical time implementations](#other-logical-time-implementations)). Write them
 `LogicalTime::Integer64(10)` and `LogicalTime::Float64(2.5)`, or convert: `LogicalTime::from(10_i64)`,
 and, since version 0.5.0, `LogicalTime::try_from(2.5)?` for an `f64`, which refuses NaN. `From<f64>`,
 which panicked on NaN, is gone; code that wrote `LogicalTime::from(x)` or `x.into()` with an `f64` must
@@ -409,6 +410,46 @@ InvalidLogicalTime: a logical time cannot be NaN
 the joined federation execution uses. On MicroRTI, a federation execution created without a time
 representation uses `HLAfloat64Time`. [Logical time, explained](/docs/learn/time/) covers the time
 services.
+
+### Other logical time implementations
+
+The `microrti` server creates federation executions in the two standard representations only. The
+standard also lets a federation bring a logical time implementation of its own (4.1.5), and another RTI
+may create a federation execution with one. Since 0.7.2 the client can join it, when the federate encodes
+and decodes those times itself:
+
+1. Connect with `connect_raw` and a `RawFederateAmbassador`, which receives each callback as the Federate
+   Protocol message the RTI sent, a `proto::CallbackRequest`, with its logical times as bytes. A closure
+   that takes the message and returns a `CallbackResult` is one.
+2. Join with `join_raw(federate_name, federate_type, federation_name, additional_fom_modules)`. It accepts
+   any implementation and returns a `RawJoinResult`: `logical_time_implementation_name` names it, and
+   `time_kind` is `None` when it is not one of the two standard ones.
+3. Call the services that carry a time with `call_raw`, as a `proto::CallRequest` whose times are the
+   bytes your implementation encodes (12.13.3.3 f).
+
+From the documentation of `join_raw`, where a scripted RTI answers with an implementation named
+`DecimalTime`:
+
+```rust
+let federate = |_request: proto::CallbackRequest| -> CallbackResult { Ok(()) };
+rti.connect_raw(federate, CallbackModel::Evoked, None, None)?;
+let joined = rti.join_raw(Some("chef-1"), "Chef", "Lunch", None)?;
+assert_eq!(joined.logical_time_implementation_name, "DecimalTime");
+assert_eq!(joined.time_kind, None);
+```
+
+While the federate is joined to such a federation execution, `time_kind()` fails with
+`CouldNotCreateLogicalTimeFactory`, and the typed queries that return a time (Query GALT, Query Logical
+Time, Query LITS, Query Lookahead) fail with `RTIinternalError`. A typed time or lookahead is sent without
+bytes, so the RTI refuses it with `InvalidLogicalTime` or `InvalidLookahead`, or with an exception that
+takes precedence (1.6). The other typed services work as usual. `callback_time_implementation_name()`
+tells which implementation the times of a callback are in, also for callbacks still queued from an
+earlier membership. With a typed federate ambassador, `join_raw` refuses such a federation execution as
+the four typed Join methods do.
+
+These methods are extensions of the client, not services of the standard; the
+[Java client](/docs/clients/java/#logical-times) builds its time factories on them. They have been tried
+against a test RTI of the repository's tests only, not against an RTI of another origin.
 
 ## Data encoding
 
@@ -606,8 +647,9 @@ cargo doc -p microrti-client --no-deps --open
 * Services block. The Federate Protocol link runs its own small I/O runtime on one thread, so its
   methods must not be called from inside an asynchronous task. In an async program, call the RTI from a
   thread of its own.
-* Logical time is limited to the two representations of the standard, `HLAinteger64Time` and
-  `HLAfloat64Time`.
+* The typed API knows the two representations of logical time of the standard, `HLAinteger64Time` and
+  `HLAfloat64Time`. A federation execution of another implementation is reached through `join_raw`, with
+  the times as bytes ([other logical time implementations](#other-logical-time-implementations)).
 * The API follows the services of IEEE 1516.1-2025, but it is not the standard Java or C++ API.
 * MicroRTI, this client included, is not certified and has not been through a formal conformance test.
 * Until version 1.0, a minor release may break the API. The

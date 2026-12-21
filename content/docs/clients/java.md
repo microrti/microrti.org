@@ -22,7 +22,7 @@ License 2.0.
 | --- | --- |
 | `RTIambassador` | every service of clauses 4 to 10, each with exactly the exceptions of its signature |
 | `FederateAmbassador` | every callback, in the callback models `HLA_EVOKED` and `HLA_IMMEDIATE` |
-| Logical time | `HLAinteger64Time` and `HLAfloat64Time`, found by `LogicalTimeFactoryFactory` |
+| Logical time | `HLAinteger64Time` and `HLAfloat64Time`, found by `LogicalTimeFactoryFactory`, and [a federation's own implementation](#logical-times) through a factory of the federate |
 | Encoding | the encoding helpers of `hla.rti1516_2025.encoding`, from `RtiFactory.getEncoderFactory()` |
 | Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `org.microrti.EmbeddedRti` |
 | Dependencies | none at run time: the jar holds the standard API, the client and its native libraries |
@@ -195,6 +195,26 @@ ambassador, one for each connection. In both models:
 * An exception thrown by a callback does not stop the delivery. The client reports it to the RTI as
   `FederateInternalError` and logs it through the `System.Logger` named `org.microrti`.
 
+## Logical times
+
+`HLAinteger64Time` and `HLAfloat64Time` come with the client, with their intervals and factories, and
+`LogicalTimeFactoryFactory` finds them by name. A federation execution of one of these two always gets the
+client's factory, whatever else the class path registers under that name. The `microrti` server creates
+federation executions of these two only.
+
+The standard also lets a federation bring a logical time implementation of its own (4.1.5), and another
+RTI may create a federation execution with one. Since 0.1.1 the client joins it when the class path has a
+`LogicalTimeFactory` of that name, registered as a service in
+`META-INF/services/hla.rti1516_2025.time.LogicalTimeFactory` of the federate's jar. Join looks it up with
+the context class loader of the thread that joins, once per name and ambassador. The times the federate
+gives are sent as that factory encodes them, and the times of the callbacks are decoded with it. A value of
+`HLAinteger64Time` or `HLAfloat64Time` is not a time of such a federation execution: it is sent as no
+time, and the RTI refuses it. Without a factory of that name, Join resigns at once and throws
+`CouldNotCreateLogicalTimeFactory`, with the failure of the lookup, if there was one, as its cause.
+
+This rests on `join_raw` of the [Rust client](/docs/clients/rust/#other-logical-time-implementations). The
+tests play the RTI that uses such an implementation; no RTI of another origin has been tried.
+
 ## An RTI inside your process
 
 `org.microrti.EmbeddedRti` is an RTI inside the Java process. A federate written against the standard API
@@ -264,8 +284,9 @@ there is one. An ambassador that is no longer reachable is closed, except while 
 
 ## Limits
 
-* Logical time is limited to `HLAinteger64Time` and `HLAfloat64Time`; joining a federation execution
-  with another time implementation throws `CouldNotCreateLogicalTimeFactory`.
+* A federation execution whose logical time implementation is neither `HLAinteger64Time` nor
+  `HLAfloat64Time` needs a factory of that implementation on the class path
+  ([logical times](#logical-times)); without one, Join throws `CouldNotCreateLogicalTimeFactory`.
 * A thread waiting in Evoke Callback is not woken by `Thread.interrupt()`: give the wait a bound. Two
   threads that evoke the callbacks of one ambassador take turns.
 * A service waits for the answer of the RTI without a time limit of its own.

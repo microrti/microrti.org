@@ -93,6 +93,12 @@ Protocol server, with the 2010-format FOM (pRTI is a trademark of Pitch Technolo
 affiliated with Pitch). Session resume, TLS, WebSocket, authorisation and more than two federates have
 not been tried against another RTI. An RTI without the Federate Protocol cannot be reached at all.
 
+Another RTI may also run a federation execution with a logical time implementation of the federation's
+own, which MicroRTI does not create. The Rust client joins it with
+[`join_raw`](/docs/clients/rust/#other-logical-time-implementations), the federate encoding the times
+itself, and the Java client with a [time factory of the federate](/docs/clients/java/#logical-times) on
+its class path. Neither has been tried against an RTI of another origin: their tests play the RTI.
+
 ## What is the licence? Can I use MicroRTI commercially?
 
 MicroRTI is under the [Apache License 2.0](https://github.com/microrti/microrti/blob/main/LICENSE), which
@@ -141,8 +147,9 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 
 ## What does MicroRTI not do?
 
-It has no logical time types of your own: logical time comes in the two representations the standard
-defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). It has no user
+Its RTI has no logical time types of your own: logical time comes in the two representations the
+standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)); only the
+Rust and Java clients can join such a federation execution on another RTI. It has no user
 accounts or roles for federates, and no library for the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
 the full list, with links to the points where the standard is unclear.
 
