@@ -172,7 +172,7 @@ the same names in snake case; see [the Rust client](/docs/clients/rust/).
 
 Since version 0.5.0 a save file ends with a checksum, a CRC-32 of every byte before it. The RTI checks it
 before it decodes anything. The save format number went from 7 to 8 with it, and has not changed since:
-versions 0.5.0 to 0.7.0 all write and read format 8, so a save written by 0.5.0 can be restored by 0.7.0.
+versions 0.5.0 to 0.7.1 all write and read format 8, so a save written by 0.5.0 can be restored by 0.7.1.
 A save written by 0.4.0 or 0.4.1 (format 7) cannot be restored by 0.5.0 or any later version: keep the old
 server, or save again, if you need it.
 

@@ -129,7 +129,7 @@ bob received: Hello, bob
 
 ## Project status {anchor=false}
 
-The current release is **0.7.0**, of 2026-12-11; the Python client 0.5.0 is built on it. Each release has
+The current release is **0.7.1**, of 2026-12-21; the Python client 0.5.0 is built on 0.7.0. Each release has
 [release notes](https://github.com/microrti/microrti/releases), and the
 [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md) lists every change. Versions
 follow Semantic Versioning: while the major number is 0, a breaking change raises the minor number. The

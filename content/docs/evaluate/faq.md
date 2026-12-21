@@ -127,7 +127,7 @@ per federate in the directory `service_report_directory` of the RID. The Java in
 checks a large part of it with a third-party client. A few points depart from clause 11, and where it
 leaves room for choice, or contradicts itself, MicroRTI made choices:
 [deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up, and the
-[engine README at 0.7.0](https://github.com/microrti/microrti/blob/v0.7.0/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+[engine README at 0.7.1](https://github.com/microrti/microrti/blob/v0.7.1/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives the details. See
 [the Management Object Model](/docs/learn/concepts/#the-management-object-model).
 
