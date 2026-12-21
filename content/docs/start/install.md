@@ -114,7 +114,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.7.0
+git checkout v0.7.1
 cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 
@@ -159,30 +159,30 @@ microrti -l tcp://127.0.0.1:0 -l tls://127.0.0.1:0 -l ws://127.0.0.1:0 -l wss://
 ```
 
 ```text
-listening on tcp://127.0.0.1:60070
-listening on tls://127.0.0.1:60071
-listening on ws://127.0.0.1:60072
-listening on wss://127.0.0.1:60073
-listening on http://127.0.0.1:60069
+listening on tcp://127.0.0.1:52070
+listening on tls://127.0.0.1:52071
+listening on ws://127.0.0.1:52072
+listening on wss://127.0.0.1:52073
+listening on http://127.0.0.1:52069
 ```
 
 A federate can use any of the first four addresses as its RTI address; the last one is for
 `microrti-cli`. The log goes to the standard error stream; at start-up it looks like this:
 
 ```text
-2026-12-11T14:16:22.518172Z  INFO microrti: microrti starting version="0.7.0"
-2026-12-11T14:16:22.519451Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=~/.microrti/tokens/admin-127.0.0.1-60069.token
-2026-12-11T14:16:22.520512Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-11T14:16:22.520558Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-11T14:16:22.523401Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:60069
-2026-12-11T14:16:22.523452Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:60070
-2026-12-11T14:16:22.523458Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:60071
-2026-12-11T14:16:22.523471Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:60072
-2026-12-11T14:16:22.523474Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:60073
-2026-12-11T14:16:22.523617Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60073 transport=wss
-2026-12-11T14:16:22.523618Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60071 transport=tls
-2026-12-11T14:16:22.523626Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60070 transport=tcp
-2026-12-11T14:16:22.523655Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:60072 transport=ws
+2026-12-21T17:54:26.510168Z  INFO microrti: microrti starting version="0.7.1"
+2026-12-21T17:54:26.510724Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=~/.microrti/tokens/admin-127.0.0.1-52069.token
+2026-12-21T17:54:26.511060Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-21T17:54:26.511083Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-21T17:54:26.512489Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:52069
+2026-12-21T17:54:26.512509Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:52070
+2026-12-21T17:54:26.512511Z  INFO microrti::server: RTI listening endpoint=tls://127.0.0.1:52071
+2026-12-21T17:54:26.512512Z  INFO microrti::server: RTI listening endpoint=ws://127.0.0.1:52072
+2026-12-21T17:54:26.512514Z  INFO microrti::server: RTI listening endpoint=wss://127.0.0.1:52073
+2026-12-21T17:54:26.512671Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52072 transport=ws
+2026-12-21T17:54:26.512682Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52070 transport=tcp
+2026-12-21T17:54:26.512667Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52071 transport=tls
+2026-12-21T17:54:26.512692Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52073 transport=wss
 ```
 
 At the default level, `info`, the log records listeners, sessions opened and closed, federation
@@ -225,7 +225,7 @@ overlapping address, such as `0.0.0.0:15164` when `127.0.0.1:15164` is taken.
 `http://127.0.0.1:15170`. With the RTI started above, `health` asks whether the API answers:
 
 ```sh
-microrti-cli --rti http://127.0.0.1:60069 health
+microrti-cli --rti http://127.0.0.1:52069 health
 ```
 
 ```text
@@ -236,7 +236,7 @@ The exit status is 0 when the API answers and 5 when it does not, with the reaso
 so it fits in scripts:
 
 ```sh
-microrti-cli --rti http://127.0.0.1:60069 health && echo the RTI is up
+microrti-cli --rti http://127.0.0.1:52069 health && echo the RTI is up
 ```
 
 ```text
@@ -244,7 +244,7 @@ ok
 the RTI is up
 ```
 
-`microrti-cli --rti http://127.0.0.1:60069 federations list` goes one step further and lists the
+`microrti-cli --rti http://127.0.0.1:52069 federations list` goes one step further and lists the
 federation executions. On a fresh RTI it prints `no federation executions` on the standard error, so a
 script that reads the standard output gets nothing, and the exit status is 0. `server info` shows the
 version, the listeners and the counts of sessions and federates. `page` opens the
@@ -255,14 +255,14 @@ To check a Federate Protocol listener itself, whether or not the API is on, `pin
 session, connects, disconnects, and tells you how long it took:
 
 ```sh
-microrti-cli ping --fedpro tcp://127.0.0.1:60070
+microrti-cli ping --fedpro tcp://127.0.0.1:52070
 ```
 
 ```text
-tcp://127.0.0.1:60070: connected in 2.834 ms, disconnected in 0.509 ms, 3.342 ms in all
+tcp://127.0.0.1:52070: connected in 1.728 ms, disconnected in 0.384 ms, 2.112 ms in all
 ```
 
-The same works on the other transports, `wss://127.0.0.1:60073` for example. Without `microrti-cli`,
+The same works on the other transports, `wss://127.0.0.1:52073` for example. Without `microrti-cli`,
 the `listening on` lines tell you that the listeners are open.
 
 > [!NOTE]

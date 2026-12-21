@@ -449,7 +449,7 @@ microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, 
 Each option overrides one setting of the file. There is no option for `service_report_directory`,
 `name` or the keys of `[admin]` other than `listen` and the token files. There is none for the password
 itself either: on the command line you only say where to read it, which keeps it out of the process
-list. This is the full help of `microrti` 0.7.0:
+list. This is the full help of `microrti` 0.7.1:
 
 ```sh
 microrti --help
@@ -565,6 +565,13 @@ Examples:
   microrti --admin-listen 127.0.0.1:15170    the HTTP administration API on the loopback interface
   microrti --admin-listen https://0.0.0.0:15170 --tls-self-signed --admin-token-file admin.token
   microrti check-config microrti.toml        validate a RID and print the effective settings
+
+Environment:
+  MICRORTI_CONFIG             the RID file, when --config gives none
+  MICRORTI_TOKEN_DIRECTORY    the directory of the admin token that the RTI generates (see --admin-listen),
+                              where microrti-cli looks for it too, instead of .microrti/tokens in the home
+                              directory (microrti\tokens in the local application data on Windows)
+  RUST_LOG                    a log filter per module, in place of --log-level
 
 A federate reaches the RTI with the RTI address tcp://HOST:15164 (or tls://, ws://, wss://).
 ```
