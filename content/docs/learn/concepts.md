@@ -113,7 +113,7 @@ In MicroRTI the RTI is
 [`microrti-engine`](https://github.com/microrti/microrti/tree/main/crates/microrti-engine), a
 deterministic state machine without any input or output of its own. It runs in one of two hosts. The
 `microrti` server puts it behind Federate Protocol listeners on TCP, TLS, WebSocket and secure
-WebSocket. `EmbeddedRti`, in the Rust and Python clients, makes it an RTI inside your process
+WebSocket. `EmbeddedRti`, in the Rust, Python and Java clients, makes it an RTI inside your process
 ([an RTI inside your process](/docs/clients/embedded/)). The
 [architecture page](/docs/reference/architecture/) shows how the pieces fit.
 
@@ -452,13 +452,13 @@ federate, in any language that has a client library, and the RTI and the client 
 different sources. [The HLA Federate Protocol](/docs/learn/federate-protocol/) explains its layers, sessions
 and security; [Why HLA 4](/docs/learn/why-hla-4/) says what else the 2025 edition changes.
 
-Between processes, MicroRTI's server and its Rust and Python clients speak only this protocol. The
+Between processes, MicroRTI's server and its Rust, Python and Java clients speak only this protocol. The
 protocol layer is
 [`microrti-fedpro`](https://github.com/microrti/microrti/tree/main/crates/microrti-fedpro). The `microrti`
 server uses the standard's default ports unless told otherwise (12.13.5): 15164 for TCP and, when it
-has a TLS certificate, 15165 for TLS. The Java and C++ clients, both from the open-source Pitch FedProClient
-library, run against the `microrti` server, and a C++ federate built on it has shared the chat room with
-the Rust `chat` federate ([C++ client](/docs/clients/cpp/)).
+has a TLS certificate, 15165 for TLS. The C++ client, the open-source Pitch FedProClient library, runs
+against the `microrti` server too, and a C++ federate built on it has shared the chat room with Rust,
+Python and Java federates ([several languages in one federation](/docs/clients/#several-languages-in-one-federation)).
 
 ## Next steps
 

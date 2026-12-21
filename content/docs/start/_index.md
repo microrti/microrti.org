@@ -21,7 +21,8 @@ No previous HLA experience is assumed. A separate section explains
 | Write a federate in Rust | [Your first federate in Rust](/docs/start/first-federate-rust/) |
 | Write a federate in Python | [Your first federate in Python](/docs/start/first-federate-python/) |
 | Bring federates written for HLA Evolved (IEEE 1516-2010) | [Coming from HLA Evolved](/docs/start/from-hla-evolved/) |
-| Write a federate in Java or C++ with the standard HLA 4 APIs | [Federate clients](/docs/clients/) |
+| Write a federate in Java with the standard HLA 4 API | [Java client](/docs/clients/java/#a-first-federation) |
+| Write a federate in C++ with the standard HLA 4 API | [C++ client](/docs/clients/cpp/) |
 
 ## What you need
 
@@ -30,5 +31,6 @@ No previous HLA experience is assumed. A separate section explains
 * For a federate in Rust: Rust 1.88 or later.
 * For a federate in Python: CPython 3.11 or later. A source build of the package also needs Rust 1.88 or
   later.
+* For a federate in Java: Java 11 or later.
 * For the five-minute tour: the RTI, and Rust 1.88 or later to install the example federates. Its
   variant [without Rust](/docs/start/tour/#without-rust) needs CPython 3.11 or later instead.

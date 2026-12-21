@@ -243,16 +243,16 @@ machine of their own between the federate and the RTI. Use it for tests and clos
 A federate needs three things for the RTI above: a `tls://` or `wss://` RTI address, the trust anchors
 (`ca.pem`), and the password.
 
-| | `chat`, `restaurant`, `microrti-cli ping --fedpro` | Rust and Python clients |
+| | `chat`, `restaurant`, `microrti-cli ping --fedpro` | Rust, Python and Java clients |
 | --- | --- | --- |
 | RTI address | `--rti tls://rti.example.org:15165` (`--fedpro` for `ping`) | the RTI address of the configuration |
 | Trust anchors | `--tls-trust-anchors ca.pem` | `TLS_TRUST_ANCHORS=ca.pem` in the additional settings |
 | Name to check, when it is not the host of the address | `--setting TLS_SERVER_NAME=rti.example.org` | `TLS_SERVER_NAME=rti.example.org` in the additional settings |
 | Password | `--password 'correct horse'` or the environment variable `MICRORTI_PASSWORD` | `Credentials` of type `HLAplainTextPassword` given to Connect |
 
-Without trust anchors the Rust and Python clients still encrypt, but they accept any certificate. For the
-Java and C++ clients, both Pitch FedProClient, see [Java client](/docs/clients/java/) and
-[C++ client](/docs/clients/cpp/).
+Without trust anchors the Rust, Python and Java clients still encrypt, but they accept any certificate.
+The [Java client](/docs/clients/java/#settings-tls-and-passwords) page shows the same settings in Java. For
+the C++ client, Pitch FedProClient, see [C++ client](/docs/clients/cpp/).
 
 ### chat and microrti-cli ping
 
@@ -707,9 +707,9 @@ machine included. With authorisation off, the default, such a page could create 
 executions, read and send data, and have the RTI read FOM modules by URL. So the `ws` and `wss` listeners
 look at the `Origin` header that a browser puts in the WebSocket handshake, and refuse the handshake with
 `403 Forbidden` when the origin is not in `websocket_allowed_origins`. A handshake without `Origin` is
-accepted. The Rust and Python clients of MicroRTI send none. Neither does the Java FedProClient, which
-passes the interoperability scenarios over `ws` and `wss` with the list empty (its C++ half has no
-WebSocket transport). A client that does send one needs its origin listed like a browser page.
+accepted. The Rust, Python and Java clients of MicroRTI send none. Neither does Pitch FedProClient in
+Java, which passes the interoperability scenarios over `ws` and `wss` with the list empty (its C++ half
+has no WebSocket transport). A client that does send one needs its origin listed like a browser page.
 
 The list is empty by default, so no web page can connect. A federate that runs in a browser page needs
 its origin listed, `scheme://host[:port]` as the browser sends it:

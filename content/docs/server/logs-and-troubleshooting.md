@@ -236,9 +236,10 @@ for its address in the server's log. The usual causes:
 * **A web page is refused by a WebSocket listener.** Its origin is not in `websocket_allowed_origins`
   ([browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)).
 
-Pitch FedProClient, the Java and C++ client, takes the address in its own form, `host:port`, without the
-`tcp://` scheme. The tables of the [Java client](/docs/clients/java/#when-it-does-not-connect) and of the
-[C++ client](/docs/clients/cpp/#when-it-does-not-connect) give the exact messages of each cause.
+The tables of the [Java client](/docs/clients/java/#when-it-does-not-connect) and of the
+[C++ client](/docs/clients/cpp/#when-it-does-not-connect) give the exact messages of each cause. Pitch
+FedProClient, the C++ client, takes the address in its own form, `host:port`, without the `tcp://`
+scheme.
 
 ## A tool is refused with Unauthorized by an RTI that has no password
 
@@ -256,9 +257,10 @@ Unset the variable (`unset MICRORTI_PASSWORD`) or drop `--password`.
 ## A FOM module is refused with CouldNotOpenFOM
 
 The federate did not send the module: it gave a name, and the RTI could not, or would not, read what the
-name designates. The MicroRTI clients send the content with `FomModule::file` in Rust and with a path in
-Python: they read the file on the federate's machine. Only `FomModule::url` in Rust and `FomModule.url` in
-Python send a designator for the RTI to read, and the RTI refuses it in three cases:
+name designates. The MicroRTI clients send the content with `FomModule::file` in Rust, with a path in
+Python, and with a path, a `file:` URI or a `jar:` URL in Java: they read the file on the federate's
+machine. Only `FomModule::url` in Rust, `FomModule.url` in Python and an `http:` or `https:` URL in Java
+send a designator for the RTI to read, and the RTI refuses it in three cases:
 
 * The designator is not a URL. Since version 0.5.0, a file name or a path without a scheme, such as
   `Chat.xml`, is refused by the server whatever its settings, and by an RTI inside your process too. A
@@ -271,8 +273,7 @@ Python send a designator for the RTI to read, and the RTI refuses it in three ca
 
 Pitch FedProClient, in Java and in C++, reads the file when it finds it where the federate runs and sends
 its content. When it does not find it (nor, in Java, on the class path), it passes the name on to the RTI.
-The Java federate of the [Java client](/docs/clients/java/) page, started in a directory without
-`Chat.xml`, stopped with:
+A Java federate built on it, started in a directory without `Chat.xml`, stopped with:
 
 ```text
 Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module
@@ -280,9 +281,10 @@ Exception in thread "main" hla.rti1516_2025.exceptions.CouldNotOpenFOM: could no
 
 Run the federate where the file is, or give it the full path of the file. If the modules have to live on
 the RTI's machine, give the federate a URL instead of a name. With the RTI started with
-`--fom-url-directory foms` and `Chat.xml` in `foms`, the Java and the C++ federates of this site created
-their federation execution with the designator `file:Chat.xml`. See
-[FOM modules named by URL](/docs/server/fom-urls/).
+`--fom-url-directory foms` and `Chat.xml` in `foms`, federates built on Pitch FedProClient, in Java and in
+C++, created their federation execution with the designator `file:Chat.xml`. The MicroRTI Java client
+reads a `file:` URI itself, on the federate's machine: to have the RTI read a module, give it an `http:`
+or `https:` URL. See [FOM modules named by URL](/docs/server/fom-urls/).
 
 ## Report a problem
 

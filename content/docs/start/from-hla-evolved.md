@@ -40,9 +40,9 @@ here `127.0.0.1:15164`.
 
 ### Build and run the Java sample
 
-This needs JDK 11 or later; JDK 11 was used. The Java library of the Evolved variant is built like the
-HLA 4 one of [Java client](/docs/clients/java/#from-source), from the Evolved sources. The last command
-compiles the sample:
+This needs JDK 11 or later; JDK 11 was used. The Java library of the Evolved variant is built with plain
+`javac` from its sources, which needs only JDK 11 (the project's own Gradle build needs JDK 17). The last
+command compiles the sample:
 
 ```sh
 git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
@@ -176,9 +176,10 @@ and discovery, attribute updates, interactions, resign and destroy. Nothing else
 been tried through these libraries: no time management, ownership, data distribution management, save
 and restore or Management Object Model. Only TCP, macOS and the two samples were tried.
 
-The other way is to port the federate to an HLA 4 client: FedProClient for the standard HLA 4
-[Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) APIs, tested much further against MicroRTI, or
-the [Rust](/docs/clients/rust/) and [Python](/docs/clients/python/) clients of MicroRTI.
+The other way is to port the federate to an HLA 4 client: the [Java client](/docs/clients/java/) of
+MicroRTI for the standard HLA 4 Java API, FedProClient for the standard [C++](/docs/clients/cpp/) API,
+both tested much further against MicroRTI, or the [Rust](/docs/clients/rust/) and
+[Python](/docs/clients/python/) clients of MicroRTI.
 [Port the code to HLA 4](#port-the-code-to-hla-4) lists what changes in Java and C++. Federates of
 IEEE 1516-2000 or HLA 1.3 must be ported.
 
@@ -302,8 +303,9 @@ not exhaustive: arguments are compared only for the methods the chat samples use
 time classes were not compared.
 
 As a check, the two Evolved chat samples were ported this way. They compiled against the HLA 4
-libraries of FedProClient v2.1.1 (`fedpro-client-hla4.jar`, built as in
-[Java client](/docs/clients/java/#from-source), and `fedpro_librti1516_4`). They then chatted with the
+libraries of FedProClient v2.1.1 (`fedpro-client-hla4.jar`, built like the Evolved library above from
+`client/src`, `client/gensrc` and `client/resources` in place of the `client_evolved` directories, and
+`fedpro_librti1516_4`). They then chatted with the
 Rust `chat` on `microrti` 0.7.0, still with their 2010 FOM module. The Java sample needed changes to
 its imports, its Connect call, the two FOM module arguments and three callbacks:
 

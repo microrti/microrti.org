@@ -14,8 +14,8 @@ where it departs from the standard, how it is checked in place of a certificatio
 ## Current version
 
 MicroRTI 0.7.1 was released on 21 December 2026. The Python client that goes with it is version 0.6.0,
-built on the 0.7.1 crates: the Python package has version numbers of its own, and its release notes name
-the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
+and the Java client version 0.1.0, both built on the 0.7.1 crates: each client has version numbers of its
+own, and its release notes name the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 
 The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and
@@ -50,7 +50,8 @@ Release 0.7.1 on GitHub has binaries of `microrti` and `microrti-cli`, in separa
 Shell and PowerShell installers, SHA-256 sums and the source archive come with them. The crates are on
 [crates.io](https://crates.io/crates/microrti). The [Python package](https://pypi.org/project/microrti/)
 has wheels for CPython 3.11 or later on the same eight system and processor pairs, and a source
-distribution. [Install and run the RTI](/docs/start/install/) gives the commands.
+distribution. The [Java client](/docs/clients/java/#installation) is one jar on Maven Central with a native
+library for each of these pairs. [Install and run the RTI](/docs/start/install/) gives the commands.
 
 Continuous integration runs the full tests of the Rust workspace on Ubuntu 24.04, and checks that the
 workspace still compiles with Rust 1.88. On macOS (Intel and ARM), Windows (x86-64 and ARM64) and ARM64
@@ -72,8 +73,8 @@ established and what is not. A few points depart from the standard or settle wha
 
 Around the RTI, the server has an HTTP [administration API](/docs/reference/admin-api/), the operator tool
 `microrti-cli` and an [administration page](/docs/server/admin-page/) for browsers. The project has
-clients in Rust and Python; for Java and C++, federates use Pitch FedProClient, an open-source
-third-party client ([clients](/docs/clients/)).
+clients in Rust, Python and Java, the Java one on the standard HLA 4 Java API; for C++, federates use
+Pitch FedProClient, an open-source third-party client ([clients](/docs/clients/)).
 
 ## What is not implemented
 
@@ -123,7 +124,7 @@ MicroRTI is not certified. No formal conformance test has been run, and the "HLA
 test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
 * More than 2 200 tests in the Rust workspace. They drive the engine through its public API and the server
-  over its four transports. The Python package has tests of its own.
+  over its four transports. The Python and Java clients have tests of their own.
 * Campaigns of generated hostile input: broken Federate Protocol streams, service requests built from the
   protobuf schema, damaged FOM modules, encoded values and save files. None of them may make MicroRTI panic
   or wait without end.
@@ -140,8 +141,8 @@ The third-party scenarios use two federates at most, and leave some services out
 
 ## Your federates are not tied to MicroRTI
 
-Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own Rust
-and Python ones included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
+Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own Rust,
+Python and Java ones included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
 join another RTI that serves that protocol, with its FOM modules. This has been tried with one other RTI
 so far, Pitch pRTI Free, on a 24-step scenario
 ([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).
