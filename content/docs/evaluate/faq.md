@@ -17,14 +17,17 @@ written in Rust, and its federate clients. If yours is not here,
 No. No formal conformance test has been run, and the "HLA Conforming" label needs test results certified
 by a recognised authority (IEEE 1516.1-2025, 13.2). [Status and limits](/docs/evaluate/status-and-limits/#certification-and-testing)
 lists what exists instead: the tests, the campaigns of hostile input and the interoperability runs
-with a third-party client.
+with a third-party client. What MicroRTI and its Java client claim, the limits they declare and the
+choices they made where the standard is silent are written down, each choice with a test:
+[conformance claims and choices](/docs/evaluate/conformance/).
 
 ## Which version of HLA does it implement?
 
 HLA 4 only: IEEE 1516-2025, IEEE 1516.1-2025 and IEEE 1516.2-2025. Every service of clauses 4 to 10 of
 1516.1 has an implementation, and so does the Management Object Model of clause 11, with a few
-[documented deviations](/docs/evaluate/status-and-limits/#deviations-and-choices). The
-[state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists what is
+[documented deviations](/docs/evaluate/status-and-limits/#deviations-and-choices).
+[Conformance claims and choices](/docs/evaluate/conformance/) lists every deviation, and every choice made
+where the standard is silent. The [state of the implementation](/docs/reference/overview/#state-of-the-implementation) lists what is
 established and what is not.
 [Why HLA 4](/docs/learn/why-hla-4/) explains what this edition changes and why MicroRTI implements no
 earlier one.
@@ -134,7 +137,8 @@ report, adjust and service interactions, and service reporting, sent to subscrib
 per federate in the directory `service_report_directory` of the RID. The Java interoperability harness
 checks a large part of it with a third-party client. A few points depart from clause 11, and where it
 leaves room for choice, or contradicts itself, MicroRTI made choices:
-[deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up, and the
+[deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up,
+[conformance claims and choices](/docs/evaluate/conformance/) lists them with a test each, and the
 [engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives the details. See
 [the Management Object Model](/docs/learn/concepts/#the-management-object-model).

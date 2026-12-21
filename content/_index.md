@@ -33,7 +33,9 @@ They connect over TCP, TLS or WebSocket using the [standard HLA 4 Federate Proto
 - **The services of HLA 4.** Every service of the HLA 4 interface specification, and the **Management
   Object Model**, through which federates watch and steer the federation, with a few
   [documented deviations](/docs/evaluate/status-and-limits/#deviations-and-choices). The
-  [compliance matrix](/docs/reference/compliance/) lists each service with its tests.
+  [compliance matrix](/docs/reference/compliance/) lists each service with its tests, and
+  [conformance claims and choices](/docs/evaluate/conformance/) each choice made where the standard is
+  silent.
 - **The data model and resilience too.** **FOM modules**, the XML files that declare what federates
   exchange, and their merging; federation save and restore; and **session resume**, by which a federate
   whose connection breaks carries on where it was.

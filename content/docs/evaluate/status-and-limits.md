@@ -69,7 +69,8 @@ The [compliance matrix](/docs/reference/compliance/) lists every service with it
 that name it. It is a text search over the source tree, not a certificate. The
 [state of the implementation](/docs/reference/overview/#state-of-the-implementation) says what is
 established and what is not. A few points depart from the standard or settle what it leaves open:
-[deviations and choices](#deviations-and-choices) lists them.
+[deviations and choices](#deviations-and-choices) gives the main ones, and
+[conformance claims and choices](/docs/evaluate/conformance/) all of them, with a test for each.
 
 Around the RTI, the server has an HTTP [administration API](/docs/reference/admin-api/), the operator tool
 `microrti-cli` and an [administration page](/docs/server/admin-page/) for browsers. The project has
@@ -100,25 +101,35 @@ remaining points.
 
 ## Deviations and choices
 
-These are the points where MicroRTI 0.7.2 departs from the standard or from its APIs, and the main
-readings it chose where the standard is silent or contradicts itself:
+MicroRTI 0.7.2 departs from the text of the standard in three places, each on purpose:
+
+* `HLAfederateHost` (clause 11, Table 19) is the IP address of the peer, not a host name: every federate
+  can read it, and the name of a computer is not the RTI's to show. A program that embeds the server can
+  choose names; an RTI inside your process gives the host name of its computer.
+* The credentials of a FOM module named by URL (`https://user:password@host/fom.xml`) show as `***`
+  wherever the RTI shows the designator (4.1.4.2): MOM, exceptions, log and administration API.
+* Connect over `tls://` and `wss://` (4.2). On the federate side, when no trust anchors are in effect, a
+  line of the additional settings that may be the trust anchors written wrong makes Connect fail with
+  `ConnectionFailed`. Ignoring it could silently drop the check of the RTI certificate.
+
+Where the standard is silent or contradicts itself, MicroRTI made choices. These are the ones a programme
+meets first:
 
 * Management Object Model (clause 11). Service reporting gives a null callback model, in the first
   record of a log and in the report of Connect: the Federate Protocol does not send it to the RTI
-  (12.13.3.2). `HLAfederateHost` is the IP address of the peer, not a host name.
-  `HLAreportServiceFile` follows the MIM document (Conditional) rather than Table 8 (Static).
+  (12.13.3.2). `HLAreportServiceFile` follows the MIM document (Conditional) rather than Table 8 (Static).
 * MOM parameter `HLAuniversal`. Tables 9 and 20 of clause 11 have it, the MIM document does not. Annex G
   and 11.6 disagree on which of the two prevails. MicroRTI follows the MIM document.
 * Read services of the switches (clause 10). All 14 answer during a save, as their subclauses say,
   whereas the Java and C++ APIs of the standard declare `SaveInProgress` for them.
-* Connect over `tls://` and `wss://` (4.2). On the federate side, a `TLS_*` setting that cannot be used
-  makes Connect fail with `ConnectionFailed` when no trust anchors are set in code. Ignoring it could
-  silently drop the check of the RTI certificate.
 * Authorisation. A password per federation execution is an extension of the predefined authorizer
   `HLAauthorizer` (12.6), which has one password.
 * Logical time. The RTI has only the two standard time types (see above).
 
-The [engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+[Conformance claims and choices](/docs/evaluate/conformance/) presents the two pages that list them all,
+each with its clause, its reason and a test: 102 choices for the RTI and the Rust crates, and those of the
+Java client. The
+[engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.
 
 ## Certification and testing
@@ -133,6 +144,8 @@ test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This 
   or wait without end.
 * An audit of each clause against the standard, with tests that were checked by breaking the engine on
   purpose.
+* Written claims, limits and choices, each choice with its clause and a test that fails if the behaviour
+  changes ([conformance claims and choices](/docs/evaluate/conformance/)).
 * Scripted scenarios that a third-party client, Pitch FedProClient, passes in Java on all four transports
   and in C++ over TCP. A GitHub workflow runs them against a server built from the main branch; its
   [runs](https://github.com/microrti/microrti/actions/workflows/interop.yml) are public.
