@@ -133,11 +133,11 @@ run is in [Federate clients](/docs/clients/#several-languages-in-one-federation)
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.java
 curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.xml
-java -cp microrti-0.1.1.jar Chat.java --name java --rti ws://127.0.0.1:52237 --fom Chat.xml
+java -cp microrti-0.1.1.jar Chat.java --name java --rti ws://127.0.0.1:53005 --fom Chat.xml
 ```
 
 ```text
-* java joined Chat at ws://127.0.0.1:52237; type a line to say it, end the input to leave
+* java joined Chat at ws://127.0.0.1:53005; type a line to say it, end the input to leave
 * rust joined
 * python joined
 <cpp> hello from C++

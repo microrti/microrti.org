@@ -546,7 +546,7 @@ microrti-cli ping
 ```
 
 ```text
-http://127.0.0.1:15170: healthz 0.875 ms, server 0.603 ms (microrti 0.7.1)
+http://127.0.0.1:15170: healthz 0.467 ms, server 0.293 ms (microrti 0.7.2)
 ```
 
 ```sh
@@ -554,9 +554,9 @@ microrti-cli ping --count 3 --json
 ```
 
 ```text
-{"rti":"http://127.0.0.1:15170","healthz_ms":0.578,"server_ms":0.23,"name":"microrti","version":"0.7.1"}
-{"rti":"http://127.0.0.1:15170","healthz_ms":0.163,"server_ms":0.194,"name":"microrti","version":"0.7.1"}
-{"rti":"http://127.0.0.1:15170","healthz_ms":0.217,"server_ms":0.226,"name":"microrti","version":"0.7.1"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":0.333,"server_ms":0.151,"name":"microrti","version":"0.7.2"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":0.123,"server_ms":0.13,"name":"microrti","version":"0.7.2"}
+{"rti":"http://127.0.0.1:15170","healthz_ms":0.109,"server_ms":0.117,"name":"microrti","version":"0.7.2"}
 ```
 
 `ping --fedpro ADDRESS` checks a Federate Protocol listener instead, and works without the API: it opens
@@ -640,13 +640,13 @@ microrti-cli server info
 
 ```text
 name: microrti
-version: 0.7.1
-started_at: 2026-12-21T17:55:03.966Z
-uptime_seconds: 4.291354625
+version: 0.7.2
+started_at: 2026-12-22T01:06:55.261Z
+uptime_seconds: 3.068983834
 listeners:
   TRANSPORT  ENDPOINT
-  tcp        tcp://127.0.0.1:52090
-  admin      http://127.0.0.1:52089
+  tcp        tcp://127.0.0.1:52906
+  admin      http://127.0.0.1:52905
 authorization:
   enabled: false
   authorizer: HLAauthorizer
@@ -659,7 +659,7 @@ totals:
   sessions_opened: 2
   sessions_lost: 0
   calls: 30
-  callbacks: 5
+  callbacks: 4
 log_level: info
 license: Apache-2.0
 ```

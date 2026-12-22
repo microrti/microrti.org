@@ -45,16 +45,17 @@ with what result.
 
 The RTI only sees Federate Protocol sessions and cannot tell which language a federate is written in,
 so federates written in different languages can share one federation execution. In this run, four
-federates sat in the same chat room on one `microrti` 0.7.1: the `chat` example of the repository
+federates sat in the same chat room on one `microrti` 0.7.2: the `chat` example of the repository
 (Rust, named `rust`, over WebSocket), `examples/chat.py` of the Python client (`python`, over TCP),
 `examples/chat/Chat.java` of the Java client (`java`, over WebSocket) and the federate of the
-[C++ client](/docs/clients/cpp/) page (`cpp`, over TCP). The C++ federate says hello when it joins; the
-three others typed one line each, in the order Python, Java, Rust, then left in the same order.
+[C++ client](/docs/clients/cpp/) page (`cpp`, over TCP). The Python federate ran on version 0.6.1 of
+its package and the Java one on the 0.1.1 jar of Maven Central. The C++ federate says hello when it
+joins; the three others typed one line each, in the order Python, Java, Rust, then left in the same order.
 
 What the Rust federate printed:
 
 ```text
-* rust joined Chat at ws://127.0.0.1:52237; type a line to say it, end the input (Ctrl-D) to leave
+* rust joined Chat at ws://127.0.0.1:53005; type a line to say it, end the input (Ctrl-D) to leave
 * python joined
 * java joined
 <cpp> hello from C++
@@ -68,7 +69,7 @@ What the Rust federate printed:
 The Python federate:
 
 ```text
-* python joined Chat at tcp://127.0.0.1:52236; type a line to say it, end the input (Ctrl-D) to leave
+* python joined Chat at tcp://127.0.0.1:53004; type a line to say it, end the input (Ctrl-D) to leave
 * rust joined
 * java joined
 <cpp> hello from C++
@@ -80,7 +81,7 @@ The Python federate:
 The Java federate:
 
 ```text
-* java joined Chat at ws://127.0.0.1:52237; type a line to say it, end the input to leave
+* java joined Chat at ws://127.0.0.1:53005; type a line to say it, end the input to leave
 * rust joined
 * python joined
 <cpp> hello from C++

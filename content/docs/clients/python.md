@@ -142,7 +142,7 @@ Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who 
 a server whose certificate does not chain to those anchors is refused:
 
 ```text
-ConnectionFailed: cannot reach the RTI: tls://localhost:59200: transport error: TLS handshake with tls://localhost:59200 failed: invalid peer certificate: UnknownIssuer
+ConnectionFailed: cannot reach the RTI: tls://localhost:52951: transport error: TLS handshake with tls://localhost:52951 failed: invalid peer certificate: UnknownIssuer
 ```
 
 The whole text of the settings also travels to the RTI in the Connect request. Connect returns a
@@ -447,7 +447,7 @@ standard. Some you will meet early:
 
 | Exception | Example detail |
 | --- | --- |
-| `ConnectionFailed` | `cannot reach the RTI: tcp://127.0.0.1:50097: transport error: cannot connect to tcp://127.0.0.1:50097: Connection refused (os error 61)` |
+| `ConnectionFailed` | `cannot reach the RTI: tcp://127.0.0.1:52956: transport error: cannot connect to tcp://127.0.0.1:52956: Connection refused (os error 61)` |
 | `FederationExecutionAlreadyExists` | `a federation execution named 'Greetings' exists already` |
 | `FederationExecutionDoesNotExist` | `there is no federation execution named 'NoSuchFederation'` |
 | `FederateNameAlreadyInUse` | `the federate name 'alice' is in use by federate 1` |
@@ -548,14 +548,14 @@ server (`microrti --listen tcp://127.0.0.1:0`, then use the address it prints) a
 or `evoked`). Ctrl-D leaves.
 
 ```sh
-python examples/chat.py --name alice --rti tcp://127.0.0.1:59218
-python examples/chat.py --name bob --rti tcp://127.0.0.1:59218     # in another terminal
+python examples/chat.py --name alice --rti tcp://127.0.0.1:52976
+python examples/chat.py --name bob --rti tcp://127.0.0.1:52976     # in another terminal
 ```
 
 Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 
 ```text
-* alice joined Chat at tcp://127.0.0.1:59218; type a line to say it, end the input (Ctrl-D) to leave
+* alice joined Chat at tcp://127.0.0.1:52976; type a line to say it, end the input (Ctrl-D) to leave
 * bob joined
 <bob> hello alice, bob here
 * bob left
@@ -565,7 +565,7 @@ Alice typed `hi bob`, bob answered, then bob pressed Ctrl-D. Alice's terminal:
 Bob's terminal:
 
 ```text
-* bob joined Chat at tcp://127.0.0.1:59218; type a line to say it, end the input (Ctrl-D) to leave
+* bob joined Chat at tcp://127.0.0.1:52976; type a line to say it, end the input (Ctrl-D) to leave
 * alice joined
 <alice> hi bob
 * left Chat
@@ -573,9 +573,9 @@ Bob's terminal:
 
 `chat.py` uses the FOM and the conventions of the Rust `chat` example of the MicroRTI repository, so the
 two share a room. With the Rust program as bob (in a clone of the MicroRTI repository,
-`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:59218`), both
-transcripts were the same as above. They were the same again with two Python participants started with
-`--callback-model evoked`.
+`cargo run -p microrti-examples --bin chat -- --name bob --rti tcp://127.0.0.1:52976`), both
+transcripts were the same as above, apart from the port of the server. They were the same again with two
+Python participants started with `--callback-model evoked`.
 
 ## Relation to the Rust client
 
@@ -585,12 +585,12 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-The network demonstrations on this page used version 0.5.0 of the package with a `microrti` server of
-version 0.7.0 over the standard Federate Protocol. They include the chat in which a Python and a Rust
-federate shared a room, the scripts of
+The network demonstrations on this page ran with version 0.6.1 of the package, installed from PyPI,
+against the `microrti` server 0.7.2 of the GitHub release, over the standard Federate Protocol. They
+include the connection settings and the errors above, the lost connection, the time limit on services,
+the chat in which a Python and a Rust federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
-TLS connection with a password of [TLS and authorisation](/docs/server/security/). The tutorial scripts ran
-again, on all four transports, with version 0.6.0 of the package and a `microrti` server 0.7.1.
+TLS connection with a password of [TLS and authorisation](/docs/server/security/#python).
 
 ## What has been tested
 

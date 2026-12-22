@@ -66,16 +66,16 @@ For a level per module, use the environment variable `RUST_LOG`
 ## Start and stop
 
 These are the first lines of an RTI started with
-`microrti --listen tcp://127.0.0.1:15164 --admin-listen 127.0.0.1:15170`:
+`microrti --listen tcp://127.0.0.1:0 --admin-listen 127.0.0.1:15170`:
 
 ```text
-2026-12-21T17:55:55.120329Z  INFO microrti: microrti starting version="0.7.1"
-2026-12-21T17:55:55.120686Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=/tmp/rti/tokens/admin-127.0.0.1-15170.token
-2026-12-21T17:55:55.121007Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-21T17:55:55.121016Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-21T17:55:55.121504Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:15170
-2026-12-21T17:55:55.121526Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:15164
-2026-12-21T17:55:55.121601Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:15164 transport=tcp
+2026-12-22T01:07:34.176523Z  INFO microrti: microrti starting version="0.7.2"
+2026-12-22T01:07:34.176890Z  INFO microrti::admin: no token is configured for the administration API: one was generated, in a file that only this user can read file=/tmp/rti/tokens/admin-127.0.0.1-15170.token
+2026-12-22T01:07:34.177140Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-22T01:07:34.177149Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-22T01:07:34.177637Z  INFO microrti::admin: administration API listening endpoint=http://127.0.0.1:15170
+2026-12-22T01:07:34.177662Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:52911
+2026-12-22T01:07:34.177748Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52911 transport=tcp
 ```
 
 This RTI ran with `MICRORTI_TOKEN_DIRECTORY` set, and the directories of the test are shown as
