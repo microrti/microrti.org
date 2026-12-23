@@ -59,23 +59,23 @@ against the `microrti` server of the MicroRTI release the package is built on. O
 On other systems, pip builds the native extension from the source distribution and requires
 [Rust](https://rustup.rs/) 1.88 or later.
 
-The [v0.6.1 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.6.1)
-provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.6.1/SHA256SUMS).
-Version 0.6.1 is built on MicroRTI 0.7.2: its `EmbeddedRti` is the RTI of that version, and its network
+The [v0.6.2 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.6.2)
+provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.6.2/SHA256SUMS).
+Version 0.6.2 is built on MicroRTI 0.7.3: its `EmbeddedRti` is the RTI of that version, and its network
 client the Rust client of that version. Version 0.6.0 added `is_joined()`, `is_within_callback()`,
 `EmbeddedRti.unregister()` and `EmbeddedRti.registered_schemes()` to the API of 0.5.0.
 
 | System | GitHub download |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.6.1-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-manylinux_2_28_x86_64.whl) |
-| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.6.1-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-manylinux_2_28_aarch64.whl) |
-| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.6.1-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-musllinux_1_2_x86_64.whl) |
-| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.6.1-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-musllinux_1_2_aarch64.whl) |
-| macOS 11 or later, Apple Silicon | [`microrti-0.6.1-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-macosx_11_0_arm64.whl) |
-| macOS 10.12 or later, Intel | [`microrti-0.6.1-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-macosx_10_12_x86_64.whl) |
-| Windows, x86-64 | [`microrti-0.6.1-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-win_amd64.whl) |
-| Windows, ARM64 | [`microrti-0.6.1-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1-cp311-abi3-win_arm64.whl) |
-| Source distribution, with Rust 1.88 or later | [`microrti-0.6.1.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.6.1/microrti-0.6.1.tar.gz) |
+| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.6.2-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-manylinux_2_28_x86_64.whl) |
+| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.6.2-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-manylinux_2_28_aarch64.whl) |
+| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.6.2-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-musllinux_1_2_x86_64.whl) |
+| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.6.2-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-musllinux_1_2_aarch64.whl) |
+| macOS 11 or later, Apple Silicon | [`microrti-0.6.2-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-macosx_11_0_arm64.whl) |
+| macOS 10.12 or later, Intel | [`microrti-0.6.2-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-macosx_10_12_x86_64.whl) |
+| Windows, x86-64 | [`microrti-0.6.2-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-win_amd64.whl) |
+| Windows, ARM64 | [`microrti-0.6.2-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-win_arm64.whl) |
+| Source distribution, with Rust 1.88 or later | [`microrti-0.6.2.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2.tar.gz) |
 
 Pass a downloaded file to `python -m pip install` to install it directly. To reuse a source build,
 run `python -m pip wheel <archive or URL> -w dist` and install the resulting wheel on compatible
@@ -597,7 +597,7 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
 * On every push to the main branch and every pull request, continuous integration runs the test suite
   on Ubuntu 24.04 with CPython 3.11, 3.12, 3.13, 3.14 and 3.15. It also runs ruff, and mypy on the
   package, the examples and the tests against the stubs.
-* Those tests include network tests against the `microrti` server of MicroRTI 0.7.2, built from its
+* Those tests include network tests against the `microrti` server of MicroRTI 0.7.3, built from its
   repository. Python federates connect over every transport, with a password, and are told when the
   server goes away. A Python federate also shares a room with the Rust `chat` example.
 * Each wheel of a release runs two examples and the test suite before it is published

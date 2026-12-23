@@ -213,6 +213,14 @@ It checks the loopback and wildcard addresses of IPv4 and IPv6, not every addres
 only on macOS: Linux refuses such a listener by itself. Restarting the RTI on its port while connections
 of the previous run are still closing works as before.
 
+Windows also lets two programs share a port in this way, unless one of them asks for the exclusive use of
+it. Since 0.7.3 the listeners of `microrti` for federates ask for it, and the second RTI is refused, on every
+address of the machine. Here it is started on `127.0.0.1` while another RTI holds the port on `0.0.0.0`:
+
+```text
+microrti: cannot open the listeners: transport error: cannot listen on 127.0.0.1:15999: An attempt was made to access a socket in a way forbidden by its access permissions. (os error 10013)
+```
+
 ## Every setting
 
 The RID has sixteen plain keys, any number of `[[listener]]` tables, an `[authorization]` table and an

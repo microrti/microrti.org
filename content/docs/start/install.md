@@ -95,6 +95,12 @@ includes `microrti.example.toml` with the settings and their defaults.
 > The installers above and an archive downloaded with `curl` do not get the mark, so they need no such
 > step.
 
+> [!WARNING]
+> The Windows binaries are not signed. On a Windows 11 PC where Smart App Control is on, Windows may refuse to
+> run them, above all just after a release: this happened to `microrti.exe` 0.7.3 on the day it came out,
+> with the message that an application control policy blocked the file. Smart App Control has no list of
+> exceptions, and it can block the programs that Cargo compiles too. On such a PC, the Linux binaries run in WSL.
+
 ## Install with Cargo
 
 Cargo builds both programs from crates.io with Rust 1.88 or later.
@@ -114,7 +120,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.7.2
+git checkout v0.7.3
 cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 

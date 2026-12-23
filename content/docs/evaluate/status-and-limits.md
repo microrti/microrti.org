@@ -13,13 +13,13 @@ where it departs from the standard, how it is checked in place of a certificatio
 
 ## Current version
 
-MicroRTI 0.7.2 was released on 22 December 2026. The Python client that goes with it is version 0.6.1,
-and the Java client version 0.1.1, both built on the 0.7.2 crates: each client has version numbers of its
+MicroRTI 0.7.3 was released on 23 December 2026. The Python client that goes with it is version 0.6.2,
+built on the 0.7.3 crates; the Java client is version 0.1.1, built on the 0.7.2 crates. Each client has version numbers of its
 own, and its release notes name the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 
 The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and
-0.7.2 is the fifteenth. Releases come often, and until 1.0 a minor release may break APIs.
+0.7.3 is the sixteenth. Releases come often, and until 1.0 a minor release may break APIs.
 
 The project follows Semantic Versioning. Every crate of the repository has the same version, and a client
 and a server of the same version always work together. Before 1.0, an incompatible change raises the minor
@@ -31,14 +31,14 @@ number (0.6 to 0.7) and a compatible one the patch number. These count as incomp
   format is not read by another, and there is no migration.
 
 The changelog marks each incompatible change as **Breaking** (**Incompatible** in the entries of 0.5.0
-and earlier). 0.7.0 had several, most of them in the administration API; 0.7.1 and 0.7.2 have none.
+and earlier). 0.7.0 had several, most of them in the administration API; 0.7.1 to 0.7.3 have none.
 The Federate Protocol is fixed by the standard and does not change between versions. The crates need
 Rust 1.88 or later. A later release may raise that to a Rust version at least six months old, and the
 changelog says so.
 
 ## Platforms and downloads
 
-Release 0.7.2 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
+Release 0.7.3 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
 
 | System | Processors |
 | --- | --- |
@@ -53,9 +53,9 @@ has wheels for CPython 3.11 or later on the same eight system and processor pair
 distribution. The [Java client](/docs/clients/java/#installation) is one jar on Maven Central with a native
 library for each of these pairs. [Install and run the RTI](/docs/start/install/) gives the commands.
 
-Continuous integration runs the full tests of the Rust workspace on Ubuntu 24.04, and checks that the
-workspace still compiles with Rust 1.88. On macOS (Intel and ARM), Windows (x86-64 and ARM64) and ARM64
-Linux, it starts the server and checks that `microrti-cli` reaches it.
+Continuous integration runs the full tests of the Rust workspace on Ubuntu 24.04 and on Windows x86-64 (there
+without those that send signals), and checks that the workspace still compiles with Rust 1.88. On macOS
+(Intel and ARM), Windows (x86-64 and ARM64) and ARM64 Linux, it starts the server and checks that `microrti-cli` reaches it.
 
 ## What is implemented
 
@@ -101,7 +101,7 @@ remaining points.
 
 ## Deviations and choices
 
-MicroRTI 0.7.2 departs from the text of the standard in three places, each on purpose:
+MicroRTI 0.7.3 departs from the text of the standard in three places, each on purpose:
 
 * `HLAfederateHost` (clause 11, Table 19) is the IP address of the peer, not a host name: every federate
   can read it, and the `microrti` binary has no setting to show the names of computers. A program that
@@ -129,7 +129,7 @@ meets first:
 [Conformance claims and choices](/docs/evaluate/conformance/) presents the two pages that list them all,
 each with its clause, its reason and a test: 102 choices for the RTI and the Rust crates, and those of the
 Java client. The
-[engine README at 0.7.2](https://github.com/microrti/microrti/blob/v0.7.2/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+[engine README at 0.7.3](https://github.com/microrti/microrti/blob/v0.7.3/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.
 
 ## Certification and testing

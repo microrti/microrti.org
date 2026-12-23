@@ -16,19 +16,19 @@ client.
 
 ## The RTI and the Rust client
 
-[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md) of the
-main repository, as it stands at release 0.7.2:
+[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md) of the
+main repository, as it stands at release 0.7.3:
 
 | Section | What it holds |
 | --- | --- |
-| [What MicroRTI claims](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#what-microrti-claims) | what it implements of 1516.1, 1516.2 and 1516, and where the proof of each claim is: the [compliance matrix](/docs/reference/compliance/), the tests of the FOM and encoding crates, a test or a reason for each rule of 1516 that binds an RTI |
-| [Declared limits](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#declared-limits) | 8 rows: logical time, transports, message size, FOM modules named by URL, authorisation, encoding, saved federations and platforms |
-| [Choices where the standards leave room](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#choices-where-the-standards-leave-room) | 102 rows, by clause, from federation management to the encoding of data: the question, the answer, the reason and a test |
-| [Exceptions and states that cannot occur](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#exceptions-and-states-that-cannot-occur) | 4 rows: exceptions and states of the official APIs that MicroRTI never raises or shows, and why |
-| [Known deviations](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#known-deviations) | 3 rows, listed below |
-| [Inconsistencies noticed in the standards](https://github.com/microrti/microrti/blob/v0.7.2/docs/CONFORMANCE.md#inconsistencies-noticed-in-the-standards) | 12 editorial points, such as the official Java API placing Federation Not Restored in 4.29 where the text has 4.32 |
+| [What MicroRTI claims](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#what-microrti-claims) | what it implements of 1516.1, 1516.2 and 1516, and where the proof of each claim is: the [compliance matrix](/docs/reference/compliance/), the tests of the FOM and encoding crates, a test or a reason for each rule of 1516 that binds an RTI |
+| [Declared limits](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#declared-limits) | 8 rows: logical time, transports, message size, FOM modules named by URL, authorisation, encoding, saved federations and platforms |
+| [Choices where the standards leave room](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#choices-where-the-standards-leave-room) | 102 rows, by clause, from federation management to the encoding of data: the question, the answer, the reason and a test |
+| [Exceptions and states that cannot occur](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#exceptions-and-states-that-cannot-occur) | 4 rows: exceptions and states of the official APIs that MicroRTI never raises or shows, and why |
+| [Known deviations](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#known-deviations) | 3 rows, listed below |
+| [Inconsistencies noticed in the standards](https://github.com/microrti/microrti/blob/v0.7.3/docs/CONFORMANCE.md#inconsistencies-noticed-in-the-standards) | 12 editorial points, such as the official Java API placing Federation Not Restored in 4.29 where the text has 4.32 |
 
-The three known deviations of 0.7.2:
+The three known deviations of 0.7.3:
 
 * `HLAfederateHost` (clause 11, Table 19) holds the IP address of the federate's peer, not the host name of
   its computer. Every federate can read it, and the `microrti` binary has no setting that would show the
