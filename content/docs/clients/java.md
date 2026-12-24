@@ -39,12 +39,12 @@ Maven:
 <dependency>
   <groupId>org.microrti</groupId>
   <artifactId>microrti</artifactId>
-  <version>0.1.1</version>
+  <version>0.1.2</version>
 </dependency>
 ```
 
-With Gradle, `implementation("org.microrti:microrti:0.1.1")` in the Kotlin DSL, or
-`implementation 'org.microrti:microrti:0.1.1'` in Groovy, with `mavenCentral()` among the repositories.
+With Gradle, `implementation("org.microrti:microrti:0.1.2")` in the Kotlin DSL, or
+`implementation 'org.microrti:microrti:0.1.2'` in Groovy, with `mavenCentral()` among the repositories.
 
 The same jar runs on eight platforms, with nothing to compile and no Rust:
 
@@ -68,9 +68,9 @@ inside the process. One sends an interaction and the other receives it. Java 11 
 source file directly, so the jar and the file are all you need:
 
 ```sh
-curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.1/microrti-0.1.1.jar
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/hello/Hello.java
-java -cp microrti-0.1.1.jar Hello.java
+curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.2/microrti-0.1.2.jar
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/hello/Hello.java
+java -cp microrti-0.1.2.jar Hello.java
 ```
 
 ```text
@@ -131,9 +131,9 @@ them. Here it joined a room over WebSocket, where Rust, Python and C++ federates
 run is in [Federate clients](/docs/clients/#several-languages-in-one-federation)):
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.java
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.1/examples/chat/Chat.xml
-java -cp microrti-0.1.1.jar Chat.java --name java --rti ws://127.0.0.1:53005 --fom Chat.xml
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/chat/Chat.java
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/chat/Chat.xml
+java -cp microrti-0.1.2.jar Chat.java --name java --rti ws://127.0.0.1:53005 --fom Chat.xml
 ```
 
 ```text
@@ -191,7 +191,8 @@ With `HLA_EVOKED`, callbacks run on the thread that calls `evokeCallback` or `ev
 (10.57, 10.58), and only then. With `HLA_IMMEDIATE`, they run as they arrive, on a daemon thread of the
 ambassador, one for each connection. In both models:
 
-* The callbacks of one federate never run concurrently.
+* The callbacks of one federate never run concurrently. Since version 0.1.2, those of several connections
+  given the same federate ambassador take turns too; do not wait in one of them for another.
 * A callback may call any service except the six of 12.8 (Connect, Disconnect, Join and Resign
   Federation Execution, and the two Evoke services), which throw `CallNotAllowedFromWithinCallback`.
 * An exception thrown by a callback does not stop the delivery. The client reports it to the RTI as
@@ -205,7 +206,7 @@ client's factory, whatever else the class path registers under that name. The `m
 federation executions of these two only.
 
 The standard also lets a federation bring a logical time implementation of its own (4.1.5), and another
-RTI may create a federation execution with one. Since 0.1.1 the client joins it when the class path has a
+RTI may create a federation execution with one. Since version 0.1.1 the client joins it when the class path has a
 `LogicalTimeFactory` of that name, registered as a service in
 `META-INF/services/hla.rti1516_2025.time.LogicalTimeFactory` of the federate's jar. Join looks it up with
 the context class loader of the thread that joins, once per name and ambassador. The times the federate

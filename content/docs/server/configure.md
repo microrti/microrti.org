@@ -74,11 +74,13 @@ fom_urls = "all"
 # FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
 fom_url_timeout = 30
 # no fom_url_root_certificates: https servers are verified against the trust store of the system
+federate_host_names = "addresses"
 websocket_allowed_origins = []
 max_message_size = 67108864
 rti_timeout_heart = 90
 rti_timeout_purge = 300
 # no TLS certificate
+tls_handshakes_per_address = 512
 
 [[listener]]
 transport = "tcp"
@@ -125,11 +127,13 @@ fom_urls = "all"
 # FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
 fom_url_timeout = 30
 # no fom_url_root_certificates: https servers are verified against the trust store of the system
+federate_host_names = "addresses"
 websocket_allowed_origins = []
 max_message_size = 67108864
 rti_timeout_heart = 120
 rti_timeout_purge = 300
 # no TLS certificate
+tls_handshakes_per_address = 512
 
 [[listener]]
 transport = "tcp"
@@ -164,7 +168,7 @@ A RID the RTI cannot use gives one line on the standard error, naming the key, a
 failure at start. Some real examples:
 
 ```text
-microrti: invalid setting `rti_timeout_hart`: unknown setting (known: admin, authorization, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, name, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed, websocket_allowed_origins)
+microrti: invalid setting `rti_timeout_hart`: unknown setting (known: admin, authorization, federate_host_names, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, name, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_handshakes_per_address, tls_private_key, tls_self_signed, websocket_allowed_origins)
 microrti: invalid setting `tick_period_ms`: 0 ms is out of range: 1 to 60000
 microrti: invalid setting `listener`: the tls listener on 0.0.0.0:15165 needs a certificate: set tls_certificate_chain and tls_private_key, or tls_self_signed = true
 microrti: invalid setting `listener.address`: `rti.example.org:15164` is not a bind address; write an IP address with an optional port, for example 0.0.0.0:15164, [::]:15164 or 127.0.0.1
@@ -214,7 +218,8 @@ only on macOS: Linux refuses such a listener by itself. Restarting the RTI on it
 of the previous run are still closing works as before.
 
 Windows also lets two programs share a port in this way, unless one of them asks for the exclusive use of
-it. Since 0.7.3 the listeners of `microrti` for federates ask for it, and the second RTI is refused, on every
+it. The listeners of `microrti` ask for it, those for federates since 0.7.3 and that of the administration
+API since 0.8.0 (on macOS too), and the second RTI is refused, on every
 address of the machine. Here it is started on `127.0.0.1` while another RTI holds the port on `0.0.0.0`:
 
 ```text
@@ -223,7 +228,7 @@ microrti: cannot open the listeners: transport error: cannot listen on 127.0.0.1
 
 ## Every setting
 
-The RID has sixteen plain keys, any number of `[[listener]]` tables, an `[authorization]` table and an
+The RID has eighteen plain keys, any number of `[[listener]]` tables, an `[authorization]` table and an
 `[admin]` table. This section groups them by purpose and gives their defaults.
 
 ### Listeners
@@ -330,6 +335,20 @@ when the first log is opened, not before. This setting has no command line optio
 Where the RTI keeps its part of a federation save (`save_directory`, `--save-directory`) has a page of its
 own: [Federation saves](/docs/server/federation-saves/).
 
+### Names of the federates' computers
+
+`federate_host_names` (`--federate-host-names`) chooses what the MOM attribute `HLAfederateHost` says of each
+federate. Every federate may read it.
+
+| Value | `HLAfederateHost` holds |
+| --- | --- |
+| `"addresses"` (default) | the IP address the federate connects from |
+| `"local"` | the name of the RTI's computer for the federates on it, the address for the others; no network request |
+| `"dns"` | the same, and for the other computers the name the DNS gives their address, kept only when the name leads back to it |
+
+With `"dns"`, the first session from a new address waits one second at most for the answer, then shows the
+address. Behind an address translation or a proxy, several computers have the same name.
+
 ### FOM modules named by URL
 
 Which FOM modules and MIMs named by URL the RTI reads (`fom_urls`, `fom_url_directory`, `fom_url_timeout`,
@@ -372,6 +391,12 @@ Give either the first two or the third. The leaf certificate must be X.509 versi
 curve key must name its curve. `check-config` and the start of the RTI check that TLS can use both files
 and say what to change when it cannot. [TLS and authorisation](/docs/server/security/) shows how to make
 a certificate, the errors you may meet, and what the federates need.
+
+`tls_handshakes_per_address` (`--tls-handshakes-per-address`, default 512) is how many connections one address
+may have on the `tls` and `wss` listeners together before the first message of their federate. One more is
+served at once, and the oldest of that address is dropped, so that a peer that opens connections and stalls
+makes no federate wait. An IPv6 network of 64 bits counts as one address. Federates behind one address
+translation or proxy share the number: raise it if more of them may connect at the same moment.
 
 ### Authorisation: the keys handed to the engine
 
@@ -457,7 +482,7 @@ microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, 
 Each option overrides one setting of the file. There is no option for `service_report_directory`,
 `name` or the keys of `[admin]` other than `listen` and the token files. There is none for the password
 itself either: on the command line you only say where to read it, which keeps it out of the process
-list. This is the full help of `microrti` 0.7.2:
+list. This is the full help of `microrti` 0.8.0:
 
 ```sh
 microrti --help
@@ -504,6 +529,9 @@ Options:
       --tls-self-signed
           Generate a self-signed certificate at start: encryption without authentication of the RTI
 
+      --tls-handshakes-per-address <COUNT>
+          Connections in their TLS handshakes that one address may have on the tls and wss listeners; one more is served at once and the oldest of that address is dropped [default: 512]
+
       --rti-timeout-heart <SECONDS>
           RTI_TIMEOUT_HEART: a session whose federate was silent for this long becomes inactive and may be resumed [default: 180]
 
@@ -530,6 +558,9 @@ Options:
 
       --fom-url-root-certificates <FILE>
           PEM file of the certificates that https: servers of FOM modules are verified against, instead of the trust store of the system
+
+      --federate-host-names <addresses|local|dns>
+          What the MOM attribute HLAfederateHost, which every federate may read, says of the federates: addresses (the address of every federate), local (the name of this computer for the federates on it) or dns (also the names that the DNS gives the other computers) [default: addresses]
 
       --authorization <true|false>
           Require authorization (the HLAauthorizer with a global password) or switch it off

@@ -28,7 +28,7 @@ through installation and two working federates. This page is the reference that 
 | `microrti.callbacks` | the same 62 callbacks as frozen dataclasses, for code that prefers `match` |
 | Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `EmbeddedRti`, an RTI inside your process |
 | Callback models | `EVOKED` and `IMMEDIATE`, with the interpreter lock released while a service waits |
-| Logical time | `HLAinteger64Time` and `HLAfloat64Time` with their intervals, the two representations the standard defines |
+| Logical time | `HLAinteger64Time` and `HLAfloat64Time` with their intervals, the two representations the standard defines; the times of any other one as `bytes`, with `join_raw` |
 | `microrti.encoding` | encoding and decoding of the data types of the standard MIM and of your FOM modules |
 | Errors | one Python class per exception of the standard (100 of them), all under `microrti.RtiError` |
 | Typing | type stubs for the whole API and a `py.typed` marker |
@@ -59,23 +59,23 @@ against the `microrti` server of the MicroRTI release the package is built on. O
 On other systems, pip builds the native extension from the source distribution and requires
 [Rust](https://rustup.rs/) 1.88 or later.
 
-The [v0.6.2 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.6.2)
-provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.6.2/SHA256SUMS).
-Version 0.6.2 is built on MicroRTI 0.7.3: its `EmbeddedRti` is the RTI of that version, and its network
+The [v0.7.0 release on GitHub](https://github.com/microrti/microrti-python/releases/tag/v0.7.0)
+provides the same files and their [SHA-256 checksums](https://github.com/microrti/microrti-python/releases/download/v0.7.0/SHA256SUMS).
+Version 0.7.0 is built on MicroRTI 0.8.0: its `EmbeddedRti` is the RTI of that version, and its network
 client the Rust client of that version. Version 0.6.0 added `is_joined()`, `is_within_callback()`,
 `EmbeddedRti.unregister()` and `EmbeddedRti.registered_schemes()` to the API of 0.5.0.
 
 | System | GitHub download |
 | --- | --- |
-| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.6.2-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-manylinux_2_28_x86_64.whl) |
-| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.6.2-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-manylinux_2_28_aarch64.whl) |
-| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.6.2-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-musllinux_1_2_x86_64.whl) |
-| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.6.2-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-musllinux_1_2_aarch64.whl) |
-| macOS 11 or later, Apple Silicon | [`microrti-0.6.2-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-macosx_11_0_arm64.whl) |
-| macOS 10.12 or later, Intel | [`microrti-0.6.2-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-macosx_10_12_x86_64.whl) |
-| Windows, x86-64 | [`microrti-0.6.2-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-win_amd64.whl) |
-| Windows, ARM64 | [`microrti-0.6.2-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2-cp311-abi3-win_arm64.whl) |
-| Source distribution, with Rust 1.88 or later | [`microrti-0.6.2.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.6.2/microrti-0.6.2.tar.gz) |
+| Linux, glibc 2.28 or later, x86-64 | [`microrti-0.7.0-cp311-abi3-manylinux_2_28_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-manylinux_2_28_x86_64.whl) |
+| Linux, glibc 2.28 or later, ARM64 | [`microrti-0.7.0-cp311-abi3-manylinux_2_28_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-manylinux_2_28_aarch64.whl) |
+| Linux, musl 1.2 or later (Alpine), x86-64 | [`microrti-0.7.0-cp311-abi3-musllinux_1_2_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-musllinux_1_2_x86_64.whl) |
+| Linux, musl 1.2 or later (Alpine), ARM64 | [`microrti-0.7.0-cp311-abi3-musllinux_1_2_aarch64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-musllinux_1_2_aarch64.whl) |
+| macOS 11 or later, Apple Silicon | [`microrti-0.7.0-cp311-abi3-macosx_11_0_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-macosx_11_0_arm64.whl) |
+| macOS 10.12 or later, Intel | [`microrti-0.7.0-cp311-abi3-macosx_10_12_x86_64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-macosx_10_12_x86_64.whl) |
+| Windows, x86-64 | [`microrti-0.7.0-cp311-abi3-win_amd64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-win_amd64.whl) |
+| Windows, ARM64 | [`microrti-0.7.0-cp311-abi3-win_arm64.whl`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0-cp311-abi3-win_arm64.whl) |
+| Source distribution, with Rust 1.88 or later | [`microrti-0.7.0.tar.gz`](https://github.com/microrti/microrti-python/releases/download/v0.7.0/microrti-0.7.0.tar.gz) |
 
 Pass a downloaded file to `python -m pip install` to install it directly. To reuse a source build,
 run `python -m pip wheel <archive or URL> -w dist` and install the resulting wheel on compatible
@@ -365,7 +365,7 @@ docstring names the service and its clause: the one of `time_advance_request` be
 | sets of handles | any iterable going in, a `set` coming out |
 | attribute and parameter values | a `dict` from handle to `bytes` |
 | user-supplied tag | `bytes`, which you may leave out when it is the last argument |
-| logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution |
+| logical time | `HLAinteger64Time`, `HLAfloat64Time` and their intervals; a plain `int` or `float` argument takes the representation of the joined federation execution; `bytes` after `join_raw`, when the federation execution uses another representation |
 | enumerations | `enum.Enum` classes such as `ResignAction.DELETE_OBJECTS` or `OrderType.TIMESTAMP` |
 | FOM modules | `FomModule.file(path)`, `.content(name, text)`, `.compressed(zip)`, `.url(url)`; a path alone means a file, read on the federate's machine and sent with its content. With `.url`, the RTI reads the module: the `microrti` server and `EmbeddedRti` read `file:`, `http:` and `https:` URLs by default and refuse a name without a scheme, such as `FomModule.url("Chat.xml")`, with `CouldNotOpenFOM` ([FOM modules named by URL](/docs/server/fom-urls/)) |
 | results the RTI may not have | `None`, as from `query_galt` when there is no GALT |
@@ -597,7 +597,7 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
 * On every push to the main branch and every pull request, continuous integration runs the test suite
   on Ubuntu 24.04 with CPython 3.11, 3.12, 3.13, 3.14 and 3.15. It also runs ruff, and mypy on the
   package, the examples and the tests against the stubs.
-* Those tests include network tests against the `microrti` server of MicroRTI 0.7.3, built from its
+* Those tests include network tests against the `microrti` server of MicroRTI 0.8.0, built from its
   repository. Python federates connect over every transport, with a password, and are told when the
   server goes away. A Python federate also shares a room with the Rust `chat` example.
 * Each wheel of a release runs two examples and the test suite before it is published
@@ -610,7 +610,11 @@ TLS connection with a password of [TLS and authorisation](/docs/server/security/
   `asyncio.to_thread`, if your program is built on asyncio.
 * Ctrl-C interrupts the evoke calls, but not a service waiting for an RTI that has gone silent: that call
   ends when the connection is declared lost (see `FED_TIMEOUT_RECONNECT`).
-* Logical time is limited to `HLAinteger64Time` and `HLAfloat64Time`.
+* The package has classes for `HLAinteger64Time` and `HLAfloat64Time` only. A federation execution of another
+  RTI may use a logical time of its own (4.1.5): since version 0.7.0, `join_raw` joins it, and its times are
+  `bytes` that your code encodes and decodes
+  ([README](https://github.com/microrti/microrti-python/blob/v0.7.0/README.md#other-logical-time-implementations)).
+  This was tried against a test RTI only.
 * Until version 1.0, a minor release may break the API. The
   [changelog](https://github.com/microrti/microrti-python/blob/main/CHANGELOG.md) marks such changes
   "Incompatible".

@@ -783,9 +783,11 @@ settings, what a federate learns from the answers, and the
   the RTI as a library can give the engine an authorisation service of its own (`Rti::with_authorizer`)
   and start it with `RtiServer::start_with_rti`.
 * The RTI does not ask federates for client certificates.
-* The `tls` and `wss` listeners do not bound the number of connections still in their handshake. A peer
-  that opens connections and stalls holds each one for up to 10 seconds; one that sent 60 KB of a
-  ClientHello takes about 130 KiB of memory meanwhile (measured on macOS).
+* The `tls` and `wss` listeners bound the connections still in their handshake per address, not in all: one
+  address has 512 at most, and one more pushes out its oldest
+  ([`tls_handshakes_per_address`](/docs/server/configure/#tls)). A stalled one is held for up to
+  10 seconds and about 64 KiB of memory. A flood from many addresses is for a firewall. The `tcp` and `ws`
+  listeners have no such bound.
 * The administration API has two roles, reader and admin, each with one token.
 * The certificate, the passwords and the tokens are read at start. To change them, restart the RTI;
   federates still joined at that moment are lost for their federation execution.

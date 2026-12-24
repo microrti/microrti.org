@@ -411,8 +411,8 @@ no administration API.
 
 The MOM attribute `HLAfederateHost` of each federate is the IP address of its peer, as with the `microrti`
 binary: every federate can read it, and a host name would tell them what the operator has not chosen to
-show. A program that hosts the server can choose names instead, for the sessions opened after the call,
-with `RunningServer::set_federate_host_names`: `FederateHostNames::local()` names this computer for the
+show. The setting `federate_host_names` chooses names instead. A program that hosts the server can also do so for
+the sessions opened after a call, with `RunningServer::set_federate_host_names`: `FederateHostNames::local()` names this computer for the
 federates that connect from the loopback interface, without a look-up; `FederateHostNames::dns()` also asks
 the DNS for the names of the other computers, and keeps a name only when it leads back to the address;
 `FederateHostNames::from_source` takes a source of names of your own (the trait `HostNames`) and a time

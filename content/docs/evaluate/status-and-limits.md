@@ -13,13 +13,13 @@ where it departs from the standard, how it is checked in place of a certificatio
 
 ## Current version
 
-MicroRTI 0.7.3 was released on 23 December 2026. The Python client that goes with it is version 0.6.2,
-built on the 0.7.3 crates; the Java client is version 0.1.1, built on the 0.7.2 crates. Each client has version numbers of its
+MicroRTI 0.8.0 was released on 23 December 2026. The Python client that goes with it is version 0.7.0,
+and the Java client version 0.1.2, both built on the 0.8.0 crates. Each client has version numbers of its
 own, and its release notes name the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 
 The project is recent. Its first public release, 0.1.0, was published on GitHub on 30 November 2026, and
-0.7.3 is the sixteenth. Releases come often, and until 1.0 a minor release may break APIs.
+0.8.0 is the seventeenth. Releases come often, and until 1.0 a minor release may break APIs.
 
 The project follows Semantic Versioning. Every crate of the repository has the same version, and a client
 and a server of the same version always work together. Before 1.0, an incompatible change raises the minor
@@ -32,13 +32,17 @@ number (0.6 to 0.7) and a compatible one the patch number. These count as incomp
 
 The changelog marks each incompatible change as **Breaking** (**Incompatible** in the entries of 0.5.0
 and earlier). 0.7.0 had several, most of them in the administration API; 0.7.1 to 0.7.3 have none.
+0.8.0 has one, for Rust programs that host the server: `Rid`, `ServerSettings` and `ServerConfig` have new
+public fields, so code that names every field of one must add them or end with `..Default::default()`. RID
+files and command lines need no change.
+
 The Federate Protocol is fixed by the standard and does not change between versions. The crates need
 Rust 1.88 or later. A later release may raise that to a Rust version at least six months old, and the
 changelog says so.
 
 ## Platforms and downloads
 
-Release 0.7.3 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
+Release 0.8.0 on GitHub has binaries of `microrti` and `microrti-cli`, in separate archives, for:
 
 | System | Processors |
 | --- | --- |
@@ -101,11 +105,11 @@ remaining points.
 
 ## Deviations and choices
 
-MicroRTI 0.7.3 departs from the text of the standard in three places, each on purpose:
+MicroRTI 0.8.0 departs from the text of the standard in three places, each on purpose:
 
-* `HLAfederateHost` (clause 11, Table 19) is the IP address of the peer, not a host name: every federate
-  can read it, and the `microrti` binary has no setting to show the names of computers. A program that
-  embeds the server can choose names; an RTI inside your process gives the host name of its computer.
+* `HLAfederateHost` (clause 11, Table 19) is by default the IP address of the peer, not a host name: every
+  federate can read it. The setting [`federate_host_names`](/docs/server/configure/#names-of-the-federates-computers)
+  shows names instead; an RTI inside your process gives the host name of its computer.
 * The credentials of a FOM module named by URL (`https://user:password@host/fom.xml`) show as `***`
   wherever the RTI shows the designator (4.1.4.2): MOM, exceptions, log and administration API.
 * Connect over `tls://` and `wss://` (4.2). On the federate side, when no trust anchors are in effect, a
@@ -129,7 +133,7 @@ meets first:
 [Conformance claims and choices](/docs/evaluate/conformance/) presents the two pages that list them all,
 each with its clause, its reason and a test: 102 choices for the RTI and the Rust crates, and those of the
 Java client. The
-[engine README at 0.7.3](https://github.com/microrti/microrti/blob/v0.7.3/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+[engine README at 0.8.0](https://github.com/microrti/microrti/blob/v0.8.0/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.
 
 ## Certification and testing

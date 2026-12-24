@@ -139,7 +139,7 @@ checks a large part of it, with a third-party client and with MicroRTI's own Jav
 depart from clause 11, and where it leaves room for choice, or contradicts itself, MicroRTI made choices:
 [deviations and choices](/docs/evaluate/status-and-limits/#deviations-and-choices) sums them up,
 [conformance claims and choices](/docs/evaluate/conformance/) lists them with a test each, and the
-[engine README at 0.7.3](https://github.com/microrti/microrti/blob/v0.7.3/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
+[engine README at 0.8.0](https://github.com/microrti/microrti/blob/v0.8.0/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives the details. See
 [the Management Object Model](/docs/learn/concepts/#the-management-object-model).
 
