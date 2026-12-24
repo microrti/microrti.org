@@ -121,7 +121,7 @@ federates `chat` and `restaurant`.
 ```sh
 git clone https://github.com/microrti/microrti
 cd microrti
-git checkout v0.8.0
+git checkout v0.8.1
 cargo build --locked --release -p microrti -p microrti-cli -p microrti-examples --bins
 ```
 

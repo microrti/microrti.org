@@ -299,7 +299,8 @@ there is one. An ambassador that is no longer reachable is closed, except while 
   `HLAfloat64Time` needs a factory of that implementation on the class path
   ([logical times](#logical-times)); without one, Join throws `CouldNotCreateLogicalTimeFactory`.
 * A thread waiting in Evoke Callback is not woken by `Thread.interrupt()`: give the wait a bound. Two
-  threads that evoke the callbacks of one ambassador take turns.
+  threads that evoke the callbacks of one ambassador take turns, but in version 0.1.2 one that evokes in a
+  loop can keep the other waiting: evoke each ambassador from one thread.
 * A service waits for the answer of the RTI without a time limit of its own.
 * Authorisation is the RTI's: the client presents credentials and has no `Authorizer` of its own.
 * The project follows Semantic Versioning: until 1.0, a minor release may break the classes of
