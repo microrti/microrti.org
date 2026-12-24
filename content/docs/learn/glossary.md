@@ -16,7 +16,7 @@ others come from the standard. Most entries link to the page that explains more.
 Acquisition
 : Taking over the ownership of instance attributes. A federate asks for it with Attribute Ownership
   Acquisition (7.8), which may wait for the owner to let go, or Attribute Ownership Acquisition If
-  Available (7.9), which takes only attributes that have no owner. See [ownership](/docs/learn/concepts/#ownership).
+  Available (7.9), which takes only attributes that have no owner or that their owner is divesting. See [ownership](/docs/learn/concepts/#ownership).
 
 Administration API (MicroRTI)
 : The HTTP interface of the `microrti` server for operators and their tools, off unless the RID or
@@ -429,8 +429,8 @@ Reserve Object Instance Name
 
 Resign action
 : What a federate asks the RTI to do with what it still holds when it resigns (4.12): divest its
-  attributes, delete its object instances, cancel its pending ownership acquisitions, a combination, or
-  nothing. See [federate](/docs/learn/concepts/#federate).
+  attributes, delete its object instances, cancel its pending ownership acquisitions, one of the two
+  combinations the standard lists (4.12.1), or nothing. See [federate](/docs/learn/concepts/#federate).
 
 Retract
 : Retract (8.22) withdraws a timestamp-order message the federate sent, using the retraction handle that

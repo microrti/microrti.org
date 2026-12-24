@@ -97,7 +97,8 @@ curl --proto '=https' --tlsv1.2 -fsSL https://github.com/microrti/microrti-dis-g
 powershell -ExecutionPolicy Bypass -Command "irm https://github.com/microrti/microrti-dis-gateway/releases/latest/download/microrti-dis-gateway-installer.ps1 | iex"
 ```
 
-With Rust 1.88 or later, `cargo install microrti-dis-gateway` builds it instead. Then:
+With Rust 1.88 or later, `cargo install microrti-dis-gateway` builds it instead. Then, the RTI and the
+gateway each in a terminal of its own:
 
 ```sh
 microrti --listen tcp://127.0.0.1:15164                     # an RTI
@@ -105,11 +106,17 @@ microrti-dis-gateway example-config > gateway.toml          # every key, with it
 # edit [hla] fom_modules: the RPR FOM 2.0 modules
 microrti-dis-gateway run --config gateway.toml
 microrti-dis-gateway inject --to 127.0.0.1:3000             # DIS test traffic for 10 seconds
-microrti-dis-gateway dump --port 3000                       # one line per PDU heard
 ```
 
+`microrti-dis-gateway dump --port 3000` prints one line per PDU it hears. To see the traffic of `inject` with
+it, stop the gateway, start `dump`, then run `inject` in another terminal: a datagram sent to `127.0.0.1`
+reaches only one of the programs that share the port.
+
 The RPR FOM 2.0 modules are SISO products and do not come with the gateway: give it the modules you
-use. The [README of the gateway](https://github.com/microrti/microrti-dis-gateway#readme) describes every
+use. Without a module, `run` stops with `ErrorReadingFOM: Missing modules`. To try the gateway without the
+RPR FOM, write a stand-in with `microrti-dis-gateway test-fom > fom.xml` and add `--fom fom.xml` to `run`: it
+has the names the gateway uses, with every value opaque, so federates on the real RPR FOM cannot share a
+federation with it. The [README of the gateway](https://github.com/microrti/microrti-dis-gateway#readme) describes every
 setting, the log and the counters.
 
 ## How it is checked
@@ -127,6 +134,10 @@ IEEE 1278.1: the same fields and the same octets, both ways.
   transmitter's modulation parameters.
 - No HLA time management: DIS is real time, and so is the gateway.
 - IPv4 only on the DIS side.
+- One gateway per DIS network: two on the same one would each bring its entities into the federation.
+- The dead reckoning algorithms in body axes (6 to 9) are extrapolated as their counterparts in world axes.
+- Not verified yet: the mapping between DIS and the RPR FOM against SISO's guidance document, and traffic
+  recorded from real older simulators.
 
 The gateway has its own versions: [source](https://github.com/microrti/microrti-dis-gateway),
 [releases](https://github.com/microrti/microrti-dis-gateway/releases), [crates.io](https://crates.io/crates/microrti-dis-gateway), [changelog](https://github.com/microrti/microrti-dis-gateway/blob/main/CHANGELOG.md).

@@ -82,7 +82,7 @@ federates computed the same sums.
 
 Each run can have an RTI of its own, or none at all. The MicroRTI 0.5.0 server started in 14 ms and
 took 8.6 MB of memory, so each run can have its own, started and stopped by whatever drives the
-campaign. When all the federates of a run are in one Rust process or one Python process, an RTI inside
+campaign. When all the federates of a run are in one Rust, Python or Java process, an RTI inside
 your process can replace the server ([an RTI inside your process](/docs/clients/embedded/)).
 
 Runs can go in parallel. This was measured with MicroRTI 0.5.0, on the same machine and with the same

@@ -121,8 +121,8 @@ There are twelve message types (Table 34, rules in 12.13.4.6):
 | `HLA_CALLBACK_RESPONSE` | 23 | federate | its outcome: a `CallbackResponse`, with the sequence number it answers |
 
 A response names the request it answers by its sequence number, so a federate may send several calls
-before the first response arrives. Callbacks are different: each side handles one callback at a time,
-response included (12.13.4.6 b)).
+before the first response arrives. The RTI may do the same with callbacks. The federate handles the
+callbacks it receives one at a time, response included (12.13.4.6 b)).
 
 ### A session from start to end
 

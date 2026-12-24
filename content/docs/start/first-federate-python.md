@@ -255,12 +255,12 @@ Port 0 lets the system pick a free port. The server prints the address it got on
 in the `listening on` line, and its log on the standard error:
 
 ```text
-2026-12-22T01:08:15.486264Z  INFO microrti: microrti starting version="0.7.2"
-2026-12-22T01:08:15.486303Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-22T01:08:15.486314Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-2026-12-22T01:08:15.486508Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:52928
-listening on tcp://127.0.0.1:52928
-2026-12-22T01:08:15.486569Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52928 transport=tcp
+2026-12-24T10:57:01.509709Z  INFO microrti: microrti starting version="0.8.0"
+2026-12-24T10:57:01.509745Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-24T10:57:01.509754Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-24T10:57:01.509932Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:51264
+listening on tcp://127.0.0.1:51264
+2026-12-24T10:57:01.509971Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:51264 transport=tcp
 ```
 
 Your port number will be different; use yours below. Without `--listen`, the server listens on port
@@ -399,17 +399,17 @@ the normal way out.
 In a second terminal, start bob with the address the server printed:
 
 ```sh
-python listener.py tcp://127.0.0.1:52928
+python listener.py tcp://127.0.0.1:51264
 ```
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:52928, waiting
+bob: joined Greetings at tcp://127.0.0.1:51264, waiting
 ```
 
 In a third terminal, alice says three lines:
 
 ```sh
-python talker.py tcp://127.0.0.1:52928 "Hello, bob" "Nice weather on the bus today" bye
+python talker.py tcp://127.0.0.1:51264 "Hello, bob" "Nice weather on the bus today" bye
 ```
 
 ```text
@@ -422,7 +422,7 @@ alice: left
 Bob's terminal now reads:
 
 ```text
-bob: joined Greetings at tcp://127.0.0.1:52928, waiting
+bob: joined Greetings at tcp://127.0.0.1:51264, waiting
 bob: alice says 'Hello, bob'
 bob: alice says 'Nice weather on the bus today'
 bob: alice says 'bye'
@@ -432,12 +432,12 @@ bob: left
 And the server logged the life of the federation execution (an extract):
 
 ```text
-2026-12-22T01:08:15.545866Z  INFO microrti::service: federation execution created session=6ddbe5a987779081 federation=Greetings
-2026-12-22T01:08:15.548170Z  INFO microrti::service: federate joined session=6ddbe5a987779081 federation=Greetings federate=bob federate_type=greeter
-2026-12-22T01:08:17.608212Z  INFO microrti::service: federate joined session=bcaf56e0561943c0 federation=Greetings federate=alice federate_type=greeter
-2026-12-22T01:08:17.612963Z  INFO microrti::service: federate resigned session=bcaf56e0561943c0 federation=Greetings federate=alice federate_type=greeter
-2026-12-22T01:08:17.617102Z  INFO microrti::service: federate resigned session=6ddbe5a987779081 federation=Greetings federate=bob federate_type=greeter
-2026-12-22T01:08:17.617333Z  INFO microrti::service: federation execution destroyed session=6ddbe5a987779081 federation=Greetings
+2026-12-24T10:57:02.581425Z  INFO microrti::service: federation execution created session=df785f818c926906 federation=Greetings
+2026-12-24T10:57:02.583747Z  INFO microrti::service: federate joined session=df785f818c926906 federation=Greetings federate=bob federate_type=greeter
+2026-12-24T10:57:04.571261Z  INFO microrti::service: federate joined session=5f38e6f1e4d75dfa federation=Greetings federate=alice federate_type=greeter
+2026-12-24T10:57:04.575658Z  INFO microrti::service: federate resigned session=5f38e6f1e4d75dfa federation=Greetings federate=alice federate_type=greeter
+2026-12-24T10:57:04.579778Z  INFO microrti::service: federate resigned session=df785f818c926906 federation=Greetings federate=bob federate_type=greeter
+2026-12-24T10:57:04.579985Z  INFO microrti::service: federation execution destroyed session=df785f818c926906 federation=Greetings
 ```
 
 Bob has to start first. An interaction reaches the federates that are subscribed when it is sent, and

@@ -196,7 +196,7 @@ in a `transportations` table, each reliable or not (4.11). The order of an attri
 The switches table sets how the RTI behaves for this federation execution (4.13). This module sets one:
 when a federate vanishes without resigning, the RTI cancels its pending ownership acquisitions, deletes
 the objects it may delete and divests the rest of its attributes. A switch that no module of Create Federation Execution sets is
-disabled (4.13.3).
+disabled, except this one, whose default is the value used here (4.13.3).
 
 ```xml
 <switches>
@@ -576,10 +576,10 @@ The RTI merges modules by the rules of 1516.2 (clause 7, Annex C) and of IEEE 15
 
 * The result holds the union of the classes, attributes, parameters, dimensions, data types and other
   definitions of all modules.
-* A name defined in two modules must have the same definition. The RTI refuses a module that differs
-  from the current FOM on what the RTI keeps. That is the transportation or order of an attribute or
-  interaction class, the upper bound or default range of a dimension, the reliability of a
-  transportation type, the rate of an update rate, or a switch.
+* A name defined in two modules must have the same definition. 1516.1 has the RTI refuse a module that
+  differs from the current FOM on the transportation or order of an attribute or interaction class, the
+  upper bound or default range of a dimension, the reliability of a transportation type, the rate of an
+  update rate, or a switch.
 * Every class must end up with a full definition. A module that only extends or scaffolds a class that
   no module defines is refused.
 * A refused module is refused whole, and so is the whole service call: nothing of it enters the current
@@ -588,8 +588,11 @@ The RTI merges modules by the rules of 1516.2 (clause 7, Annex C) and of IEEE 15
   them.
 
 1516.2 asks for more for an assembled FOM to conform: identical data types, semantics and other columns
-in every repeated definition (Table 56). MicroRTI compares only what the FDD keeps, as 1516.1 4.1.4.1
-lists. For the other columns, the first definition stays. A second module that declares `Ship.Name` as
+in every repeated definition (Table 56). MicroRTI applies part of it. Beyond the list of 1516.1, it
+refuses a module that differs on the sharing of a class or directed interaction, on the input data types
+or normalization function of a dimension, or on the structure of a data type, such as its representation
+or its fields. An enumerated type may gain enumerators from a later module. MicroRTI does not compare
+descriptions, nor the other columns of attributes and parameters: the first definition stays. A second module that declares `Ship.Name` as
 `HLAASCIIstring` is accepted, and `Name` stays an `HLAunicodeString`.
 
 ### The MIM

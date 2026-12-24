@@ -72,8 +72,9 @@ unique there and a **federate type** of its choice, a free label such as `chat` 
 Execution, 4.11). At the end it resigns (Resign Federation Execution, 4.12) and disconnects (Disconnect,
 4.3). When it resigns it gives a **resign action** for what it still holds. Its object instances can be
 deleted, or **divested**: their attributes are released without an owner, for another federate to take
-over (see [ownership](#ownership)). Its pending requests to acquire attributes can be cancelled. Any
-combination of these is allowed, or nothing.
+over (see [ownership](#ownership)). Its pending requests to acquire attributes can be cancelled. The
+standard offers each of these alone, deleting then divesting, all three (cancel, delete, then divest), or
+nothing (4.12.1).
 
 A federate that vanishes without resigning, because its process crashed or its network went away, is
 **lost**. The RTI then resigns it on its behalf (4.1.6) with the **automatic resign directive**. That is
@@ -179,9 +180,10 @@ tables. Modules must agree where they overlap, or the RTI refuses them with `Inc
 
 The **MIM** (MOM and Initialization Module, Annex G of 1516.1) is a module the RTI loads before all others.
 It defines the roots `HLAobjectRoot` and `HLAinteractionRoot`, the classes of the Management Object Model,
-the standard data types such as `HLAunicodeString` and `HLAinteger32BE`, the transportation types
+the standard data types such as `HLAunicodeString` and `HLAinteger32BE`, and the transportation types
 `HLAreliable` and `HLAbestEffort`. Your modules build on it: `Chat.xml` uses `HLAunicodeString` without
-defining it. The standard time types are not in the MIM: clause 12.4 of 1516.1 defines them.
+defining it. The data types of the two standard time representations, `HLAinteger64Time` and
+`HLAfloat64Time`, are in the MIM too; clause 12.4 of 1516.1 says how they behave.
 
 In MicroRTI,
 [`microrti-fom`](https://github.com/microrti/microrti/tree/main/crates/microrti-fom) reads, checks and

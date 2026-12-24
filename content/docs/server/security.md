@@ -13,9 +13,9 @@ This guide secures a MicroRTI server, the HLA 4 RTI. It covers TLS on the Federa
 connections, a certificate that federates can check, and a password that every federate must give to
 connect. It also covers tokens for the administration API, and the browser pages allowed on the
 WebSocket listeners. The examples use the server,
-the `chat` example, `microrti-cli`, and the Rust and Python clients. The commands and outputs below come
-from MicroRTI 0.7.0 with a throw-away certificate; the Rust and Python programs say which version they
-were built with.
+the `chat` example, `microrti-cli`, and the Rust and Python clients. The outputs below come from MicroRTI
+0.7.0 with a throw-away certificate, except the one of `check-config`, which comes from 0.8.0; the Rust and
+Python programs say which version they were built with.
 
 ## What each part does
 
@@ -25,8 +25,8 @@ end: for that the federate needs trust anchors, the certificates the RTI's certi
 
 The key exchange uses X25519, P-256 or P-384. The `tls` and `wss` listeners, and the HTTPS listener of the
 administration API, take the first of these three that the client lists. The Rust client, the Python and
-Java clients built on it, and `microrti-cli` list X25519 first and send an X25519 key share, as OpenSSL,
-the JDK and browsers do, so the handshake takes one round trip. Since 0.7.2 this does not depend on the
+Java clients built on it, and `microrti-cli` list X25519 first and send an X25519 key share. OpenSSL, the
+JDK and browsers send one too, so the handshake takes one round trip. Since 0.7.2 this does not depend on the
 version of rustls, the TLS library, that a build picks up. Before 0.7.2, a build that picked up a newer
 rustls, as `cargo install` without `--locked` can do, could prefer P-384 and cost those clients one more
 round trip. None of the three groups protects against a quantum computer.
@@ -52,20 +52,25 @@ openssl req -newkey rsa:2048 -nodes -subj "/CN=rti.example.org" \
     -keyout rti-key.pem -out rti.csr
 
 # 3. The authority signs it, for every name federates will use to reach the RTI.
-printf 'subjectAltName = DNS:rti.example.org, DNS:localhost, IP:127.0.0.1\n' > rti.ext
+printf 'subjectAltName = DNS:rti.example.org, DNS:localhost, IP:127.0.0.1\nextendedKeyUsage = serverAuth\n' > rti.ext
 openssl x509 -req -in rti.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -days 365 \
     -extfile rti.ext -out rti-chain.pem
+
+# 4. Nobody else on this machine may read the keys: LibreSSL leaves them readable by every user.
+chmod 600 ca-key.pem rti-key.pem
 ```
 
 Do not skip the `subjectAltName` line: a federate checks that the host part of its RTI address
 (`rti.example.org` in `tls://rti.example.org:15165`) is one of these names. The common name (`CN`) is not
-checked. If the RTI's certificate comes from an intermediate authority, append the intermediate
+checked. The `extendedKeyUsage` line is for the [administration API over HTTPS](#tokens-of-your-own): macOS
+refuses a server certificate without it, and the MicroRTI clients do not need it.
+If the RTI's certificate comes from an intermediate authority, append the intermediate
 certificate to `rti-chain.pem` after the RTI's own: the file holds the chain, leaf first.
 
 Of the files this leaves, `ca.pem` goes to the federates, and `rti-chain.pem` and `rti-key.pem` go to
 the RTI host. `ca-key.pem` can sign more certificates, so keep it off both.
 
-These commands were run with OpenSSL 1.1.1 and with LibreSSL 3.3.6, the `openssl` of macOS. Two other
+These commands were run with OpenSSL 1.1.1 and 4.1.1 and with LibreSSL 3.3.6, the `openssl` of macOS. Two other
 recipes you may find need care with LibreSSL:
 
 * An elliptic curve key made with `openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256` describes its
@@ -131,12 +136,14 @@ fom_urls = "all"
 # FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: restrict with fom_urls = "none" or fom_url_directory
 fom_url_timeout = 30
 # no fom_url_root_certificates: https servers are verified against the trust store of the system
+federate_host_names = "addresses"
 websocket_allowed_origins = []
 max_message_size = 67108864
 rti_timeout_heart = 180
 rti_timeout_purge = 600
 tls_certificate_chain = "certs/rti-chain.pem"
 tls_private_key = "certs/rti-key.pem"
+tls_handshakes_per_address = 512
 
 [[listener]]
 transport = "tls"
@@ -396,7 +403,7 @@ page lists the other settings.
 ### Python
 
 The Python package takes the same keys in `RtiConfiguration` and the same `Credentials`. The
-following example ran with version 0.6.1 of the package. See [Python client installation](/docs/clients/python/#installation).
+following example ran with version 0.7.0 of the package. See [Python client installation](/docs/clients/python/#installation).
 
 ```python
 import os

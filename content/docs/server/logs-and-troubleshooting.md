@@ -48,8 +48,8 @@ At `info` you see the start and the stop, the listeners, sessions opened, closed
 executions created and destroyed, and federates joined, resigned and lost (by federate name and federate
 type). You also see federation saves written and read, the URLs of the FOM modules a call reads, and
 failed TLS handshakes with the address of the peer. Services refused by the authorisation service,
-WebSocket handshakes refused for their origin and federation restores that failed are warnings, so `warn`
-keeps them.
+WebSocket handshakes refused for their origin and federation saves and restores that failed are warnings,
+so `warn` keeps them.
 
 `debug` adds, among other things, the repeated TLS handshake failures and WebSocket origin refusals, the
 messages of the TLS library (target `rustls`; its own detailed messages are at `trace`), and every service
@@ -162,6 +162,8 @@ shows. These are the messages you will see while the RTI runs:
 | `WebSocket handshake refused: origin not allowed` (WARN) | a web page whose origin is not in `websocket_allowed_origins` tried to reach a `ws` or `wss` listener; `origin` is the page's origin (see [browser pages](/docs/server/security/#browser-pages-and-websocket-listeners)). The same origin refused from the same address is logged once a minute, its repetitions at `debug` with `repeated=true` |
 | `reading the FOM modules named by URL` | a Create or Join Federation Execution named FOM modules by URL, which the RTI reads before it carries the service out; `count` is their number and `urls` the URLs, with any user name and password in them masked as `***` (see [FOM modules named by URL](/docs/server/fom-urls/)) |
 | `federation save written`, `federation save read` | only with `save_directory`: a save written to its file, or read back for a restore |
+| `federation save completed`, `federation restore completed` | every federate has finished the save or the restore, with or without `save_directory`; `label` names the save |
+| `federation save failed` (WARN) | the save was not completed; `reason` says why, for example `federate_reported_failure_during_save` |
 | `federation restore failed` (WARN) | a Request Federation Restore was refused or could not be carried out; `label` names the save and `reason` says why, for example a damaged file or one written by an older server (see [federation saves](/docs/server/federation-saves/)) |
 | `HLA_CALL_REQUEST larger than max_message_size dropped` (WARN) | a service call over `max_message_size`, refused (see [message size](/docs/server/configure/#message-size)) |
 

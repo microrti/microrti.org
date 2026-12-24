@@ -19,14 +19,14 @@ standard C++ API.
 
 | Language | Client | How to get it today | Transports | Status | Page |
 | --- | --- | --- | --- | --- | --- |
-| Rust | `microrti-client` 0.7, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
-| Python | `microrti` 0.6, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with wheels for Linux, macOS and Windows and a source distribution, for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
+| Rust | `microrti-client` 0.8, part of MicroRTI | [crates.io](https://crates.io/crates/microrti-client) | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process (cargo feature `embedded`) | Developed and tested with the RTI, in the same repository | [Rust client](/docs/clients/rust/) |
+| Python | `microrti` 0.7, part of MicroRTI, built on the Rust client | [PyPI](https://pypi.org/project/microrti/), with wheels for Linux, macOS and Windows and a source distribution, for CPython 3.11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-python](https://github.com/microrti/microrti-python)), built on the published Rust crates | [Python client](/docs/clients/python/) |
 | Java | `org.microrti:microrti` 0.1, part of MicroRTI, the standard HLA 4 Java API `hla.rti1516_2025` on the Rust client | [Maven Central](https://central.sonatype.com/artifact/org.microrti/microrti), one jar for Linux, macOS and Windows, for Java 11 or later | TCP, TLS, WebSocket, secure WebSocket; an RTI inside your process | Separate repository ([microrti-java](https://github.com/microrti/microrti-java)), built on the published Rust crates; passes the repository's Java interoperability scenarios on the four transports | [Java client](/docs/clients/java/) |
 | C++ | Pitch FedProClient, standard HLA 4 C++ API `rti1516_2025` | Tag v2.1.1 built from GitHub with CMake and protobuf 3.21 | TCP only | Third party; v2.1.1 passes the repository's interoperability scenarios over TCP, by hand on macOS and in a GitHub workflow on Ubuntu 24.04 | [C++ client](/docs/clients/cpp/) |
 
 [An RTI inside your process](/docs/clients/embedded/) is not a client of its own: it is the feature of
 the Rust, Python and Java clients that runs the RTI in the federate's process, with no server. Its page
-shows Rust and Python; the [Java client](/docs/clients/java/#an-rti-inside-your-process) page has the
+shows the three; the [Java client](/docs/clients/java/#an-rti-inside-your-process) page has more on the
 Java one.
 
 The interoperability scenarios of the third-party client are in the repository:

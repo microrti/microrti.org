@@ -36,7 +36,7 @@ Add the client with the feature:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.7", features = ["embedded"] }
+microrti-client = { version = "0.8", features = ["embedded"] }
 ```
 
 This program creates an RTI, connects two federates to it in two different ways, and has one send an
@@ -177,7 +177,7 @@ above builds and runs unchanged with:
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.7", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.8", default-features = false, features = ["embedded"] }
 ```
 
 Since version 0.5.0 such a build still has an HTTP client (ureq, with rustls), which the RTI uses to
@@ -221,7 +221,7 @@ The Python package has `EmbeddedRti` built in, including in the wheels. Its cons
 two keyword arguments, `password` and `tick_period` (in seconds), and it has the same `ambassador()`,
 `register(scheme)`, `unregister(scheme)` and `registered_schemes()` methods (the last two since 0.6.0).
 See [Python client installation](/docs/clients/python/#installation). The following script ran with
-version 0.6.1 of the package.
+version 0.7.0 of the package.
 
 ```python
 import microrti
@@ -370,8 +370,8 @@ real server from Rust instead. The `microrti` crate is the server as a library:
 
 ```toml
 [dependencies]
-microrti = "0.7"
-microrti-client = "0.7"
+microrti = "0.8"
+microrti-client = "0.8"
 ```
 
 ```rust
@@ -421,7 +421,8 @@ limit. Only the session that starts the look-up of an address waits for it, one 
 
 Version 0.5.0 replaced its field `fom_url_directory` by `fom_urls`, of type `FomUrls` (`All`, the
 default, `None` or `Directory(path)`), and added `fom_url_timeout` and `fom_url_root_certificates` to
-`ServerSettings` and to `Rid`. Code that builds either with a struct literal, without
+`ServerSettings` and to `Rid`. Version 0.8.0 added `federate_host_names` and `tls_handshakes_per_address`
+to both. Code that builds either with a struct literal, without
 `..ServerSettings::default()` or `..Rid::default()`, must set them.
 
 ```rust

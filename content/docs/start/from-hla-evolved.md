@@ -347,7 +347,9 @@ _rtiAmbassador.joinFederationExecution("Chat", FEDERATION_NAME, new String[] {fd
 | FedProClient library target | `fedpro_librti1516e` | `fedpro_librti1516_4` |
 
 The Java and C++ method changes for the advisory switches, the multiple name reservation and the
-dimensions are the same, with the C++ spelling.
+dimensions are the same, with the C++ spelling. C++ also renames `getTransportationType` to
+`getTransportationTypeHandle` and `getTransportationName` to `getTransportationTypeName` (10.19, 10.20);
+Java already had the new names.
 
 ### Exceptions
 

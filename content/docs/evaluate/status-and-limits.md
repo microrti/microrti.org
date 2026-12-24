@@ -84,8 +84,8 @@ Pitch FedProClient, an open-source third-party client ([clients](/docs/clients/)
 ## What is not implemented
 
 * Logical time of your own. The RTI creates federation executions in the two standard time types only,
-  `HLAinteger64Time` and `HLAfloat64Time`, although 4.1.5 allows a federation to bring its own. The Rust
-  and Java clients can join such a federation execution on another RTI
+  `HLAinteger64Time` and `HLAfloat64Time`, although 4.1.5 allows a federation to bring its own. The Rust,
+  Python and Java clients can join such a federation execution on another RTI
   ([logical time, explained](/docs/learn/time/#the-two-time-representations)); that has not been tried
   against an RTI of another origin.
 * Accounts and roles for federates. Authorisation is a global password, plus a password per federation
@@ -141,7 +141,7 @@ gives every MOM choice in detail, with the points that are not verified.
 MicroRTI is not certified. No formal conformance test has been run, and the "HLA Conforming" label needs
 test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
-* More than 2 200 tests in the Rust workspace. They drive the engine through its public API and the server
+* More than 2 300 tests in the Rust workspace. They drive the engine through its public API and the server
   over its four transports. The Python and Java clients have tests of their own.
 * Campaigns of generated hostile input: broken Federate Protocol streams, service requests built from the
   protobuf schema, damaged FOM modules, encoded values and save files. None of them may make MicroRTI panic

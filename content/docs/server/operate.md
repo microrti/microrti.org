@@ -175,13 +175,14 @@ handles. The first lines alice and bob said came before the command started and 
 server keeps no traffic, so the stream starts with what is sent after it opens. For the same reason the
 registrations of alice and bob are missing, while the third participant, who joined later, shows from
 `register` to `delete`. The object instances that exist are kept, though:
-[`federation objects`](#look-inside-a-federation-execution) lists them.
+[`federation objects`](#look-inside-a-federation-execution) lists them. A `delete` record comes from a call
+of Delete Object Instance: instances deleted by the resign action of a federate give none.
 
 The federation execution must exist when the command starts; otherwise it fails with exit status 3.
 Once started, it follows the federation execution by its name: if the last federate destroys it and
 another creates it again under the same name, the stream goes on with the new one. It runs until Ctrl-C,
-SIGTERM or SIGHUP, or until a bound you give, and then exits with status 0. A second signal stops it at
-once.
+SIGTERM or SIGHUP, until a bound you give, or until the RTI stops, and then exits with status 0. A second
+signal stops it at once.
 
 | Option | Effect |
 | --- | --- |
@@ -222,7 +223,7 @@ from another run of the same session (`microrti-cli federation watch Chat --json
 `federate_name` is the name of the federate behind the handle in `federate`. Each value has its bytes in
 hexadecimal (`raw`) and, when the FOM data type could decode them, the decoded value (`decoded`); [for scripts and agents](#for-scripts-and-agents) explains the format. When
 the reader falls behind, the server drops records rather than wait, and the stream says how many with a
-record `{"kind": "dropped", "count": n}`.
+record such as `{"kind":"dropped","count":"50416"}`.
 
 ## List the federation executions: federations list
 
@@ -295,7 +296,8 @@ HANDLE               NAME                   CLASS                               
 ```
 
 `--class Participant` keeps one class and its subclasses, and `--registered-by rti`, or a federate handle,
-keeps what one registered. `federation object` shows one instance: who owns each attribute, its last
+keeps what one registered. The command shows one page, 100 instances by default and up to 1000 with
+`--limit`; `--cursor` gives the next one. `federation object` shows one instance: who owns each attribute, its last
 value, decoded, and which federates know the instance, under which class:
 
 ```sh
@@ -415,7 +417,7 @@ microrti-cli trace-rules add --federation Chat --federate-name dave --to both
 
 Start dave, or start it again. The [administration page](/docs/server/admin-page/) shows its calls, and they
 also go to a file in the `trace_directory` of the server, `trace-rule-<rule>-<start time>-1.jsonl`. Without
-`--to both`, there is no file. A rule can choose by federation execution, federate name and federate type
+`--to both` or `--to file`, there is no file. A rule can choose by federation execution, federate name and federate type
 (`--federate-type`); what you leave out matches any. `--services` and `--no-callbacks` are the options of
 `federate trace`.
 

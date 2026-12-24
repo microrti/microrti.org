@@ -480,9 +480,9 @@ microrti: invalid setting `admin.reader_token`: unknown setting (known: listen, 
 ## Command line options
 
 Each option overrides one setting of the file. There is no option for `service_report_directory`,
-`name` or the keys of `[admin]` other than `listen` and the token files. There is none for the password
-itself either: on the command line you only say where to read it, which keeps it out of the process
-list. This is the full help of `microrti` 0.8.0:
+`name`, `authorizer`, the table `[authorization.federation_passwords]` or the keys of `[admin]` other than
+`listen` and the token files. There is none for the password itself either: on the command line you only
+say where to read it, which keeps it out of the process list. This is the full help of `microrti` 0.8.0:
 
 ```sh
 microrti --help

@@ -54,8 +54,9 @@ Windows archives end in `.zip`.
 | Linux with glibc | `x86_64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | `.tar.gz` |
 | Linux, statically linked with musl | `x86_64-unknown-linux-musl` | `aarch64-unknown-linux-musl` | `.tar.gz` |
 
-Use the musl archive on Alpine Linux or when you need a Linux binary that does not depend on the
-system's shared libraries.
+Use the musl archive on Alpine Linux, when you need a Linux binary that does not depend on the system's
+shared libraries, or when `ldd --version` shows a glibc older than 2.35 on x86-64 or 2.39 on ARM64. The
+installers make the same choice.
 
 Download the archive and the file with the same name ending in `.sha256`. On Apple Silicon, verify and
 extract the server archive, then go into the directory it creates:
@@ -322,7 +323,7 @@ A key the RTI does not know is an error, so a misspelt setting does not go unnot
 stops `microrti --config` before it opens any port, with exit status 2:
 
 ```text
-microrti: invalid setting `log_levle`: unknown setting (known: admin, authorization, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, name, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_private_key, tls_self_signed, websocket_allowed_origins)
+microrti: invalid setting `log_levle`: unknown setting (known: admin, authorization, federate_host_names, fom_url_directory, fom_url_root_certificates, fom_url_timeout, fom_urls, listener, log_level, max_message_size, name, rti_timeout_heart, rti_timeout_purge, save_directory, service_report_directory, tick_period_ms, tls_certificate_chain, tls_handshakes_per_address, tls_private_key, tls_self_signed, websocket_allowed_origins)
 ```
 
 [Configure the RTI](/docs/server/configure/) describes every setting, and

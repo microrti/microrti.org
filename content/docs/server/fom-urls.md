@@ -99,8 +99,8 @@ for its modules.
   server that accepted the connection but never answered, Create Federation Execution failed after
   2.02 seconds with `CouldNotOpenFOM`: `no answer within the time limit of the call (2s)`.
 * The RTI reads for at most 8 calls at once. The others wait for a free reader, within their own time
-  limit. One federate can therefore keep the 8 readers busy and make the others wait until their limit;
-  there is no limit per federate or per address.
+  limit. The calls of one connection are read one at a time, but a program that opens eight connections can
+  keep the 8 readers busy and make the others wait until their limit; there is no limit per address.
 
 Calls of one federate are carried out in order, so a call that waits for its modules also delays the
 next call of that federate.
@@ -191,8 +191,8 @@ With the default `fom_urls = "all"`, a federate you do not trust can use a URL i
 * It can have the RTI send an HTTP request to any address the RTI's host reaches, servers inside its own
   network included. The answer tells whether the connection was refused, got no answer in time, or which
   HTTP status came back.
-* It can keep the 8 readers of the RTI busy, so that the modules other federates name by URL wait until
-  their time limit (see [limits on reading](#limits-on-reading)).
+* With eight connections, it can keep the 8 readers of the RTI busy, so that the modules other federates
+  name by URL wait until their time limit (see [limits on reading](#limits-on-reading)).
 
 With authorisation on, the RTI reads nothing for a federate that has not connected with the password. The
 authorisation service is asked before the modules of a Create or Join Federation Execution are read, and

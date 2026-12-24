@@ -33,9 +33,8 @@ save_directory = "/var/lib/microrti/saves"
 ```
 
 The RTI creates the directory at start, and does not start (exit status 2) when it cannot write in it.
-`check-config` refuses the same directories with the same messages and exit status 2, without creating
-anything: it writes a hidden test file in the directory, or in the nearest parent that exists, and
-removes it. Run it as the user the RTI will run as, since the answer holds for the user who runs the
+`check-config` refuses the same directories, also with exit status 2, without creating anything: it
+writes a hidden test file in the directory, or in the nearest parent that exists, and removes it. Run it as the user the RTI will run as, since the answer holds for the user who runs the
 check. Here `ro` is a directory nobody can write in, and `afile` a file:
 
 ```text
@@ -176,21 +175,26 @@ versions 0.5.0 to 0.8.0 all write and read format 8, so a save written by 0.5.0 
 A save written by 0.4.0 or 0.4.1 (format 7) cannot be restored by 0.5.0 or any later version: keep the old
 server, or save again, if you need it.
 
-A restore is refused through Confirm Federation Restoration Request in three cases:
+A restore is refused through Confirm Federation Restoration Request in these cases:
 
 * the label was never saved;
 * the RTI has no `save_directory` and was restarted since the save;
-* the file cannot be read: cut short, changed after it was written, or written in another save format.
+* the file cannot be read: cut short, changed after it was written, or written in another save format;
+* the federation execution was created with other FOM modules than at the save;
+* the joined federates are not as many of each federate type as at the save.
 
 That callback carries no reason, so the RTI logs one in a warning, with the federate that asked and the
 label. Here, in order, the restore of a label that was never saved, of `before-lunch` after its file was
-cut to 1 000 bytes, after one bit of it was flipped, and from a file written by MicroRTI 0.4.1:
+cut to 1 000 bytes, after one bit of it was flipped, from a file written by MicroRTI 0.4.1, with another
+FOM module, and with a federate of another type:
 
 ```text
-WARN microrti::service: federation restore failed session=a1bd121be94d42b2 federation=Lunch federate=HLAfederate-1 label=after-lunch reason=federation execution 'Lunch' has no save labelled 'after-lunch'
-WARN microrti::service: federation restore failed session=24d382077b684c39 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 83f35154, recorded 7461636f)
-WARN microrti::service: federation restore failed session=064a0694a56a81a2 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 502a6f09, recorded 237e05c9)
-WARN microrti::service: federation restore failed session=74e3efae0cb75405 federation=Lunch federate=HLAfederate-1 label=before-lunch reason=not a readable snapshot: format version 7 instead of 8
+WARN microrti::service: federation restore failed session=9fda1eaf0916b854 federation=Lunch federate=cook label=after-lunch reason=federation execution 'Lunch' has no save labelled 'after-lunch'
+WARN microrti::service: federation restore failed session=bf2775a6ee39133c federation=Lunch federate=cook label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 80cfb2dc, recorded 7962202c)
+WARN microrti::service: federation restore failed session=c8afcbeecd4a5d53 federation=Lunch federate=cook label=before-lunch reason=not a readable snapshot: the checksum does not match the content, the snapshot is damaged (CRC-32 72f62f99, recorded 93801d38)
+WARN microrti::service: federation restore failed session=c50d49b67425cb4f federation=Lunch federate=cook label=before-lunch reason=not a readable snapshot: format version 7 instead of 8
+WARN microrti::service: federation restore failed session=19ba6d5a48095a37 federation=Lunch federate=cook label=before-lunch reason=the FDD of the federation execution is not the one that was saved
+WARN microrti::service: federation restore failed session=39a96fe496b98fad federation=Lunch federate=cook label=before-lunch reason=the joined federates do not match the saved federates in number and type
 ```
 
 The checksum catches accidental damage, such as a bad copy or a change by hand. It does not prove who

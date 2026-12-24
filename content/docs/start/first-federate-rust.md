@@ -37,14 +37,14 @@ greetings, two seconds apart, and prints the greetings it receives from the othe
 ```sh
 cargo new hello-federate
 cd hello-federate
-cargo add microrti-client@0.7
+cargo add microrti-client@0.8
 ```
 
 `Cargo.toml` now has the dependency:
 
 ```toml
 [dependencies]
-microrti-client = "0.7"
+microrti-client = "0.8"
 ```
 
 The crate's default feature, `fedpro`, is the client side of the HLA Federate Protocol: it reaches an RTI
@@ -355,31 +355,31 @@ The server prints the address it listens on (`listening on ...`) among its log l
 look like this:
 
 ```text
-2026-12-22T01:05:33.675512Z  INFO microrti: microrti starting version="0.7.2"
-2026-12-22T01:05:33.675557Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
-2026-12-22T01:05:33.675566Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
-listening on tcp://127.0.0.1:52881
-2026-12-22T01:05:33.675776Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:52881
-2026-12-22T01:05:33.675836Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:52881 transport=tcp
+2026-12-24T10:55:07.976934Z  INFO microrti: microrti starting version="0.8.0"
+2026-12-24T10:55:07.976979Z  INFO microrti::server: FOM modules and MIMs named by file:, http: or https: URL are read wherever they are: set fom_urls = "none" or fom_url_directory to restrict this when federates outside a trusted network can reach the RTI timeout=30s
+2026-12-24T10:55:07.976988Z  INFO microrti::server: federation saves are kept in memory and lost when the RTI stops: set save_directory to keep them in files
+2026-12-24T10:55:07.977214Z  INFO microrti::server: RTI listening endpoint=tcp://127.0.0.1:49531
+listening on tcp://127.0.0.1:49531
+2026-12-24T10:55:07.977271Z  INFO microrti_fedpro::server: Federate Protocol listener ready address=127.0.0.1:49531 transport=tcp
 ```
 
 In the second terminal, from the `hello-federate` directory, start `alice` with the address your server
 printed:
 
 ```sh
-cargo run --quiet -- alice tcp://127.0.0.1:52881
+cargo run --quiet -- alice tcp://127.0.0.1:49531
 ```
 
 In the third terminal, within a few seconds, start `bob`:
 
 ```sh
-cargo run --quiet -- bob tcp://127.0.0.1:52881
+cargo run --quiet -- bob tcp://127.0.0.1:49531
 ```
 
 This is what `alice` printed, with `bob` started three seconds after her:
 
 ```text
-[alice] connected to tcp://127.0.0.1:52881
+[alice] connected to tcp://127.0.0.1:49531
 [alice] created the federation execution Greetings
 [alice] joined Greetings
 [alice] sent: Hello from alice (1 of 5)
@@ -399,7 +399,7 @@ This is what `alice` printed, with `bob` started three seconds after her:
 And `bob`:
 
 ```text
-[bob] connected to tcp://127.0.0.1:52881
+[bob] connected to tcp://127.0.0.1:49531
 [bob] the federation execution Greetings already exists
 [bob] joined Greetings
 [bob] sent: Hello from bob (1 of 5)
@@ -557,7 +557,7 @@ The cargo feature `embedded` puts an RTI inside your program, the same engine as
 reached by function calls instead of the network. Turn it on:
 
 ```sh
-cargo add microrti-client@0.7 --features embedded
+cargo add microrti-client@0.8 --features embedded
 ```
 
 In `src/main.rs`, replace the line `use microrti_client::fedpro::DEFAULT_RTI_ADDRESS;` with

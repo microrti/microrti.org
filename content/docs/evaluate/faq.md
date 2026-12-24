@@ -99,8 +99,9 @@ not been tried against another RTI. An RTI without the Federate Protocol cannot 
 Another RTI may also run a federation execution with a logical time implementation of the federation's
 own, which MicroRTI does not create. The Rust client joins it with
 [`join_raw`](/docs/clients/rust/#other-logical-time-implementations), the federate encoding the times
-itself, and the Java client with a [time factory of the federate](/docs/clients/java/#logical-times) on
-its class path. Neither has been tried against an RTI of another origin: their tests play the RTI.
+itself, and so does the [Python client](/docs/clients/python/#limits) since its version 0.7.0. The Java
+client joins it with a [time factory of the federate](/docs/clients/java/#logical-times) on its class path.
+None of them has been tried this way against an RTI of another origin: their tests play the RTI.
 
 ## What is the licence? Can I use MicroRTI commercially?
 
@@ -126,7 +127,7 @@ memory, and they are lost when it stops. Set `save_directory` in the RID (or `--
 save becomes a file that a restore can read after a restart of the RTI; see
 [federation saves](/docs/server/federation-saves/). Since version 0.5.0 that file ends with a
 checksum, and a damaged file is refused. The format of the file has not changed since 0.5.0, so a save
-written by 0.5 restores in 0.7; a file written by a 0.4 server cannot be restored by 0.5 or later. The
+written by 0.5 restores in 0.8; a file written by a 0.4 server cannot be restored by 0.5 or later. The
 interoperability scenarios save and restore two federates. See
 [save and restore](/docs/learn/concepts/#save-and-restore).
 
@@ -152,8 +153,8 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 ## What does MicroRTI not do?
 
 Its RTI has no logical time types of your own: logical time comes in the two representations the
-standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). The Rust
-and Java clients can join a federation execution of another RTI that has one. MicroRTI has no user
+standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). The Rust,
+Python and Java clients can join a federation execution of another RTI that has one. MicroRTI has no user
 accounts or roles for federates, and no library for the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
 the full list, with links to the points where the standard is unclear.
 

@@ -1,7 +1,7 @@
 # MicroRTI
 
 > MicroRTI is an open-source HLA 4 Run-Time Infrastructure (IEEE 1516-2025) for distributed simulation,
-> written in Rust, with federate clients for Rust and Python; Java and C++ clients also work. The
+> written in Rust, with federate clients for Rust, Python and Java; an open-source C++ client also works. The
 > microrti-cli operator tool prints JSON for scripts and AI agents.
 
 MicroRTI implements HLA 4 only, not HLA Evolved (IEEE 1516-2010) or older. It has not been through a formal
@@ -22,6 +22,7 @@ MicroRTI is an HLA RTI: it is not related to the DDS middleware products that ha
 
 - [Evaluate MicroRTI](https://microrti.org/docs/evaluate/): the pages for choosing an RTI
 - [Status and limits](https://microrti.org/docs/evaluate/status-and-limits/): current release and age of the project, version policy, platforms, what is and is not implemented, deviations from the standard, how it is tested, support, reporting a vulnerability
+- [Conformance](https://microrti.org/docs/evaluate/conformance/): what MicroRTI does where the standard leaves a choice, and its known deviations
 - [Speed and footprint](https://microrti.org/docs/evaluate/performance/): measured figures and the conditions of the tests
 - [Questions and answers](https://microrti.org/docs/evaluate/faq/): certification, HLA versions, platforms, licence, limits
 
@@ -41,9 +42,9 @@ MicroRTI is an HLA RTI: it is not related to the DDS middleware products that ha
 - [Federate clients](https://microrti.org/docs/clients/): the four clients compared, and several languages in one federation
 - [Rust client](https://microrti.org/docs/clients/rust/): reference of microrti-client
 - [Python client](https://microrti.org/docs/clients/python/): reference of the package microrti
-- [Java client](https://microrti.org/docs/clients/java/): the standard API hla.rti1516_2025, with the open-source FedProClient
+- [Java client](https://microrti.org/docs/clients/java/): the standard API hla.rti1516_2025, with the library org.microrti:microrti from Maven Central
 - [C++ client](https://microrti.org/docs/clients/cpp/): the standard API rti1516_2025, with the open-source FedProClient
-- [An RTI inside your process](https://microrti.org/docs/clients/embedded/): EmbeddedRti in Rust and Python, without a server
+- [An RTI inside your process](https://microrti.org/docs/clients/embedded/): EmbeddedRti in Rust, Python and Java, without a server
 
 ## RTI server
 
@@ -56,6 +57,11 @@ MicroRTI is an HLA RTI: it is not related to the DDS middleware products that ha
 - [Watch and operate a federation with microrti-cli](https://microrti.org/docs/server/operate/): microrti-cli commands, JSON output examples, environment variables
 - [Operate MicroRTI with an AI agent](https://microrti.org/docs/server/agents/): example prompts
 - [Logs and troubleshooting](https://microrti.org/docs/server/logs-and-troubleshooting/): the server's log, and what to do when a federate cannot connect or a FOM module is refused
+
+## Gateways
+
+- [Gateways](https://microrti.org/docs/gateways/): programs that link other protocols to a federation
+- [DIS gateway](https://microrti.org/docs/gateways/dis/): DIS (IEEE 1278.1) and HLA 4 with the RPR FOM, both ways
 
 ## Reference
 

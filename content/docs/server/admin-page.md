@@ -102,7 +102,9 @@ one of the tokens:
 microrti-cli --rti https://rti.example.org:15170 --token-file reader.token page
 ```
 
-Your browser must trust the certificate of the RTI.
+Your browser must trust the certificate of the RTI. With an
+[authority of your own](/docs/server/security/#make-a-certificate), add its `ca.pem` to the trust store of
+your machine. `microrti-cli` uses that store too, unless you give it `--tls-trust-anchors ca.pem`.
 
 ## Administrator or reader
 

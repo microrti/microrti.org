@@ -115,8 +115,9 @@ defined for the Java API (12.11.3) and for the C++ API (12.12.1.1). In the Java 
 Evolved, Connect takes no credentials.
 
 MicroRTI has `HLAauthorizer` with one global password. A federation execution may also have a password
-of its own, accepted in addition to the global one: that is an extension of 12.6. Use them with TLS so
-that passwords are not sent in clear: see [TLS and authorisation](/docs/server/security/).
+of its own, an extension of 12.6. Connect accepts either password, but only its own then creates, joins or
+destroys that federation execution. Use them with TLS so that passwords are not sent in clear: see
+[TLS and authorisation](/docs/server/security/).
 
 ## New services
 

@@ -19,7 +19,7 @@ used here, [The concepts of HLA, one by one](/docs/learn/concepts/).
 
 ```toml
 [dependencies]
-microrti-client = "0.7"
+microrti-client = "0.8"
 ```
 
 The crate needs Rust 1.88 or later. The build script of its dependency `microrti-proto` compiles the
@@ -38,7 +38,7 @@ A program that only ever uses the RTI in its own process can drop the network pa
 
 ```toml
 [dependencies]
-microrti-client = { version = "0.7", default-features = false, features = ["embedded"] }
+microrti-client = { version = "0.8", default-features = false, features = ["embedded"] }
 ```
 
 ## Connect to an RTI
@@ -476,7 +476,7 @@ the bytes are truncated or are not valid UTF-16.
 
 ### The microrti-encoding crate
 
-For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.7).
+For the other data types, add [`microrti-encoding`](https://docs.rs/microrti-encoding) (version 0.8).
 Its typed layer has a Rust type for each basic representation (`HLAinteger32BE(i32)`,
 `HLAfloat64BE(f64)`, `HLAoctet(u8)` and the others), the strings, arrays as `Vec<T>` and `[T; N]`, and
 macros for records and enumerations, which apply the padding rules of IEEE 1516.2:
@@ -514,8 +514,8 @@ of a FOM by its name, to and from a self-describing `Value`. It needs the FOM mo
 
 ```toml
 [dependencies]
-microrti-encoding = { version = "0.7", features = ["fom"] }
-microrti-fom = "0.7"
+microrti-encoding = { version = "0.8", features = ["fom"] }
+microrti-fom = "0.8"
 ```
 
 ```rust
@@ -556,7 +556,7 @@ The exceptions you are most likely to meet first, each produced by a test progra
 
 | Exception | When |
 | --- | --- |
-| `ConnectionFailed` | the RTI cannot be reached, the address scheme is unknown, or a `TLS_` setting is unusable on a `tls://` or `wss://` address |
+| `ConnectionFailed` | the RTI cannot be reached, the address scheme is unknown, or no trust anchors are in effect on a `tls://` or `wss://` address and a settings line looks like a mistyped `TLS_TRUST_ANCHORS` or is an unusable `TLS_` line ([above](#connection-settings)) |
 | `Unauthorized` | the RTI requires credentials, or they are wrong |
 | `NotConnected` | a service is called before Connect, or after the connection was lost |
 | `AlreadyConnected` | Connect is called twice on one ambassador |

@@ -585,8 +585,8 @@ The Python layer converts values, carries callbacks into Python and keeps the in
 way. Names follow the Rust client on purpose, so the [Rust client](/docs/clients/rust/) documentation
 and the docstrings describe the same services.
 
-The network demonstrations on this page ran with version 0.6.1 of the package, installed from PyPI,
-against the `microrti` server 0.7.2 of the GitHub release, over the standard Federate Protocol. They
+The network demonstrations on this page ran with version 0.7.0 of the package, installed from PyPI,
+against the `microrti` server 0.8.0 of the GitHub release, over the standard Federate Protocol. They
 include the connection settings and the errors above, the lost connection, the time limit on services,
 the chat in which a Python and a Rust federate shared a room, the scripts of
 [your first federate in Python](/docs/start/first-federate-python/) over all four transports, and the
