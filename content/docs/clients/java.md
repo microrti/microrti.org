@@ -39,12 +39,12 @@ Maven:
 <dependency>
   <groupId>org.microrti</groupId>
   <artifactId>microrti</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
 </dependency>
 ```
 
-With Gradle, `implementation("org.microrti:microrti:0.1.2")` in the Kotlin DSL, or
-`implementation 'org.microrti:microrti:0.1.2'` in Groovy, with `mavenCentral()` among the repositories.
+With Gradle, `implementation("org.microrti:microrti:0.1.3")` in the Kotlin DSL, or
+`implementation 'org.microrti:microrti:0.1.3'` in Groovy, with `mavenCentral()` among the repositories.
 
 The same jar runs on eight platforms, with nothing to compile and no Rust:
 
@@ -68,9 +68,9 @@ inside the process. One sends an interaction and the other receives it. Java 11 
 source file directly, so the jar and the file are all you need:
 
 ```sh
-curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.2/microrti-0.1.2.jar
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/hello/Hello.java
-java -cp microrti-0.1.2.jar Hello.java
+curl -fsSLO https://repo1.maven.org/maven2/org/microrti/microrti/0.1.3/microrti-0.1.3.jar
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.3/examples/hello/Hello.java
+java -cp microrti-0.1.3.jar Hello.java
 ```
 
 ```text
@@ -131,9 +131,9 @@ them. Here it joined a room over WebSocket, where Rust, Python and C++ federates
 run is in [Federate clients](/docs/clients/#several-languages-in-one-federation)):
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/chat/Chat.java
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.2/examples/chat/Chat.xml
-java -cp microrti-0.1.2.jar Chat.java --name java --rti ws://127.0.0.1:53005 --fom Chat.xml
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.3/examples/chat/Chat.java
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-java/v0.1.3/examples/chat/Chat.xml
+java -cp microrti-0.1.3.jar Chat.java --name java --rti ws://127.0.0.1:53005 --fom Chat.xml
 ```
 
 ```text
@@ -299,8 +299,8 @@ there is one. An ambassador that is no longer reachable is closed, except while 
   `HLAfloat64Time` needs a factory of that implementation on the class path
   ([logical times](#logical-times)); without one, Join throws `CouldNotCreateLogicalTimeFactory`.
 * A thread waiting in Evoke Callback is not woken by `Thread.interrupt()`: give the wait a bound. Two
-  threads that evoke the callbacks of one ambassador take turns, but in version 0.1.2 one that evokes in a
-  loop can keep the other waiting: evoke each ambassador from one thread.
+  threads that evoke the callbacks of one ambassador take turns; before version 0.1.3, one that evoked
+  in a loop could keep the other waiting.
 * A service waits for the answer of the RTI without a time limit of its own.
 * Authorisation is the RTI's: the client presents credentials and has no `Authorizer` of its own.
 * The project follows Semantic Versioning: until 1.0, a minor release may break the classes of

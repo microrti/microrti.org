@@ -13,8 +13,8 @@ where it departs from the standard, how it is checked in place of a certificatio
 
 ## Current version
 
-MicroRTI 0.8.1 was released on 24 December 2026. The Python client that goes with it is version 0.7.1,
-built on the 0.8.1 crates; the Java client is at version 0.1.2, built on the 0.8.0 crates. Each client has version numbers of its
+MicroRTI 0.8.1 was released on 24 December 2026. The clients that go with it, built on the 0.8.1
+crates, are the Python client 0.7.1 and the Java client 0.1.3. Each client has version numbers of its
 own, and its release notes name the crates it is built on. The [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md)
 lists every change.
 

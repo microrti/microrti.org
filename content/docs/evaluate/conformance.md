@@ -58,21 +58,21 @@ longer exists, or when a row of the tables of choices, exceptions and deviations
 
 ## The Java client
 
-[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md) of the
-[Java client](/docs/clients/java/), at release 0.1.2, is about what happens inside the library: the
+[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md) of the
+[Java client](/docs/clients/java/), at release 0.1.3, is about what happens inside the library: the
 standard Java API, the conversion of arguments and callbacks, logical times, the encoding helpers, threads
 and the life of an ambassador. What a service does is for the RTI to decide; with MicroRTI, the page above
 says it.
 
 | Section | What it holds |
 | --- | --- |
-| [What the library claims](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#what-the-library-claims) | the package `hla.rti1516_2025` as the standard publishes it, every method of `RTIambassador` and every callback with exactly the exceptions of its signature, `RtiFactoryFactory` under the name `MicroRTI`, the two standard time types, the encoding helpers, the threads of 12.8, and the Federate Protocol through the Rust client |
-| [Declared limits](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#declared-limits) | among them Java 11 and the eight platforms of the jar, Evoke Callback and `Thread.interrupt()`, and services without a time limit of their own |
-| [What the library adds to the standard API](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#what-the-library-adds-to-the-standard-api) | `MicroRtiAmbassador`, `EmbeddedRti` and the address `embedded:`, `FomUrlPolicy` and the system properties, all in `org.microrti` |
-| [Choices where the standard leaves room](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#choices-where-the-standard-leaves-room) | by subject: services and their arguments, FOM module designators, callbacks and threads, the life of an ambassador, collections, logical times, encoding helpers |
-| [Exceptions that cannot occur](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#exceptions-that-cannot-occur) | exceptions the library never raises itself, such as `InvalidOrderType`, which a Java enumeration cannot produce |
-| [Known deviations](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#known-deviations) | for example: a FOM module file that the library cannot read is reported before exceptions that only the RTI can know, since the file has to be read to be sent; and the library registers no `HLAauthorizer`, since authorisation is the RTI's |
-| [Inconsistencies noticed in the standard](https://github.com/microrti/microrti-java/blob/v0.1.2/docs/CONFORMANCE.md#inconsistencies-noticed-in-the-standard) | editorial points of the Java API and of its clause, 12.11 |
+| [What the library claims](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#what-the-library-claims) | the package `hla.rti1516_2025` as the standard publishes it, every method of `RTIambassador` and every callback with exactly the exceptions of its signature, `RtiFactoryFactory` under the name `MicroRTI`, the two standard time types, the encoding helpers, the threads of 12.8, and the Federate Protocol through the Rust client |
+| [Declared limits](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#declared-limits) | among them Java 11 and the eight platforms of the jar, Evoke Callback and `Thread.interrupt()`, and services without a time limit of their own |
+| [What the library adds to the standard API](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#what-the-library-adds-to-the-standard-api) | `MicroRtiAmbassador`, `EmbeddedRti` and the address `embedded:`, `FomUrlPolicy` and the system properties, all in `org.microrti` |
+| [Choices where the standard leaves room](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#choices-where-the-standard-leaves-room) | by subject: services and their arguments, FOM module designators, callbacks and threads, the life of an ambassador, collections, logical times, encoding helpers |
+| [Exceptions that cannot occur](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#exceptions-that-cannot-occur) | exceptions the library never raises itself, such as `InvalidOrderType`, which a Java enumeration cannot produce |
+| [Known deviations](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#known-deviations) | for example: a FOM module file that the library cannot read is reported before exceptions that only the RTI can know, since the file has to be read to be sent; and the library registers no `HLAauthorizer`, since authorisation is the RTI's |
+| [Inconsistencies noticed in the standard](https://github.com/microrti/microrti-java/blob/v0.1.3/docs/CONFORMANCE.md#inconsistencies-noticed-in-the-standard) | editorial points of the Java API and of its clause, 12.11 |
 
 `ConformancePageTest`, in the Java repository, checks that page the same way, and also that its other
 links lead somewhere.
