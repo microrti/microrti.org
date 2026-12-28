@@ -265,8 +265,9 @@
   }
 }
 
-/* The colour theme button (layouts/_partials/theme-toggle.html): a round icon showing the current choice. */
-.mrti-theme-toggle {
+/* The round icons: the links of the home page header (layouts/_partials/landing-links.html) and the colour
+   theme button (layouts/_partials/theme-toggle.html). */
+.mrti-icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -282,19 +283,30 @@
   cursor: pointer;
 }
 
-.mrti-theme-toggle:hover {
+/* Over the colours the theme gives to links, visited or not. */
+a.mrti-icon-button,
+a.mrti-icon-button:visited {
+  color: var(--mrti-toggle-fg);
+}
+
+.mrti-icon-button:hover {
   filter: brightness(1.15);
 }
 
-.mrti-theme-toggle:focus-visible {
+.mrti-icon-button:focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
-.mrti-theme-toggle svg {
-  display: none;
+.mrti-icon-button svg {
+  display: block;
   width: 1.15rem;
   height: 1.15rem;
+}
+
+/* The theme button shows the current choice only. */
+.mrti-theme-toggle svg {
+  display: none;
 }
 
 :root[data-theme="auto"] .mrti-theme-toggle .auto,
@@ -317,18 +329,24 @@
   }
 }
 
-/* Home page header: the button on the line of the links. The theme puts a margin under the list of links,
-   which would centre the button lower; the margin goes under the whole bar instead. */
-.mrti-landing-nav {
+/* Home page header: the links and the theme button, one row of evenly spaced icons at the right. */
+.mrti-landing-nav,
+.mrti-landing-nav > ul {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-8);
+}
+
+.mrti-landing-nav {
   margin-bottom: var(--space-16);
 }
 
-.mrti-landing-nav > ul {
+.mrti-landing-nav > ul,
+.mrti-landing-nav > ul > li {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* Links in the text are underlined, so that they do not depend on colour alone; the theme underlines

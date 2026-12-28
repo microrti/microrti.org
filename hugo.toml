@@ -27,30 +27,25 @@ copyright = 'An independent open-source project, under the [Apache License 2.0](
   upstreamRef = 'main'
 
 [menu]
-  [[menu.home]]
-    name = 'Get started'
-    pageRef = '/docs/start/'
-    weight = 5
+  # The header of the home page, as icons: layouts/_partials/landing-links.html holds the drawings.
   [[menu.home]]
     name = 'Documentation'
     pageRef = '/docs/'
     weight = 10
+    [menu.home.params]
+      icon = 'book'
+  [[menu.home]]
+    name = 'Download'
+    url = 'https://github.com/microrti/microrti/releases/latest'
+    weight = 20
+    [menu.home.params]
+      icon = 'download'
   [[menu.home]]
     name = 'GitHub'
     url = 'https://github.com/microrti'
-    weight = 20
-  [[menu.home]]
-    name = 'crates.io'
-    url = 'https://crates.io/crates/microrti'
     weight = 30
-  [[menu.home]]
-    name = 'PyPI'
-    url = 'https://pypi.org/project/microrti/'
-    weight = 40
-  [[menu.home]]
-    name = 'Releases'
-    url = 'https://github.com/microrti/microrti/releases'
-    weight = 50
+    [menu.home.params]
+      icon = 'github'
   [[menu.after]]
     name = 'GitHub'
     url = 'https://github.com/microrti/microrti'
