@@ -248,11 +248,12 @@ A federation cannot bring a representation of its own to MicroRTI. A joining fed
 representation from Join Federation Execution (in Rust, `rti.time_kind()`), and
 `microrti-cli federations list` shows it for every federation execution.
 
-Another RTI may accept a representation of the federation's own. The Rust, Python and Java clients can join
+Another RTI may accept a representation of the federation's own. The Rust, Python, Java and C++ clients can join
 such a federation execution when the federate encodes its times itself: in Rust with
 [`join_raw`](/docs/clients/rust/#other-logical-time-implementations), in Python with
-[`join_raw`](/docs/clients/python/#limits) too, since version 0.7.0 of the client, and in Java with a
-[time factory of the federate](/docs/clients/java/#logical-times).
+[`join_raw`](/docs/clients/python/#limits) too, since version 0.7.0 of the client, in Java with a
+[time factory of the federate](/docs/clients/java/#logical-times), and in C++ with a
+[logical time library of the federation](/docs/clients/cpp/#logical-times).
 
 Choose `HLAinteger64Time` when your model advances in fixed steps (ticks, milliseconds): comparisons are
 exact. With `HLAfloat64Time`, remember that floating-point sums round: ten steps of 0.1 do not add up to

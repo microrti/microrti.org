@@ -1,18 +1,19 @@
 ---
 aliases: ["/docs/guides/embedded/"]
 title: "An RTI inside your process"
-seoTitle: "Embedded HLA RTI for Rust, Python and Java programs | MicroRTI"
+seoTitle: "Embedded HLA RTI for Rust, Python, Java and C++ | MicroRTI"
 weight: 50
-description: "Run the MicroRTI HLA 4 RTI inside a Rust, Python or Java program, with no server and no network: for tests, notebooks, single-process simulations and demos."
+description: "Run the MicroRTI HLA 4 RTI inside a Rust, Python, Java or C++ program, with no server and no network: for tests, notebooks, single-process simulations and demos."
 ---
 
 # An RTI inside your process
 
 An RTI inside your process is the MicroRTI engine, the HLA 4 RTI itself, run in your own program. The
 Rust client `microrti-client` carries it with the cargo feature `embedded`, the Python package has it as
-`EmbeddedRti`, and the Java client as `org.microrti.EmbeddedRti`. Your program creates the RTI in its own
+`EmbeddedRti`, the Java client as `org.microrti.EmbeddedRti` and the C++ client as
+`microrti::EmbeddedRti`. Your program creates the RTI in its own
 memory, and its federates connect to it with plain function calls. There is no `microrti` server to start
-and no port to choose, and the Federate Protocol is not used. This page shows the three clients, and what
+and no port to choose, and the Federate Protocol is not used. This page shows the four clients, and what
 changes compared with a server.
 
 ## When to use it
@@ -324,6 +325,40 @@ unregistered: true
 
 `setFomUrlPolicy` and `setFomUrlTimeout` restrict the FOM modules it reads by URL. The
 [Java client](/docs/clients/java/#an-rti-inside-your-process) page has the rest.
+
+## C++
+
+The C++ client has the same RTI as `microrti::EmbeddedRti`, in the header `MicroRTI/EmbeddedRti.h`.
+`embedded:` names an RTI of the process that the client creates the first time it is named. An object of
+your own takes a password or a tick period, and `registerScheme` gives it an address until
+`unregisterScheme`:
+
+```cpp
+microrti::EmbeddedRti rti(microrti::EmbeddedRti::Settings().withPassword(L"open sesame"));
+rti.registerScheme(L"lab");
+// Standard API only from here: the RTI address "lab:" leads to the RTI above.
+NullFederateAmbassador federateAmbassador;
+std::unique_ptr<RTIambassador> const federate = RTIambassadorFactory().createRTIambassador();
+RtiConfiguration const configuration = RtiConfiguration::createConfiguration().withRtiAddress(L"lab:");
+try {
+   federate->connect(federateAmbassador, HLA_EVOKED, configuration);
+} catch (Unauthorized const& refused) {
+   std::wcout << L"refused: " << refused.what() << std::endl;
+}
+federate->connect(federateAmbassador, HLA_EVOKED, configuration, HLAplainTextPassword(L"open sesame"));
+std::wcout << L"connected to lab:" << std::endl;
+federate->disconnect();
+std::wcout << L"unregistered: " << std::boolalpha << rti.unregisterScheme(L"lab") << std::endl;
+```
+
+```text
+refused: this RTI requires credentials
+connected to lab:
+unregistered: true
+```
+
+`setFomUrlPolicy` and `setFomUrlTimeout` restrict the FOM modules it reads by URL. The
+[C++ client](/docs/clients/cpp/#an-rti-inside-your-process) page has the rest.
 
 ## What differs from a server
 

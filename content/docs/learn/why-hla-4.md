@@ -75,17 +75,17 @@ into callbacks. The rules of HLA, such as who receives what, when time may advan
 attribute, are applied by the RTI alone. So a client library works with any RTI that speaks the
 protocol, and the federates of one federation can use different libraries.
 
-With MicroRTI, the C++ client is Pitch FedProClient, an open-source library that MicroRTI did not write,
-used against the `microrti` server ([C++ client](/docs/clients/cpp/)); its Java variant works with it too
-([other Java clients](/docs/clients/java/#other-java-clients)). In the other direction, the Rust, Python
-and Java clients of MicroRTI can join another RTI that serves the protocol
+The open-source Pitch FedProClient, for instance, a library that MicroRTI did not write, works with the
+`microrti` server in Java ([other Java clients](/docs/clients/java/#other-java-clients)) and in C++
+([other C++ clients](/docs/clients/cpp/#other-c-clients)). In the other direction, the clients of MicroRTI
+can join another RTI that serves the protocol
 ([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).
 
 ### A federate can be written in any language
 
 The messages are protobuf messages (Annex D), and protobuf has code generators for most programming
 languages. A client for a new language is an implementation of a protocol, not a port of an RTI.
-MicroRTI has clients for Rust, Python and Java, and the RTI cannot tell which language a federate is
+MicroRTI has clients for Rust, Python, Java and C++, and the RTI cannot tell which language a federate is
 written in, so one federation can mix them:
 [several languages in one federation](/docs/clients/#several-languages-in-one-federation).
 
@@ -183,10 +183,9 @@ An RTI for HLA Evolved is more than a server. It needs a library of its own for 
 into every federate, and for C++ one for each platform and compiler. Only federates built against those
 libraries can use it.
 
-An RTI for HLA 4 is a server that speaks a published protocol. The client libraries that exist already
-work with it, so MicroRTI takes its C++ client from a library it did not write. Its Java client is the
-standard Java API on top of its Rust client, whose sessions and transports serve Rust, Python and Java
-alike.
+An RTI for HLA 4 is a server that speaks a published protocol, and the client libraries that exist already
+work with it. The Python, Java and C++ clients of MicroRTI are thin: the standard Java API, the standard C++
+API and a Python one on top of its Rust client, whose sessions and transports serve all four languages.
 
 One edition also means one set of rules. The engine of MicroRTI is one deterministic state machine,
 checked clause by clause against one text. Serving two editions would put two behaviours behind many

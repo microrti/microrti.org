@@ -1,6 +1,6 @@
 {{- /*
   Structured data for search engines (JSON-LD). The home page describes the organisation, the site, the
-  server and its source code, and the Python and Java clients; the other pages are a WebPage of that site,
+  server and its source code, and the Python, Java and C++ clients; the other pages are a WebPage of that site,
   with their place in the menu. Replaces Hugo's partial of this name, called by the theme, which writes
   microdata with the dates of the page: the pages are not articles and carry no date.
   The version, the download and the release notes are written only when the site is built from a
@@ -88,7 +88,16 @@
         "programmingLanguage" "Java"
         "license" $licence
         "author" $organization
-        "sameAs" (slice "https://central.sonatype.com/artifact/org.microrti/microrti")))
+        "sameAs" (slice "https://central.sonatype.com/artifact/org.microrti/microrti"))
+      (dict
+        "@type" "SoftwareSourceCode"
+        "@id" (printf "%s#cpp-client" $home)
+        "name" "MicroRTI C++ client"
+        "url" (absURL "docs/clients/cpp/")
+        "codeRepository" "https://github.com/microrti/microrti-cpp"
+        "programmingLanguage" "C++"
+        "license" $licence
+        "author" $organization))
   -}}
 {{- else if ne .Kind "404" -}}
   {{- /* Google wants two pages or more in a trail, and does not need the home page there: it is left

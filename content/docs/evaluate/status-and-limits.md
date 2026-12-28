@@ -78,14 +78,14 @@ established and what is not. A few points depart from the standard or settle wha
 
 Around the RTI, the server has an HTTP [administration API](/docs/reference/admin-api/), the operator tool
 `microrti-cli` and an [administration page](/docs/server/admin-page/) for browsers. The project has
-clients in Rust, Python and Java, the Java one on the standard HLA 4 Java API; for C++, federates use
-Pitch FedProClient, an open-source third-party client ([clients](/docs/clients/)).
+clients in Rust, Python, Java and C++, the last two on the standard HLA 4 APIs
+([clients](/docs/clients/)).
 
 ## What is not implemented
 
 * Logical time of your own. The RTI creates federation executions in the two standard time types only,
   `HLAinteger64Time` and `HLAfloat64Time`, although 4.1.5 allows a federation to bring its own. The Rust,
-  Python and Java clients can join such a federation execution on another RTI
+  Python, Java and C++ clients can join such a federation execution on another RTI
   ([logical time, explained](/docs/learn/time/#the-two-time-representations)); that has not been tried
   against an RTI of another origin.
 * Accounts and roles for federates. Authorisation is a global password, plus a password per federation
@@ -130,9 +130,9 @@ meets first:
   `HLAauthorizer` (12.6), which has one password.
 * Logical time. The RTI has only the two standard time types (see above).
 
-[Conformance claims and choices](/docs/evaluate/conformance/) presents the two pages that list them all,
+[Conformance claims and choices](/docs/evaluate/conformance/) presents the pages that list them all,
 each with its clause, its reason and a test: 102 choices for the RTI and the Rust crates, and those of the
-Java client. The
+Java and C++ clients. The
 [engine README at 0.8.1](https://github.com/microrti/microrti/blob/v0.8.1/crates/microrti-engine/README.md#mom-what-the-standard-leaves-open-and-what-is-not-verified)
 gives every MOM choice in detail, with the points that are not verified.
 
@@ -142,7 +142,7 @@ MicroRTI is not certified. No formal conformance test has been run, and the "HLA
 test results certified by a recognised authority (IEEE 1516.1-2025, 13.2). This is what exists instead:
 
 * More than 2 300 tests in the Rust workspace. They drive the engine through its public API and the server
-  over its four transports. The Python and Java clients have tests of their own.
+  over its four transports. The Python, Java and C++ clients have tests of their own.
 * Campaigns of generated hostile input: broken Federate Protocol streams, service requests built from the
   protobuf schema, damaged FOM modules, encoded values and save files. None of them may make MicroRTI panic
   or wait without end.
@@ -164,8 +164,8 @@ The third-party scenarios use two federates at most, and leave some services out
 
 ## Your federates are not tied to MicroRTI
 
-Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own Rust,
-Python and Java ones included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
+Java and C++ federates are written against the standard HLA 4 APIs. Every client, MicroRTI's own ones
+included, speaks only the standard Federate Protocol to the RTI. A federate can therefore
 join another RTI that serves that protocol, with its FOM modules. This has been tried with one other RTI
 so far, Pitch pRTI Free, on a 24-step scenario
 ([questions and answers](/docs/evaluate/faq/#can-microrti-federates-join-another-rti)).

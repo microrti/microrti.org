@@ -239,17 +239,16 @@ numbers with wrap-around, message histories, heartbeats, resume and the four tra
   version other than 1 is refused. A broken connection, or silence for `RTI_TIMEOUT_HEART`, makes the
   session inactive. It keeps its state and buffers what it has to send until the federate resumes it or
   `RTI_TIMEOUT_PURGE` ends it.
-* **Federate side**, in the Rust client, and so in the Python and Java clients built on it. A broken
+* **Federate side**, in the Rust client, and so in the Python, Java and C++ clients built on it. A broken
   connection is repaired by reconnecting and resuming, for up to `FED_TIMEOUT_RECONNECT`. Calls waiting
   for an answer meanwhile are neither lost nor carried out twice, and the federate notices nothing. If the resume does not succeed in time,
   the federate gets the Connection Lost callback (4.4).
 * **Message size.** The standard sets no limit. Each side of MicroRTI has one, 64 MiB by default for the
   server ([message size](/docs/server/configure/#message-size)).
 
-The C++ client that MicroRTI documents is not part of it. It comes from Pitch FedProClient, an
-open-source library, and talks to the `microrti` server over this protocol
-([C++ client](/docs/clients/cpp/)), as its Java variant does
-([other Java clients](/docs/clients/java/#other-java-clients)).
+Clients of another origin talk to the `microrti` server over this protocol too. The open-source Pitch
+FedProClient does, in Java ([other Java clients](/docs/clients/java/#other-java-clients)) and in C++
+([other C++ clients](/docs/clients/cpp/#other-c-clients)).
 
 ## See it in practice
 

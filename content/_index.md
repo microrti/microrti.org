@@ -39,12 +39,12 @@ They connect over TCP, TLS or WebSocket using the [standard HLA 4 Federate Proto
 - **The data model and resilience too.** **FOM modules**, the XML files that declare what federates
   exchange, and their merging; federation save and restore; and **session resume**, by which a federate
   whose connection breaks carries on where it was.
-- **Four languages, one protocol.** MicroRTI's own [Rust](/docs/clients/rust/),
-  [Python](/docs/clients/python/) and [Java](/docs/clients/java/) clients, and for [C++](/docs/clients/cpp/)
-  an open-source third-party client. In Java and C++, your code stays on the standard HLA 4 APIs.
+- **Four languages, one protocol.** MicroRTI has its own [Rust](/docs/clients/rust/),
+  [Python](/docs/clients/python/), [Java](/docs/clients/java/) and [C++](/docs/clients/cpp/) clients. In
+  Java and C++, your code stays on the standard HLA 4 APIs.
 - **Your DIS simulators too.** The [DIS gateway](/docs/gateways/dis/) brings simulators that speak DIS
   (IEEE 1278.1) into an HLA 4 federation through the RPR FOM 2.0, both ways, without changing them.
-- **No server for tests.** In Rust, Python and Java, the RTI can run inside your process, as [an embedded HLA RTI](/docs/clients/embedded/):
+- **No server for tests.** In Rust, Python, Java and C++, the RTI can run inside your process, as [an embedded HLA RTI](/docs/clients/embedded/):
   unit tests and [Monte-Carlo runs](/docs/learn/monte-carlo/) need no network.
 - **See inside a federation without joining it.** A [page in your browser](/docs/server/admin-page/) and
   [`microrti-cli`](/docs/server/operate/) show federates, logical time, objects and traffic.
@@ -127,7 +127,7 @@ bob received: Hello, bob
 | Rust client | [`microrti-client`](https://crates.io/crates/microrti-client) on crates.io, documented on [docs.rs](https://docs.rs/microrti-client); see [Rust client](/docs/clients/rust/) |
 | Python client | [`microrti` on PyPI](https://pypi.org/project/microrti/), source in [microrti/microrti-python](https://github.com/microrti/microrti-python); see [HLA client for Python (pip install microrti)](/docs/clients/python/#installation) |
 | Java client | [`org.microrti:microrti` on Maven Central](https://central.sonatype.com/artifact/org.microrti/microrti), source in [microrti/microrti-java](https://github.com/microrti/microrti-java); see [Java client](/docs/clients/java/) |
-| C++ client | Your code stays on the standard HLA 4 C++ API, with Pitch FedProClient, an open-source third-party client; see [C++ client](/docs/clients/cpp/) |
+| C++ client | [Archives for Linux, macOS and Windows](https://github.com/microrti/microrti-cpp/releases), source in [microrti/microrti-cpp](https://github.com/microrti/microrti-cpp); see [C++ client](/docs/clients/cpp/) |
 | Source code | [microrti/microrti](https://github.com/microrti/microrti), in the [microrti](https://github.com/microrti) organisation on GitHub |
 
 ## Project status {anchor=false}

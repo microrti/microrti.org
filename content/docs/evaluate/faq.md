@@ -71,10 +71,7 @@ machine or another load can differ a lot: measure your own federation before you
 ## Can federates written in different languages share a federation?
 
 Yes. They all speak the Federate Protocol, and the RTI does not know in which language a federate is
-written. MicroRTI has clients in Rust, Python and Java (the Python and Java clients are layers over the
-Rust one), and the C++ client is the open-source Pitch FedProClient. A mixed federation has been checked:
-a C++ federate built on Pitch FedProClient took part in the chat room of the Rust `chat` federate,
-whichever started first.
+written. MicroRTI has clients in Rust, Python, Java and C++; the last three are layers over the Rust one.
 [Several languages in one federation](/docs/clients/#several-languages-in-one-federation) shows a run
 with a Rust, a Python, a Java and a C++ federate in one room.
 
@@ -154,14 +151,14 @@ Allow Relaxed DDM switch says. See [data distribution management](/docs/learn/co
 
 Its RTI has no logical time types of your own: logical time comes in the two representations the
 standard defines (see [HLA time management](/docs/learn/time/#the-two-time-representations)). The Rust,
-Python and Java clients can join a federation execution of another RTI that has one. MicroRTI has no user
+Python, Java and C++ clients can join a federation execution of another RTI that has one. MicroRTI has no user
 accounts or roles for federates, and no library for the APIs of earlier HLA editions. [Status and limits](/docs/evaluate/status-and-limits/#what-is-not-implemented) has
 the full list, with links to the points where the standard is unclear.
 
 ## Do I need the server, or can everything run in one process?
 
 Both work. `EmbeddedRti` runs the RTI inside your process, for tests, scripts and notebooks, in Rust,
-Python and Java. The federates of that process share it as they would share a server, but federates in other
+Python, Java and C++. The federates of that process share it as they would share a server, but federates in other
 processes cannot reach it. See
 [an RTI inside your process](/docs/clients/embedded/).
 
@@ -194,9 +191,9 @@ Logs, error messages and common problems are in [logs and troubleshooting](/docs
 
 Open an issue in the [issue tracker on GitHub](https://github.com/microrti/microrti/issues), for questions
 too: the repository has no discussion board. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/#report-a-problem)
-says what to put in it. A bug in the Python or Java client goes to the tracker of its repository
+says what to put in it. A bug in the Python, Java or C++ client goes to the tracker of its repository
 ([microrti-python](https://github.com/microrti/microrti-python/issues),
-[microrti-java](https://github.com/microrti/microrti-java/issues)), and one in Pitch FedProClient to its
-own repository. To change the code
+[microrti-java](https://github.com/microrti/microrti-java/issues),
+[microrti-cpp](https://github.com/microrti/microrti-cpp/issues)). To change the code
 yourself, read [the rules for contributors](/docs/reference/contributing/).
 

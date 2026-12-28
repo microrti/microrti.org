@@ -19,7 +19,7 @@ browser. [Install and run the RTI](/docs/start/install/) gets it on your machine
 * **A server of its own.** `microrti` runs as a separate process, on your machine or on a shared one.
   Federates in any language and on any machine that reaches it connect over the network. This section is
   about that server.
-* **Inside your process.** `EmbeddedRti` runs the same RTI inside a Rust, Python or Java program, for
+* **Inside your process.** `EmbeddedRti` runs the same RTI inside a Rust, Python, Java or C++ program, for
   tests, scripts and notebooks. Only the federates of that process can reach it. See
   [an RTI inside your process](/docs/clients/embedded/).
 

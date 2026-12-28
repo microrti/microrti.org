@@ -72,10 +72,26 @@ room; a line with a single `.` leaves.
 
 ### Build and run the C++ sample
 
-This needs CMake 3.19 or later, a C++14 compiler and protobuf 3.21. Build protobuf 3.21.12 into
-`protobuf-install` in your working directory, as
-[C++ client](/docs/clients/cpp/#build-protobuf-321) shows. Then build the sample, from the directory
-that holds `FedProClient`, with a CMake file of your own that builds the library from its source list:
+This needs CMake 3.19 or later, a C++14 compiler and protobuf 3.21. The generated protobuf sources of
+FedProClient were made for protobuf 3.21 and refuse other runtime versions. Its CMake file looks for 3.21.x
+and, when it finds none, builds nothing without failing. So build protobuf 3.21.12 once, as a static library
+in `protobuf-install`, in the directory that holds `FedProClient`:
+
+```sh
+curl -LO https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protobuf-cpp-3.21.12.tar.gz
+tar xzf protobuf-cpp-3.21.12.tar.gz
+cmake -S protobuf-3.21.12 -B protobuf-build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+  -Dprotobuf_BUILD_TESTS=OFF -Dprotobuf_BUILD_PROTOC_BINARIES=OFF -Dprotobuf_WITH_ZLIB=OFF \
+  -DCMAKE_INSTALL_PREFIX="$PWD/protobuf-install"
+cmake --build protobuf-build --parallel
+cmake --install protobuf-build
+```
+
+The SHA-256 of the archive is `4eab9b524aa5913c6fffb20b2a8abf5ef7f95a80bc0701f3a6dbb4c607f73460`.
+`-DCMAKE_POLICY_VERSION_MINIMUM=3.5` is there for CMake 4, which refuses the minimum version that
+protobuf 3.21 declares. Then build the sample, from the same directory, with a CMake file of your own that
+builds the library from its source list:
 
 ```sh
 mkdir chat-evolved && cd chat-evolved
@@ -95,10 +111,13 @@ set(FEDPRO_CPP "" CACHE PATH "The cpp directory of a FedProClient checkout")
 find_package(Protobuf 3.21.0...<3.22.0 CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
+# What the library's source list expects from FedProClient's own build: the include paths come from its
+# top-level CMakeLists.txt, the FEDPRO_CXX_FLAGS_* from its toolchain files.
 set(HLA_1516_2010_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2010")
 set(HLA_1516_2025_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2025")
 set(FEDPRO_CXX_FLAGS_EVOLVED -Wno-deprecated-declarations)
 set(FEDPRO_CXX_FLAGS_HLA4 "")
+# GCC 13 and later: some files of the library use <cstdint> types without including it.
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
    set(FEDPRO_CXX_FLAGS_HLA4 "SHELL:-include cstdint")
 endif ()
@@ -109,8 +128,8 @@ target_compile_options(chat-evolved PRIVATE ${FEDPRO_CXX_FLAGS_EVOLVED})
 target_link_libraries(chat-evolved PRIVATE fedpro_librti1516e Threads::Threads)
 ```
 
-It is the file of [C++ client](/docs/clients/cpp/#a-federate-and-its-cmake-file), with the 2010
-library target `fedpro_librti1516e` in place of `fedpro_librti1516_4` and the sample as its source.
+`fedpro_librti1516e` is the library target of the 2010 API; `fedpro_librti1516_4` is the one of the HLA 4
+API.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
@@ -176,10 +195,9 @@ and discovery, attribute updates, interactions, resign and destroy. Nothing else
 been tried through these libraries: no time management, ownership, data distribution management, save
 and restore or Management Object Model. Only TCP, macOS and the two samples were tried.
 
-The other way is to port the federate to an HLA 4 client: the [Java client](/docs/clients/java/) of
-MicroRTI for the standard HLA 4 Java API, FedProClient for the standard [C++](/docs/clients/cpp/) API,
-both tested much further against MicroRTI, or the [Rust](/docs/clients/rust/) and
-[Python](/docs/clients/python/) clients of MicroRTI.
+The other way is to port the federate to an HLA 4 client of MicroRTI: the [Java](/docs/clients/java/) and
+[C++](/docs/clients/cpp/) clients for the standard HLA 4 APIs, both tested much further, or the
+[Rust](/docs/clients/rust/) and [Python](/docs/clients/python/) clients.
 [Port the code to HLA 4](#port-the-code-to-hla-4) lists what changes in Java and C++. Federates of
 IEEE 1516-2000 or HLA 1.3 must be ported.
 
@@ -344,7 +362,7 @@ _rtiAmbassador.joinFederationExecution("Chat", FEDERATION_NAME, new String[] {fd
 | Exception specifications | `RTI_THROW (...)` on the declarations | none |
 | Connect (4.2) | a `std::wstring` local settings designator | `RtiConfiguration::createConfiguration().withRtiAddress(...)`, credentials, or both; returns a `ConfigurationResult` |
 | Reflect Attribute Values, Receive Interaction (6.11, 6.13) | handles by value, `OrderType`, `TransportationType` and a `Supplemental…Info` | handles by `const &`, a `TransportationTypeHandle`, the producing federate and a `RegionHandleSet const *` of sent regions |
-| FedProClient library target | `fedpro_librti1516e` | `fedpro_librti1516_4` |
+| Library | FedProClient, target `fedpro_librti1516e` | the [C++ client](/docs/clients/cpp/) of MicroRTI, targets `MicroRTI::rti`, `MicroRTI::fedtime` and `MicroRTI::authorizer`; or FedProClient, target `fedpro_librti1516_4` |
 
 The Java and C++ method changes for the advisory switches, the multiple name reservation and the
 dimensions are the same, with the C++ spelling. C++ also renames `getTransportationType` to

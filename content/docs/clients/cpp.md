@@ -1,318 +1,313 @@
 ---
 title: "C++ client"
 linkTitle: "C++"
-seoTitle: "HLA 4 C++ client: rti1516_2025 example | MicroRTI"
+seoTitle: "HLA 4 C++ client: rti1516_2025 for Linux, macOS, Windows | MicroRTI"
 weight: 40
-description: "Build the open-source FedProClient C++ client and write an HLA 4 federate with the standard rti1516_2025 API that joins MicroRTI over plain TCP."
+description: "The MicroRTI C++ client: the standard HLA 4 API rti1516_2025 in ready-made libraries for Linux, macOS and Windows, with an RTI inside your process, for C++14."
 ---
 
 # C++ client
 
-The C++ half of the open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient)
-(Apache License 2.0), a client that MicroRTI did not write, is the C++ client for HLA 4 federates on
-MicroRTI. It implements the standard HLA 4 C++ API, headers `RTI/...` and namespace
-`rti1516_2025`, on top of the Federate Protocol of IEEE 1516.1-2025. This page builds it from source, compiles a small federate with
-CMake and runs it against a local `microrti`.
+`microrti-cpp` is the C++ client of MicroRTI for HLA 4 federates. It implements the standard C++ API of
+IEEE 1516.1-2025, headers `RTI/...` and namespace `rti1516_2025`, on top of the MicroRTI Rust client. A
+federate written against the standard API needs no change other than its library. The client talks the
+Federate Protocol to any HLA 4 RTI and also contains [an RTI inside your process](#an-rti-inside-your-process).
+The source, the issue tracker and the examples are at
+[github.com/microrti/microrti-cpp](https://github.com/microrti/microrti-cpp), under the Apache License 2.0.
 
-> [!WARNING]
-> The C++ client of FedProClient v2.1.1 implements plain TCP only. Asking it for `tls`, `websocket` or
-> `websocketsecure` ends in `ConnectionFailed: Failed to start FedPro session: Unimplemented transport type ...`
-> before anything is sent. Give the RTI a TCP listener for C++ federates, on a network you trust.
+## What the libraries cover
 
-## What has been tested
+| Part | Content |
+| --- | --- |
+| `RTIambassador` | every service of clauses 4 to 10, each with exactly the exceptions its declaration documents |
+| `FederateAmbassador` | every callback, in the callback models `HLA_EVOKED` and `HLA_IMMEDIATE` |
+| Logical time | `HLAinteger64Time` and `HLAfloat64Time`, and [a federation's own implementation](#logical-times) in a library of its own |
+| Encoding | the encoding helpers of `RTI/encoding/` |
+| Transports | TCP, TLS 1.3, WebSocket and secure WebSocket to an RTI server, or `microrti::EmbeddedRti` |
+| Dependencies | none but the C++ library: no protobuf, no OpenSSL and, with the archives below, no Rust |
 
-The repository's [C++ interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro-cpp/README.md)
-runs scripted scenarios with v2.1.1 against `microrti` over TCP. They cover federation management, objects and
-interactions, time management with both standard time representations, synchronization points,
-ownership and part of the Management Object Model, with both callback models and two federates at most.
-It does not prove conformance. It ran by hand on macOS (arm64, Apple clang 21, CMake 4.5.1). A GitHub workflow of the repository builds
-it with GCC and runs it on Ubuntu 24.04; [its runs](https://github.com/microrti/microrti/actions/workflows/interop.yml)
-show when it last ran and with what result. Windows has not been tried. The federate on this page was built and run on macOS.
+The three libraries of the standard (12.12.1.1), `rti`, `fedtime` and `authorizer`, export what the
+standard headers declare. MicroRTI, this client included, is not certified and has not been through a
+formal conformance test. What the client claims, and each choice it makes where the standard leaves room,
+is in its [conformance page](https://github.com/microrti/microrti-cpp/blob/main/docs/CONFORMANCE.md).
 
-## What you need
+## Installation
 
-* Git, curl and tar.
-* CMake 3.19 or later, with `make`.
-* A C++14 compiler. On macOS, the command line tools of Xcode and `brew install cmake` are enough.
-* A `microrti` server: see [Install and run the RTI](/docs/start/install/).
+Each [release](https://github.com/microrti/microrti-cpp/releases) has one archive per platform, with the
+headers, the libraries and a CMake package. Its name is `microrti-cpp-0.1.0-` followed by:
 
-Work in an empty directory: it will hold the client, protobuf and your federate side by side.
+| Archive | Needs |
+| --- | --- |
+| `linux-x86_64.tar.gz`, `linux-aarch64.tar.gz` | glibc 2.28 or later, GCC 8 or later, or Clang with the C++ library of GCC |
+| `linux-musl-x86_64.tar.gz`, `linux-musl-aarch64.tar.gz` | Alpine Linux, or another system with musl 1.2 or later |
+| `macos-aarch64.tar.gz`, `macos-x86_64.tar.gz` | macOS 11 (Apple Silicon) or 10.13 (Intel), Xcode 16.4 or later |
+| `windows-x86_64.zip`, `windows-aarch64.zip` | Windows 10 or later, Visual Studio 2022 or later; Release and Debug libraries |
 
-## Build protobuf 3.21
-
-The client's generated protobuf sources were made for protobuf 3.21 and refuse other runtime versions.
-Its CMake file looks for 3.21.x and, when it finds none, builds nothing without failing. So build
-protobuf 3.21.12 once, as a static library in a directory of its own:
-
-```sh
-curl -LO https://github.com/protocolbuffers/protobuf/releases/download/v21.12/protobuf-cpp-3.21.12.tar.gz
-tar xzf protobuf-cpp-3.21.12.tar.gz
-cmake -S protobuf-3.21.12 -B protobuf-build -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
-  -Dprotobuf_BUILD_TESTS=OFF -Dprotobuf_BUILD_PROTOC_BINARIES=OFF -Dprotobuf_WITH_ZLIB=OFF \
-  -DCMAKE_INSTALL_PREFIX="$PWD/protobuf-install"
-cmake --build protobuf-build --parallel
-cmake --install protobuf-build
-```
-
-The SHA-256 of the archive is `4eab9b524aa5913c6fffb20b2a8abf5ef7f95a80bc0701f3a6dbb4c607f73460`.
-`-DCMAKE_POLICY_VERSION_MINIMUM=3.5` is there for CMake 4, which refuses the minimum version that
-protobuf 3.21 declares.
-
-## Get FedProClient
+Your federate needs a C++14 compiler. Take the archive of your platform and unpack it, here on a Mac
+with Apple Silicon:
 
 ```sh
-git clone --depth 1 --branch v2.1.1 https://github.com/Pitch-Technologies/FedProClient.git
+curl -fsSLO https://github.com/microrti/microrti-cpp/releases/download/v0.1.0/microrti-cpp-0.1.0-macos-aarch64.tar.gz
+tar xzf microrti-cpp-0.1.0-macos-aarch64.tar.gz
 ```
 
-The C++ client is in `FedProClient/cpp`. Its own build (see `cpp/README.md` there) uses CMake presets
-that want Ninja and, on macOS, build for two processor architectures at once, which needs a protobuf
-built the same way. The shorter route below builds the client inside your own CMake project, from its
-own source list. It is the route the repository's harness takes.
-
-## A federate and its CMake file
-
-The federate joins the chat room of MicroRTI's `chat` example: federation execution `Chat`, FOM module
-`Chat.xml`, interaction class `Communication` with two `HLAunicodeString` parameters, `Sender` and
-`Message`. It creates the federation execution unless somebody already has, joins, publishes and
-subscribes `Communication`, says hello once and prints every line it hears for a number of seconds.
-Then it resigns, destroys the federation execution if nobody else is in it, and disconnects.
-
-```sh
-mkdir hello-cpp && cd hello-cpp
-curl -O https://raw.githubusercontent.com/microrti/microrti/main/crates/microrti-examples/fom/Chat.xml
-```
-
-`CMakeLists.txt`:
+The `sha256.sum` of the release gives the checksum of each archive. In your `CMakeLists.txt`:
 
 ```cmake
-cmake_minimum_required(VERSION 3.19)
-project(hello_federate LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 14)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-
-set(FEDPRO_CPP "" CACHE PATH "The cpp directory of a FedProClient checkout")
-find_package(Protobuf 3.21.0...<3.22.0 CONFIG REQUIRED)
-find_package(Threads REQUIRED)
-
-# What the library's source list expects from FedProClient's own build: the include paths come from its
-# top-level CMakeLists.txt, the FEDPRO_CXX_FLAGS_* from its toolchain files.
-set(HLA_1516_2010_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2010")
-set(HLA_1516_2025_FEDPRO_INCLUDE "${FEDPRO_CPP}/api/HLA_1516-2025")
-set(FEDPRO_CXX_FLAGS_EVOLVED -Wno-deprecated-declarations)
-set(FEDPRO_CXX_FLAGS_HLA4 "")
-# GCC 13 and later: some files of the library use <cstdint> types without including it.
-if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-   set(FEDPRO_CXX_FLAGS_HLA4 "SHELL:-include cstdint")
-endif ()
-add_subdirectory("${FEDPRO_CPP}/src" fedpro EXCLUDE_FROM_ALL)
-
-add_executable(hello hello.cpp)
-target_link_libraries(hello PRIVATE fedpro_librti1516_4 Threads::Threads)
+find_package(MicroRTI 0.1 REQUIRED)
+add_executable(federate federate.cpp)
+target_link_libraries(federate PRIVATE MicroRTI::rti MicroRTI::fedtime MicroRTI::authorizer)
 ```
 
-`fedpro_librti1516_4` is the HLA 4 library target of FedProClient; linking with it also brings the
-standard headers. Built this way it is a static library, so `hello` runs without any shared library
-next to it.
+and `-DCMAKE_PREFIX_PATH=<the unpacked directory>` when you run CMake. There is no package for vcpkg or
+Conan.
 
-`hello.cpp`:
+On Windows, a program finds its DLLs in its own directory. This copies them there after each build, with
+CMake 3.21 or later:
+
+```cmake
+add_custom_command(TARGET federate POST_BUILD
+   COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:federate> $<TARGET_FILE_DIR:federate>
+   COMMAND_EXPAND_LISTS)
+```
+
+To build the client from its sources instead, you need CMake 3.19 or later and
+[Rust](https://rustup.rs/) 1.88 or later:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(MicroRTI GIT_REPOSITORY https://github.com/microrti/microrti-cpp GIT_TAG v0.1.0)
+FetchContent_MakeAvailable(MicroRTI)
+```
+
+`-DBUILD_SHARED_LIBS=OFF` then makes static libraries.
+
+## A first federation
+
+`examples/hello/hello.cpp` in the repository puts two federates in one federation execution, on an RTI
+inside the process. One sends an interaction and the other receives it. In the directory where you
+unpacked the archive:
+
+```sh
+mkdir hello && cd hello
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-cpp/v0.1.0/examples/hello/hello.cpp
+cat > CMakeLists.txt <<'CMAKE'
+cmake_minimum_required(VERSION 3.19)
+project(hello LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(MicroRTI 0.1 REQUIRED)
+add_executable(hello hello.cpp)
+target_link_libraries(hello PRIVATE MicroRTI::rti MicroRTI::fedtime MicroRTI::authorizer)
+CMAKE
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/../microrti-cpp-0.1.0-macos-aarch64"
+cmake --build build
+build/hello
+```
+
+```text
+received: hello, federation
+```
+
+The program uses the standard API alone. Its main part:
 
 ```cpp
-// Joins the chat room of MicroRTI's examples, says hello and prints what it hears for a while.
-#include <RTI/NullFederateAmbassador.h>
-#include <RTI/RTIambassador.h>
-#include <RTI/RTIambassadorFactory.h>
-#include <RTI/RtiConfiguration.h>
-#include <RTI/encoding/BasicDataElements.h>
+RtiConfiguration const embedded = RtiConfiguration::createConfiguration().withRtiAddress(L"embedded:");
+// A federate ambassador must live longer than the RTI ambassador it is given to.
+NullFederateAmbassador deaf;
+Listener heard;
+std::unique_ptr<RTIambassador> const speaker = RTIambassadorFactory().createRTIambassador();
+std::unique_ptr<RTIambassador> const listener = RTIambassadorFactory().createRTIambassador();
+speaker->connect(deaf, HLA_EVOKED, embedded);
+listener->connect(heard, HLA_EVOKED, embedded);
 
-#include <chrono>
-#include <cstring>
-#include <iostream>
-#include <string>
+speaker->createFederationExecution(L"Hello", L"Hello.xml");
+speaker->joinFederationExecution(L"speaker", L"example", L"Hello");
+listener->joinFederationExecution(L"listener", L"example", L"Hello");
 
-using namespace rti1516_2025;
+InteractionClassHandle const greeting = speaker->getInteractionClassHandle(L"Greeting");
+ParameterHandle const text = speaker->getParameterHandle(greeting, L"Text");
+heard.text = text;
+speaker->publishInteractionClass(greeting);
+listener->subscribeInteractionClass(greeting);
 
-class Hello : public NullFederateAmbassador
-{
-public:
-   ParameterHandle sender;
-   ParameterHandle message;
+std::string const said = "hello, federation";
+ParameterHandleValueMap values;
+values[text] = VariableLengthData(said.data(), said.size());
+speaker->sendInteraction(greeting, values, VariableLengthData());
 
-   void receiveInteraction(InteractionClassHandle const &, ParameterHandleValueMap const & values,
-                           VariableLengthData const &, TransportationTypeHandle const &, FederateHandle const &,
-                           RegionHandleSet const *) override
-   {
-      std::wcout << L"<" << text(values, sender) << L"> " << text(values, message) << std::endl;
-   }
-
-private:
-   static std::wstring text(ParameterHandleValueMap const & values, ParameterHandle const & parameter)
-   {
-      auto found = values.find(parameter);
-      if (found == values.end()) {
-         return L"?";
-      }
-      HLAunicodeString string;
-      string.decode(found->second);
-      return string.get();
-   }
-};
-
-int main(int argc, char * argv[])
-{
-   std::string address = argc > 1 ? argv[1] : "localhost:15164";
-   std::wstring name = argc > 2 ? std::wstring(argv[2], argv[2] + std::strlen(argv[2])) : L"cpp";
-   double seconds = argc > 3 ? std::stod(argv[3]) : 10;
-
-   try {
-      Hello federate;
-      std::unique_ptr<RTIambassador> rti = RTIambassadorFactory().createRTIambassador();
-      rti->connect(federate, HLA_EVOKED,
-                   RtiConfiguration::createConfiguration().withRtiAddress(std::wstring(address.begin(), address.end())));
-      try {
-         rti->createFederationExecution(L"Chat", L"Chat.xml");
-      } catch (FederationExecutionAlreadyExists const &) {
-         // somebody else opened the room first
-      }
-      rti->joinFederationExecution(name, L"hello", L"Chat");
-      std::wcout << L"joined Chat as " << name << std::endl;
-
-      InteractionClassHandle communication = rti->getInteractionClassHandle(L"Communication");
-      federate.sender = rti->getParameterHandle(communication, L"Sender");
-      federate.message = rti->getParameterHandle(communication, L"Message");
-      rti->publishInteractionClass(communication);
-      rti->subscribeInteractionClass(communication);
-
-      ParameterHandleValueMap hello;
-      hello[federate.sender] = HLAunicodeString(name).encode();
-      hello[federate.message] = HLAunicodeString(L"hello from C++").encode();
-      rti->sendInteraction(communication, hello, VariableLengthData());
-
-      auto end = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
-      while (std::chrono::steady_clock::now() < end) {
-         rti->evokeMultipleCallbacks(0.1, 0.5); // HLA_EVOKED: callbacks run only in here
-      }
-
-      rti->resignFederationExecution(NO_ACTION);
-      try {
-         rti->destroyFederationExecution(L"Chat");
-         std::wcout << L"left; the room is closed" << std::endl;
-      } catch (FederatesCurrentlyJoined const &) {
-         std::wcout << L"left; others are still in the room" << std::endl;
-      }
-      rti->disconnect();
-   } catch (Exception const & e) {
-      std::wcerr << e.name() << L": " << e.what() << std::endl;
-      return 1;
-   }
-   return 0;
+// With the callback model HLA_EVOKED, callbacks are delivered here, on this thread.
+while (!heard.greeted) {
+   listener->evokeCallback(1.0);
 }
 ```
 
-Strings of the C++ API are `std::wstring`. A few points that are specific to this client:
+`Hello.xml` is a FOM module that the program writes first, and `Listener` is a `NullFederateAmbassador`
+whose `receiveInteraction` prints the text. At the end, both federates resign, the listener destroys the
+federation execution, and both disconnect. The RTI address `embedded:` names an RTI inside the process;
+give a server's address instead and nothing else changes.
 
-* The RTI address is `host:port`, without the `tcp://` prefix that MicroRTI's own tools use.
-* `createFederationExecution` gets the path of the FOM module. The client reads the file and sends its
-  content, so the file only has to exist where the federate runs. If the client cannot open the file, it
-  sends the name to the RTI as a URL, and `microrti` refuses it with `CouldNotOpenFOM` (see
-  [When it does not connect](#when-it-does-not-connect)).
-* With `HLA_EVOKED` the client delivers callbacks only inside `evokeCallback` or `evokeMultipleCallbacks`.
-  With `HLA_IMMEDIATE` a thread of the client delivers them as they arrive.
+## Connect to an RTI server
 
-## Build and run
+The RTI address of the `RtiConfiguration` given to Connect selects the RTI:
 
-From `hello-cpp`:
+| RTI address | RTI |
+| --- | --- |
+| `tcp://host[:port]`, or a bare `host[:port]` | an RTI server over TCP, port 15164 by default |
+| `tls://host[:port]` | the same over TLS 1.3, port 15165 by default |
+| `ws://host[:port][/path]`, `wss://host[:port][/path]` | the same over WebSocket and secure WebSocket |
+| `embedded:` | the RTI inside this process, created the first time it is named |
+| a scheme given to `EmbeddedRti::registerScheme` | that RTI inside the process |
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DFEDPRO_CPP="$PWD/../FedProClient/cpp" -DCMAKE_PREFIX_PATH="$PWD/../protobuf-install"
-cmake --build build --parallel
-```
+Connect without a configuration reaches `tcp://localhost:15164`. The repository's chat example,
+`examples/chat/chat.cpp`, uses the FOM module of the other MicroRTI chat examples and shares a room with
+them: [several languages in one federation](/docs/clients/#several-languages-in-one-federation) shows it
+with Rust, Python and Java federates.
 
-On the Mac this was tested on, protobuf and then the client with the federate took under a minute
-each. With GCC 13 or later, the `if` block of `CMakeLists.txt` is needed: it gives every file of the
-client `<cstdint>`. The repository's harness has the same block and is built with GCC on Ubuntu 24.04
-by that workflow; the federate of this page was built with Apple clang only.
+### Settings, TLS and passwords
 
-Start an RTI in a terminal of its own:
-
-```sh
-microrti --listen tcp://127.0.0.1:0
-```
-
-```text
-listening on tcp://127.0.0.1:64351
-```
-
-Port 0 lets the system choose a free port, and the line says which one it chose. Without `--listen`,
-`microrti` listens on `0.0.0.0:15164`; 15164 is the standard Federate Protocol port.
-
-A federate does not receive its own interactions, so run two. In a second terminal, from `hello-cpp`:
-
-```sh
-RTI=127.0.0.1:64351      # the address your microrti printed, without tcp://
-./build/hello $RTI alice 20
-```
-
-In a third terminal, within those 20 seconds:
-
-```sh
-./build/hello $RTI bob 3
-```
-
-`alice` prints:
-
-```text
-joined Chat as alice
-<bob> hello from C++
-left; the room is closed
-```
-
-and `bob` prints:
-
-```text
-joined Chat as bob
-left; others are still in the room
-```
-
-`alice` heard `bob`; `bob` came after `alice`'s hello and heard nothing. The `chat` example of the
-repository uses the same FOM module and federation execution name, so `hello` can talk to it, and so do
-the chat examples of the Python and Java clients:
-[Clients](/docs/clients/#several-languages-in-one-federation) shows the four in one room.
-
-## Settings and logging
-
-Settings of the client go into the additional settings of the configuration, with the prefix `FedPro.`
-and separated by commas, or without the prefix into the environment variable `FEDPRO_CLIENT_SETTINGS`:
+The additional settings of the configuration take one `KEY=VALUE` per line, with the keys of the Rust
+client: `FED_INT_HEART`, `FED_TIMEOUT_HEART`, `FED_TIMEOUT_RECONNECT`, `FED_INT_RECONNECT`,
+`FED_TIMEOUT_CONNECT`, `TLS_TRUST_ANCHORS` and `TLS_SERVER_NAME`
+([what they mean](/docs/clients/python/#settings-and-credentials)). The password of an RTI started with
+`--authorization true` goes in `HLAplainTextPassword` credentials, of `RTI/auth/HLAplainTextPassword.h`:
 
 ```cpp
-RtiConfiguration::createConfiguration()
-      .withRtiAddress(L"rti.example.org:15164")
-      .withAdditionalSettings(L"FedPro.connect.timeout=10")
+RtiConfiguration const configuration = RtiConfiguration::createConfiguration()
+      .withRtiAddress(L"tls://rti.example.org:15165")
+      .withAdditionalSettings(L"TLS_TRUST_ANCHORS=ca.pem");
+ConfigurationResult const result =
+      rti->connect(federate, HLA_EVOKED, configuration, HLAplainTextPassword(L"lunch is ready"));
 ```
 
-The client writes its log to the standard output, not to the standard error: warnings and errors by
-default. `FEDPRO_CLIENT_SETTINGS=log.console.level=info` shows, among other things, the settings it used
-for each connection. The settings and their defaults are listed in `doc/Settings.md` of FedProClient.
+Without `TLS_TRUST_ANCHORS`, TLS encrypts the connection but does not check who the RTI is. The
+`ConfigurationResult` says what was done with the settings. Against a `microrti` server, with
+`FED_INT_HEART=5` and `color=blue` on two lines, its `message` was
+`applied on the federate side: FED_INT_HEART; additional settings ignored by the RTI: color`, with the code
+`SETTINGS_APPLIED`. A key the client does not know gives `SETTINGS_FAILED_TO_PARSE` and a message that
+names the line, and the connection is made without it, except over `tls://` and `wss://` when no trust
+anchors are in effect: a `TLS_` line the client cannot use, or another line that names trust anchors,
+then makes Connect fail, since it may be the trust anchors written wrong
+([the rule in full](/docs/clients/rust/#connection-settings)).
 
-## When it does not connect
+### When it does not connect
 
-Each of these was provoked against a local `microrti`; `hello` prints the name and the text of the
-exception:
+Each of these was provoked against a local `microrti`. The exception comes out of `connect`; the text is
+its `name()` and its `what()`:
 
-| Message | Cause |
+| Exception | Cause |
 | --- | --- |
-| `ConnectionFailed: Failed to start FedPro session: Could not connect: Connection refused` | Nothing listens at that address. |
-| `RTIinternalError: Setting 'connect.port=//127.0.0.1' is invalid: ...` | The address starts with `tcp://`. Give `host:port` only. |
-| `ConnectionFailed: Failed to start FedPro session: Unimplemented transport type 'websocket'` | `FedPro.connect.protocol` is not `tcp`. The C++ client has no other transport. |
-| `CouldNotOpenFOM: could not open FOM module 'Chat.xml': not a URL: write a file:, http: or https: URL, or send the content of the module` | `Chat.xml` is not in the directory `hello` runs from. The client then passes the name to the RTI, which reads no designator without a URL scheme, whatever its settings ([FOM modules named by URL](/docs/server/fom-urls/)). |
+| `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:1: transport error: cannot connect to tcp://127.0.0.1:1: Connection refused (os error 61)` | Nothing listens at that address. The end of the message comes from the operating system (macOS here). |
+| `ConnectionFailed: cannot reach the RTI: tcp://127.0.0.1:50450: transport error: connection closed by the RTI during session start` | The transport does not match the listener: here a `tcp://` address on a `ws://` port. |
+| `ConnectionFailed: ... TLS handshake with tls://127.0.0.1:50449 failed: tls handshake eof` | The reverse: a `tls://` address on a `tcp://` port. |
+| `ConnectionFailed: cannot reach the RTI: additional settings, line 1: TLS_TRUST_ANCHOR: unknown setting ...` | A `TLS_` setting the client cannot use, over `tls://` or `wss://` without trust anchors. |
+| `Unauthorized: this RTI requires credentials` | The RTI has a password and none was given; `wrong password` when it is another one. |
+
+## Callbacks
+
+With `HLA_EVOKED`, callbacks run on the thread that calls `evokeCallback` or `evokeMultipleCallbacks`
+(10.57, 10.58), and only then. With `HLA_IMMEDIATE`, they run as they arrive, on a thread of the
+ambassador, one for each connection. In both models:
+
+* The callbacks of one federate never run concurrently, and a federate ambassador given to several RTI
+  ambassadors is called by one of them at a time.
+* A callback may call any service except the six of 12.8 (Connect, Disconnect, Join and Resign
+  Federation Execution, and the two Evoke services), which throw `CallNotAllowedFromWithinCallback`.
+* An exception thrown by a callback, of any type, does not stop the delivery. The client reports it to the
+  RTI as `FederateInternalError` and writes a line on the standard error stream:
+
+```text
+MicroRTI: the callback objectInstanceNameReservationSucceeded failed: std::exception: the callback failed
+```
+
+`microrti::setCallbackFailureHandler`, of `MicroRTI/Ambassador.h`, sends these failures to a function of
+yours instead.
+
+### The end of an ambassador
+
+The federate ambassador must live until the connection has ended. `disconnect`, the destructor of the RTI
+ambassador and `microrti::closeConnection` wait for the callback in progress, so that you may destroy the
+federate ambassador next. Declare it before the RTI ambassador, as `hello.cpp` does. The destructor ends the
+connection whatever the state of the federate: the RTI resigns a federate still joined with its Automatic
+Resign Directive (4.1.6).
+
+## Logical times
+
+`HLAinteger64Time` and `HLAfloat64Time` come with the client, in its `fedtime` library, with their
+intervals and factories. The `microrti` server creates federation executions of these two only.
+
+The standard also lets a federation bring a logical time implementation of its own (4.1.5), in a logical
+time library that takes the place of the client's (12.12.1.1); another RTI may create a federation
+execution with one. Join asks the `LogicalTimeFactoryFactory` of the library it finds for the factory of
+that federation execution. Without one, Join resigns at once and throws
+`CouldNotCreateLogicalTimeFactory`. A time of another implementation is not a time of the federation
+execution: a service that takes it throws `InvalidLogicalTime` or `InvalidLookahead`.
+
+In CMake, `microrti_name_library(my_time fedtime)` gives your library the file name that a federate looks
+for. The tests play the RTI that uses such an implementation; no RTI of another origin has been tried.
+
+## An RTI inside your process
+
+`microrti::EmbeddedRti`, of `MicroRTI/EmbeddedRti.h`, is an RTI inside the C++ process. A federate written
+against the standard API alone reaches the shared one with the RTI address `embedded:`, as `hello.cpp`
+does. To choose its settings, make one yourself:
+
+```cpp
+microrti::EmbeddedRti rti(microrti::EmbeddedRti::Settings().withPassword(L"open sesame"));
+std::unique_ptr<RTIambassador> const ambassador = rti.createRTIambassador();
+ambassador->connect(federateAmbassador, HLA_IMMEDIATE, HLAplainTextPassword(L"open sesame"));
+```
+
+The settings also take `withTickPeriod`, the period of the RTI's work driven by the wall clock.
+`registerScheme(L"lab")` makes the RTI reachable at the address `lab:` for every ambassador of the process,
+until `unregisterScheme(L"lab")`. `setFomUrlPolicy` with `FomUrlPolicy::refused()` or
+`FomUrlPolicy::directory(path)` restricts the FOM modules it reads by URL, as `fom_urls` and
+`fom_url_directory` do for the server ([FOM modules named by URL](/docs/server/fom-urls/)), and
+`setFomUrlTimeout` limits the time they take. The RTI ends once the object is destroyed and no ambassador
+and no scheme uses it any more. [An RTI inside your process](/docs/clients/embedded/) says what differs from
+a server.
+
+## FOM modules
+
+Create and Join Federation Execution take the FOM modules as strings. A file path or a `file:` URI names a
+file of the federate: the client reads it and sends its content, which every RTI accepts, and a ZIP archive
+goes as a compressed module. A missing file throws
+`CouldNotOpenFOM: Nowhere.xml: No such file or directory`. An `http:` or `https:` URL goes to the RTI as it
+is, for the RTI to read.
+
+## Change the RTI of a federate without compiling it
+
+The standard headers are the same with every HLA 4 RTI, and SISO-REF-080 gives the libraries their file
+names, such as `librti1516_2025gcc8.so`. The end of the name is the oldest compiler the library serves. A
+federate already linked to the libraries of another HLA 4 RTI, with a compatible compiler, therefore runs
+with these once it finds them under the names it was linked to: through `LD_LIBRARY_PATH` on Linux or
+`DYLD_LIBRARY_PATH` on macOS, next to the program on Windows. When the names differ, build the client from
+its sources with the names you need
+([File names](https://github.com/microrti/microrti-cpp/blob/main/docs/RELEASING.md#file-names)).
+
+## What has been tested
+
+A-COMPLETER-APRES-LA-CAMPAGNE
+
+## Limits
+
+A-COMPLETER-APRES-CPP-NATIVE
+
+## Other C++ clients
+
+The `microrti` server speaks only the standard Federate Protocol, so other C++ clients of that protocol can
+join too. The open-source [Pitch FedProClient](https://github.com/Pitch-Technologies/FedProClient) (Apache
+License 2.0), a client that MicroRTI did not write, implements the same `rti1516_2025` API. Its C++ library
+is built from source with protobuf 3.21, and in v2.1.1 it implements plain TCP only. The repository's
+[C++ interoperability harness](https://github.com/microrti/microrti/blob/main/interop/pitch-fedpro-cpp/README.md)
+builds it and runs scripted scenarios with it against `microrti`, in a GitHub workflow. It takes the RTI
+address as `host:port`, without `tcp://`. [Coming from HLA Evolved](/docs/start/from-hla-evolved/) uses its
+HLA Evolved variant.
 
 ## Next steps
 
 * [Federate clients](/docs/clients/): how the other clients compare.
-* [Java client](/docs/clients/java/): the standard HLA 4 API in Java, on all four transports.
-* [Configure the RTI](/docs/server/configure/): listeners, transports and timeouts.
+* [An RTI inside your process](/docs/clients/embedded/): tests and simulations without a server.
+* [Install and run the RTI](/docs/start/install/): the server your federates connect to.
 * [The concepts of HLA, one by one](/docs/learn/concepts/): what federations, interactions and callbacks are.
 * [Logical time, explained](/docs/learn/time/): for federates that advance a simulation clock together.

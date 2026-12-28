@@ -11,9 +11,10 @@ This page is for the operator of a `microrti` server who decides which FOM modul
 the RTI read, and where from. Create Federation Execution and Join Federation Execution take FOM modules ([what a FOM module is](/docs/learn/fom/)), and Create also takes a MIM.
 Over the Federate Protocol a federate gives each module in one of three ways (12.13.3.3): its content, a
 Zip archive of it, or a URL. The MicroRTI clients send the content: `FomModule::file` in Rust, a path in
-Python, and a path, a `file:` URI or a `jar:` URL in Java read the file on the federate's machine. A
+Python, a path, a `file:` URI or a `jar:` URL in Java, and a path or a `file:` URI in C++ read the file on
+the federate's machine. A
 federate that names a module by URL instead (`FomModule::url` in Rust, `FomModule.url` in Python, an
-`http:` or `https:` URL in Java, or Pitch FedProClient when it cannot find the file itself) has the RTI
+`http:` or `https:` URL in Java and C++, or Pitch FedProClient when it cannot find the file itself) has the RTI
 read it. Four keys decide what the RTI reads and how:
 
 | Key | Option | Default | Meaning |

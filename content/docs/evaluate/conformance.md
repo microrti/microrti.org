@@ -2,7 +2,7 @@
 title: "Conformance claims and choices"
 seoTitle: "HLA 4 conformance: claims, limits and choices | MicroRTI"
 weight: 15
-description: "What MicroRTI and its Java client claim against IEEE 1516-2025, the limits they declare, their choices where the standard is silent, and their known deviations."
+description: "What MicroRTI and its Java and C++ clients claim against IEEE 1516-2025, the limits they declare, their choices where the standard is silent, and their known deviations."
 ---
 
 # Conformance claims and choices
@@ -10,9 +10,9 @@ description: "What MicroRTI and its Java client claim against IEEE 1516-2025, th
 MicroRTI is not certified. No authority certifies an RTI for HLA 4 today, and IEEE 1516.1 (clause 13)
 keeps the label "HLA Conforming" for results that a recognised authority has certified. In its place, the
 project writes down what it claims against IEEE 1516-2025, the limits it declares and the choices it made
-where the standards leave room, each choice with the test that proves it. Two pages do this. They live in
+where the standards leave room, each choice with the test that proves it. Three pages do this. They live in
 the repositories, next to the code they describe: one for the RTI and the Rust crates, one for the Java
-client.
+client and one for the C++ client.
 
 ## The RTI and the Rust client
 
@@ -76,6 +76,15 @@ says it.
 
 `ConformancePageTest`, in the Java repository, checks that page the same way, and also that its other
 links lead somewhere.
+
+## The C++ client
+
+[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti-cpp/blob/v0.1.0/docs/CONFORMANCE.md) of the
+[C++ client](/docs/clients/cpp/), at release 0.1.0, does the same for the standard C++ API: what the library
+claims, its limits, what it adds in the namespace `microrti`, its choices (services and their arguments, FOM
+module designators, callbacks and threads, the life of an ambassador, logical times, encoding helpers), its
+known deviations, and the inconsistencies of the C++ API. A script of that repository,
+`tools/check_conformance.py`, run with its tests, fails when the page cites a test that does not exist.
 
 ## What these pages are not
 
