@@ -227,9 +227,9 @@ yours instead.
 
 The federate ambassador must live until the connection has ended. `disconnect`, the destructor of the RTI
 ambassador and `microrti::closeConnection` wait for the callback in progress, so that you may destroy the
-federate ambassador next. Declare it before the RTI ambassador, as `hello.cpp` does. The destructor ends the
-connection whatever the state of the federate: the RTI resigns a federate still joined with its Automatic
-Resign Directive (4.1.6).
+federate ambassador next, except when callbacks end [each other's connection](#limits). Declare it before
+the RTI ambassador, as `hello.cpp` does. The destructor ends the connection whatever the state of the
+federate: the RTI resigns a federate still joined with its Automatic Resign Directive (4.1.6).
 
 ## Logical times
 
@@ -291,7 +291,23 @@ A-COMPLETER-APRES-LA-CAMPAGNE
 
 ## Limits
 
-A-COMPLETER-APRES-CPP-NATIVE
+* **End of the process.** Disconnect before you leave `main`. A process that returns from `main`, or calls
+  `std::exit`, with an ambassador still connected ends its connections by itself, in two seconds at most, and
+  the RTI resigns the federate. A signal, `abort`, `_Exit` or `quick_exit` tells the RTI nothing: the federate
+  can stay joined until its session times out.
+* **Callbacks that end each other's connection.** When callbacks in progress on several threads disconnect
+  each other's ambassador, or disable each other's callbacks, waiting would never end. The last to call
+  therefore returns while the callback of the other ambassador is still in progress: keep the federate
+  ambassador of that one until its callback has returned.
+* **One thread at a time evokes.** Two threads that evoke the callbacks of one ambassador take turns. The
+  second waits for the first to return, even with a minimum time of zero.
+* **No time limit on a service.** A service waits for the answer of the RTI for as long as it takes.
+* **Range bounds.** Where `unsigned long` has 64 bits, as on Linux and macOS, `RangeBounds` above 4294967295
+  do not fit the Federate Protocol: Set Range Bounds refuses them with `InvalidRangeBound`.
+* **Loading the library yourself.** The library stays loaded until the end of the process, also after a
+  `dlclose`. On Windows, `FreeLibrary` must not unload it.
+* **Static libraries on macOS.** An object at namespace scope whose constructor made no RTI ambassador is
+  destroyed after the connections have ended: too late for it to resign its federate.
 
 ## Other C++ clients
 
