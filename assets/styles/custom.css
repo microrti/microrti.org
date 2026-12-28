@@ -350,15 +350,23 @@ a.mrti-icon-button:visited {
   list-style: none;
 }
 
-/* The foot of every page: four columns of links (layouts/_partials/docs/inject/footer.html), two on a phone,
-   then the name, the release and the licence (layouts/_partials/docs/copyright.html). */
+/* The foot of every page, centred, on a background of its own: four columns of links
+   (layouts/_partials/docs/inject/footer.html), two on a phone, then the name, the release and the licence
+   (layouts/_partials/docs/copyright.html). The theme gives the two parts no common parent below the links to
+   the previous and next pages: each has the background, and no margin separates them. */
+.mrti-footer-links,
+.book-footer .book-copyright {
+  background: var(--gray-100);
+}
+
 .mrti-footer-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: var(--space-16);
   margin-top: calc(var(--space-16) * 2);
-  padding-top: calc(var(--space-16) * 1.5);
-  border-top: 1px solid var(--gray-200);
+  padding: calc(var(--space-16) * 1.5) var(--space-16);
+  border-radius: 0.75rem 0.75rem 0 0;
+  text-align: center;
 }
 
 .mrti-footer-links p {
@@ -384,26 +392,32 @@ a.mrti-icon-button:visited {
 
 .book-footer .book-copyright {
   display: block;
-  margin-top: calc(var(--space-16) * 1.5);
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--gray-200);
+  margin-top: 0;
+  padding: 0 var(--space-16) calc(var(--space-16) * 1.5);
+  border-radius: 0 0 0.75rem 0.75rem;
 }
 
 .mrti-footer-end {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8) calc(var(--space-16) * 2);
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--gray-200);
   color: var(--gray-500);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .mrti-footer-end p {
   margin: 0;
 }
 
-.mrti-footer-end > p:last-child {
-  flex: 1 1 20rem;
+.mrti-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-16);
 }
 
 .mrti-footer-brand,
@@ -416,6 +430,35 @@ a.mrti-icon-button:visited {
 .mrti-footer-brand a:first-child {
   color: var(--body-font-color);
   font-weight: 600;
+}
+
+/* The home page, and every page on a small screen, have no column beside the text: the background runs from
+   one edge of the window to the other and down to its foot. It is a shadow, which adds no scroll bar, cut at
+   the height of the part. */
+.book-layout-landing .mrti-footer-links,
+.book-layout-landing .book-footer .book-copyright {
+  padding-inline: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--gray-100);
+  clip-path: inset(0 -100vmax);
+}
+
+.book-layout-landing .book-footer .book-copyright {
+  margin-bottom: calc(-1 * var(--space-16));
+}
+
+@media screen and (max-width: 56rem) {
+  .mrti-footer-links,
+  .book-footer .book-copyright {
+    padding-inline: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 100vmax var(--gray-100);
+    clip-path: inset(0 -100vmax);
+  }
+
+  .book-footer .book-copyright {
+    margin-bottom: calc(-1 * var(--space-16));
+  }
 }
 
 /* Links in the text are underlined, so that they do not depend on colour alone; the theme underlines

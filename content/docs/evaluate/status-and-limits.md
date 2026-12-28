@@ -177,7 +177,8 @@ pRTI is a trademark of Pitch Technologies; MicroRTI is not affiliated with Pitch
 Questions and bug reports go to the
 [issue tracker on GitHub](https://github.com/microrti/microrti/issues); the repository has no discussion
 board. [Logs and troubleshooting](/docs/server/logs-and-troubleshooting/#report-a-problem) says what to put
-in a report.
+in a report. For what does not belong in public, write to
+[contact@microrti.org](mailto:contact@microrti.org).
 
 To report a vulnerability, do not open an issue: use the private reporting of GitHub, for
 [MicroRTI](https://github.com/microrti/microrti/security/advisories/new) or for

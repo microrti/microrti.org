@@ -1,6 +1,7 @@
 {{- /* The last line of every page, in place of the theme's: the logo and name, the release the site was built
   from (a tag, set by the deployment workflow; a local build has none), the year of the first release with the year of
-  the build after it (the site is built every day), and `copyright` of hugo.toml. */ -}}
+  the build after it (the site is built every day), and `copyright` of hugo.toml,
+  then the address of the authors and the links to the legal notice. */ -}}
 {{- $first := 2026 }}
 <div class="mrti-footer-end">
   <p class="mrti-footer-brand">
@@ -10,4 +11,8 @@
     {{- end }}{{ end }}
   </p>
   <p>© {{ $first }}{{ if gt now.Year $first }}–{{ now.Year }}{{ end }} The MicroRTI authors. {{ site.Copyright | .RenderString }}</p>
+  {{- with site.GetPage "/legal" }}
+  <p class="mrti-footer-legal"><a href="mailto:contact@microrti.org">Contact</a> <a href="{{ .RelPermalink }}">Legal notice</a> <a href="{{ .RelPermalink }}#privacy">Privacy</a> <a href="{{ .RelPermalink }}#trademarks">Trademarks</a></p>
+  {{- else }}{{ errorf "layouts/_partials/docs/copyright.html: no page at /legal" }}
+  {{- end }}
 </div>

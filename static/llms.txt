@@ -6,7 +6,9 @@
 
 MicroRTI implements HLA 4 only, not HLA Evolved (IEEE 1516-2010) or older. It has not been through a formal
 conformance test and is not certified. The server and the clients speak the standard HLA Federate Protocol
-over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Licence: Apache 2.0.
+over TCP, TLS, WebSocket and secure WebSocket; the C++ client has TCP only. Licence: Apache 2.0, without
+warranty. MicroRTI is an independent project, not affiliated with or endorsed by the IEEE.
+Contact: contact@microrti.org; bug reports: https://github.com/microrti/microrti/issues.
 MicroRTI is an HLA RTI: it is not related to the DDS middleware products that have similar names.
 
 ## Getting started
@@ -25,6 +27,7 @@ MicroRTI is an HLA RTI: it is not related to the DDS middleware products that ha
 - [Conformance](https://microrti.org/docs/evaluate/conformance/): what MicroRTI does where the standard leaves a choice, and its known deviations
 - [Speed and footprint](https://microrti.org/docs/evaluate/performance/): measured figures and the conditions of the tests
 - [Questions and answers](https://microrti.org/docs/evaluate/faq/): certification, HLA versions, platforms, licence, limits
+- [Legal notice](https://microrti.org/legal/): publisher and host, licence and the parts under another one, absence of warranty, trademarks, privacy
 
 ## Learn HLA
 

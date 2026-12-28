@@ -8,7 +8,7 @@ disableKinds = ['taxonomy', 'term', 'rss']
 enableRobotsTXT = false
 enableGitInfo = true
 # After "© 2026 The MicroRTI authors.", which layouts/_partials/docs/copyright.html writes with the current year.
-copyright = 'An independent open-source project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Not affiliated with or endorsed by the IEEE.'
+copyright = 'An independent open-source project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), provided "as is", without warranty. Not affiliated with or endorsed by the IEEE. The names of other products are trademarks of their owners.'
 
 [params]
   # The image of the cards on social networks (layouts/_partials/opengraph.html).
