@@ -1,0 +1,13 @@
+{{- /* The last line of every page, in place of the theme's: the logo and name, the release the site was built
+  from (a tag, set by the deployment workflow; a local build has none), the year of the first release with the year of
+  the build after it (the site is built every day), and `copyright` of hugo.toml. */ -}}
+{{- $first := 2026 }}
+<div class="mrti-footer-end">
+  <p class="mrti-footer-brand">
+    <a href="{{ site.Home.RelPermalink }}"><img src="{{ "microrti.svg" | relURL }}" alt="" width="20" height="20">{{ site.Title }}</a>
+    {{- with site.Params.upstreamRef }}{{ if hasPrefix . "v" }}
+    <a href="{{ site.Params.upstreamRepo }}/releases/tag/{{ . }}" target="_blank" rel="noopener">{{ . }}</a>
+    {{- end }}{{ end }}
+  </p>
+  <p>© {{ $first }}{{ if gt now.Year $first }}–{{ now.Year }}{{ end }} The MicroRTI authors. {{ site.Copyright | .RenderString }}</p>
+</div>

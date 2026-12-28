@@ -1,0 +1,49 @@
+{{- /*
+  The links at the foot of every page, in four columns; layouts/_partials/docs/copyright.html is the line
+  below them. An address that starts with /docs/ is a page of this site: one that leads nowhere stops the
+  build.
+*/ -}}
+{{- $repo := site.Params.upstreamRepo }}
+{{- $columns := slice
+  (dict "title" "Documentation" "links" (slice
+    (slice "Getting started" "/docs/start/")
+    (slice "Install" "/docs/start/install/")
+    (slice "HLA in plain words" "/docs/learn/")
+    (slice "RTI server" "/docs/server/")))
+  (dict "title" "Clients" "links" (slice
+    (slice "Rust" "/docs/clients/rust/")
+    (slice "Python" "/docs/clients/python/")
+    (slice "Java" "/docs/clients/java/")
+    (slice "C++" "/docs/clients/cpp/")))
+  (dict "title" "Evaluate" "links" (slice
+    (slice "Status and limits" "/docs/evaluate/status-and-limits/")
+    (slice "Conformance" "/docs/evaluate/conformance/")
+    (slice "Performance" "/docs/evaluate/performance/")
+    (slice "FAQ" "/docs/evaluate/faq/")))
+  (dict "title" "Project" "links" (slice
+    (slice "Source code" $repo)
+    (slice "Changelog" (print $repo "/blob/main/CHANGELOG.md"))
+    (slice "Report a problem" (print $repo "/issues"))
+    (slice "Security policy" (print $repo "/security/policy"))))
+-}}
+<nav class="mrti-footer-links" aria-label="Footer">
+  {{- range $i, $column := $columns }}
+  <div>
+    <p id="mrti-footer-{{ $i }}">{{ $column.title }}</p>
+    <ul aria-labelledby="mrti-footer-{{ $i }}">
+    {{- range $column.links }}
+      {{- $name := index . 0 }}{{ $address := index . 1 }}
+      {{- if hasPrefix $address "/docs/" }}
+        {{- with site.GetPage $address }}
+      <li><a href="{{ .RelPermalink }}">{{ $name }}</a></li>
+        {{- else }}
+          {{- errorf "layouts/_partials/docs/inject/footer.html: no page at %s" $address }}
+        {{- end }}
+      {{- else }}
+      <li><a href="{{ $address }}" target="_blank" rel="noopener">{{ $name }}</a></li>
+      {{- end }}
+    {{- end }}
+    </ul>
+  </div>
+  {{- end }}
+</nav>

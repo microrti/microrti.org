@@ -87,7 +87,8 @@
   --content-max-width: 50rem;
 }
 
-.book-layout-landing .book-article {
+.book-layout-landing .book-article,
+.book-layout-landing .book-footer {
   max-width: var(--content-max-width);
   margin: 0 auto;
 }
@@ -347,6 +348,74 @@ a.mrti-icon-button:visited {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The foot of every page: four columns of links (layouts/_partials/docs/inject/footer.html), two on a phone,
+   then the name, the release and the licence (layouts/_partials/docs/copyright.html). */
+.mrti-footer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-16);
+  margin-top: calc(var(--space-16) * 2);
+  padding-top: calc(var(--space-16) * 1.5);
+  border-top: 1px solid var(--gray-200);
+}
+
+.mrti-footer-links p {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+
+.mrti-footer-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mrti-footer-links a {
+  display: inline-block;
+  margin: 0;
+  color: var(--gray-500);
+}
+
+.mrti-footer-links a:hover {
+  color: var(--color-link);
+}
+
+.book-footer .book-copyright {
+  display: block;
+  margin-top: calc(var(--space-16) * 1.5);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--gray-200);
+}
+
+.mrti-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) calc(var(--space-16) * 2);
+  color: var(--gray-500);
+}
+
+.mrti-footer-end p {
+  margin: 0;
+}
+
+.mrti-footer-end > p:last-child {
+  flex: 1 1 20rem;
+}
+
+.mrti-footer-brand,
+.mrti-footer-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.mrti-footer-brand a:first-child {
+  color: var(--body-font-color);
+  font-weight: 600;
 }
 
 /* Links in the text are underlined, so that they do not depend on colour alone; the theme underlines
