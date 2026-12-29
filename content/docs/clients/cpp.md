@@ -308,6 +308,13 @@ A-COMPLETER-APRES-LA-CAMPAGNE
   `dlclose`. On Windows, `FreeLibrary` must not unload it.
 * **Static libraries on macOS.** An object at namespace scope whose constructor made no RTI ambassador is
   destroyed after the connections have ended: too late for it to resign its federate.
+* **DLLs on Windows.** Windows ends the other threads of a process before it destroys the static objects of a
+  DLL: a service called from there fails with `RTIinternalError`, so resign and disconnect before the end of
+  `main`. Before you unload a DLL with `FreeLibrary`, end the connections of its ambassadors, then destroy
+  every `EmbeddedRti` it keeps and the ambassadors made from it, or the call may never return.
+* **Speed with the RTI inside the process.** Over the network a C++ federate is as fast as a Rust one. With the
+  embedded RTI it is slower, mostly with large values and many attributes: the
+  [README](https://github.com/microrti/microrti-cpp#speed) gives the figures.
 
 ## Other C++ clients
 
