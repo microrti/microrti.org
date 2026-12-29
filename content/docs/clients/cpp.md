@@ -287,7 +287,19 @@ its sources with the names you need
 
 ## What has been tested
 
-A-COMPLETER-APRES-LA-CAMPAGNE
+Version 0.1.0 went through the same campaign as MicroRTI 0.8.3, its server, and the other clients released
+with it:
+
+* **four languages in one federation**: federates in Rust, Python, Java and C++ exchange objects, interactions,
+  ownership, synchronization points and logical time, over `tcp`, `tls`, `ws` and `wss`, between macOS, Linux and
+  Windows. All 258 checks passed;
+* **another RTI**: the four-language scenario also runs with pRTI Free. pRTI is a trademark of Pitch Technologies;
+  MicroRTI is not affiliated with Pitch;
+* **endurance**: four hours on macOS, Windows and Ubuntu under WSL. One federation with federates in the four
+  languages took 137,620 time steps, and all agreed on what they had received. Other federates lost their
+  connection 1,639 times and resumed every time, and 864,047 short connections came and went. Memory stayed
+  level;
+* **every archive**: each of the eight is built and tried on its own platform before it is published.
 
 ## Limits
 
