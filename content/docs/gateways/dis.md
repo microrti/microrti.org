@@ -132,6 +132,10 @@ IEEE 1278.1: the same fields and the same octets, both ways.
   IFF and aggregates are not translated yet.
 - What the RPR FOM 2.0 has no attribute for does not cross, for example some appearance bits and a
   transmitter's modulation parameters.
+- The RPR FOM 2.0 only: the gateway refuses to start in a federation on the RPR FOM 3.0.
+- A federation with the gateway in it cannot be saved or restored: the gateway keeps no state to go back to, so
+  the save fails at once. Stop the gateway before a save and start it again after. It passes the
+  synchronization points of the federation at once, since version 0.2.1.
 - No HLA time management: DIS is real time, and so is the gateway.
 - IPv4 only on the DIS side.
 - One gateway per DIS network: two on the same one would each bring its entities into the federation.

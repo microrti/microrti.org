@@ -34,7 +34,7 @@ is in its [conformance page](https://github.com/microrti/microrti-cpp/blob/main/
 ## Installation
 
 Each [release](https://github.com/microrti/microrti-cpp/releases) has one archive per platform, with the
-headers, the libraries and a CMake package. Its name is `microrti-cpp-0.1.0-` followed by:
+headers, the libraries and a CMake package. Its name is `microrti-cpp-0.1.1-` followed by:
 
 | Archive | Needs |
 | --- | --- |
@@ -47,8 +47,8 @@ Your federate needs a C++14 compiler. Take the archive of your platform and unpa
 with Apple Silicon:
 
 ```sh
-curl -fsSLO https://github.com/microrti/microrti-cpp/releases/download/v0.1.0/microrti-cpp-0.1.0-macos-aarch64.tar.gz
-tar xzf microrti-cpp-0.1.0-macos-aarch64.tar.gz
+curl -fsSLO https://github.com/microrti/microrti-cpp/releases/download/v0.1.1/microrti-cpp-0.1.1-macos-aarch64.tar.gz
+tar xzf microrti-cpp-0.1.1-macos-aarch64.tar.gz
 ```
 
 The `sha256.sum` of the release gives the checksum of each archive. In your `CMakeLists.txt`:
@@ -76,7 +76,7 @@ To build the client from its sources instead, you need CMake 3.19 or later and
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(MicroRTI GIT_REPOSITORY https://github.com/microrti/microrti-cpp GIT_TAG v0.1.0)
+FetchContent_Declare(MicroRTI GIT_REPOSITORY https://github.com/microrti/microrti-cpp GIT_TAG v0.1.1)
 FetchContent_MakeAvailable(MicroRTI)
 ```
 
@@ -90,7 +90,7 @@ unpacked the archive:
 
 ```sh
 mkdir hello && cd hello
-curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-cpp/v0.1.0/examples/hello/hello.cpp
+curl -fsSLO https://raw.githubusercontent.com/microrti/microrti-cpp/v0.1.1/examples/hello/hello.cpp
 cat > CMakeLists.txt <<'CMAKE'
 cmake_minimum_required(VERSION 3.19)
 project(hello LANGUAGES CXX)
@@ -100,7 +100,7 @@ find_package(MicroRTI 0.1 REQUIRED)
 add_executable(hello hello.cpp)
 target_link_libraries(hello PRIVATE MicroRTI::rti MicroRTI::fedtime MicroRTI::authorizer)
 CMAKE
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/../microrti-cpp-0.1.0-macos-aarch64"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/../microrti-cpp-0.1.1-macos-aarch64"
 cmake --build build
 build/hello
 ```
@@ -287,7 +287,7 @@ its sources with the names you need
 
 ## What has been tested
 
-Version 0.1.0 went through the same campaign as MicroRTI 0.8.3, its server, and the other clients released
+Version 0.1.1 went through the same campaign as MicroRTI 0.8.4, its server, and the other clients released
 with it:
 
 * **four languages in one federation**: federates in Rust, Python, Java and C++ exchange objects, interactions,
@@ -296,8 +296,8 @@ with it:
 * **another RTI**: the four-language scenario also runs with pRTI Free. pRTI is a trademark of Pitch Technologies;
   MicroRTI is not affiliated with Pitch;
 * **endurance**: four hours on macOS, Windows and Ubuntu under WSL. One federation with federates in the four
-  languages took 137,620 time steps, and all agreed on what they had received. Other federates lost their
-  connection 1,639 times and resumed every time, and 864,047 short connections came and went. Memory stayed
+  languages took 138,830 time steps, and all agreed on what they had received. Other federates lost their
+  connection 1,637 times and resumed every time, and 864,044 short connections came and went. Memory stayed
   level;
 * **every archive**: each of the eight is built and tried on its own platform before it is published.
 
@@ -317,13 +317,15 @@ with it:
 * **Range bounds.** Where `unsigned long` has 64 bits, as on Linux and macOS, `RangeBounds` above 4294967295
   do not fit the Federate Protocol: Set Range Bounds refuses them with `InvalidRangeBound`.
 * **Loading the library yourself.** The library stays loaded until the end of the process, also after a
-  `dlclose`. On Windows, `FreeLibrary` must not unload it.
+  `dlclose` or, on Windows, a `FreeLibrary`.
 * **Static libraries on macOS.** An object at namespace scope whose constructor made no RTI ambassador is
   destroyed after the connections have ended: too late for it to resign its federate.
 * **DLLs on Windows.** Windows ends the other threads of a process before it destroys the static objects of a
   DLL: a service called from there fails with `RTIinternalError`, so resign and disconnect before the end of
-  `main`. Before you unload a DLL with `FreeLibrary`, end the connections of its ambassadors, then destroy
-  every `EmbeddedRti` it keeps and the ambassadors made from it, or the call may never return.
+  `main`. Version 0.1.1 lets you unload a DLL of the federate that still has connected ambassadors in static
+  objects: the RTI is told at once that the federate leaves. The safest is still to destroy the ambassadors
+  before `FreeLibrary`. Connect to an RTI of the network fails in the constructor of a static object of a DLL.
+  The [README](https://github.com/microrti/microrti-cpp#limits) lists the cases that are not covered.
 * **Speed with the RTI inside the process.** Over the network a C++ federate is as fast as a Rust one. With the
   embedded RTI it is slower, mostly with large values and many attributes: the
   [README](https://github.com/microrti/microrti-cpp#speed) gives the figures.
