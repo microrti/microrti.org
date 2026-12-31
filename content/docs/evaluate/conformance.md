@@ -79,8 +79,8 @@ links lead somewhere.
 
 ## The C++ client
 
-[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti-cpp/blob/v0.1.1/docs/CONFORMANCE.md) of the
-[C++ client](/docs/clients/cpp/), at release 0.1.1, does the same for the standard C++ API: what the library
+[`docs/CONFORMANCE.md`](https://github.com/microrti/microrti-cpp/blob/v0.2.0/docs/CONFORMANCE.md) of the
+[C++ client](/docs/clients/cpp/), at release 0.2.0, does the same for the standard C++ API: what the library
 claims, its limits, what it adds in the namespace `microrti`, its choices (services and their arguments, FOM
 module designators, callbacks and threads, the life of an ambassador, logical times, encoding helpers), its
 known deviations, and the inconsistencies of the C++ API. A script of that repository,

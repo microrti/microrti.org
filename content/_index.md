@@ -133,7 +133,7 @@ bob received: Hello, bob
 ## Project status {anchor=false}
 
 The current release is **0.8.4**, of 2026-12-30; the Python client 0.7.4,
-the Java client 0.1.5 and the C++ client 0.1.1 are built on it. Each release has [release notes](https://github.com/microrti/microrti/releases), and the
+the Java client 0.1.5 and the C++ client 0.2.0 are built on it. Each release has [release notes](https://github.com/microrti/microrti/releases), and the
 [changelog](https://github.com/microrti/microrti/blob/main/CHANGELOG.md) lists every change. Versions
 follow Semantic Versioning: while the major number is 0, a breaking change raises the minor number. The
 changelog marks it **Breaking**, and **Incompatible** in the entries of 0.5.0 and earlier. Questions and bug reports go to the
